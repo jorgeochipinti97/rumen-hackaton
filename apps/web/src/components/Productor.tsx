@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Campo, Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
+import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
 
@@ -69,7 +70,7 @@ export function Inicio() {
             <div className="flex flex-col p-7">
               <div className="flex items-center justify-between">
                 <Rotulo>Préstamo {p.id} · {c.destino}</Rotulo>
-                <span className="rounded-full bg-verde/15 px-3 py-1 font-mono text-xs uppercase tracking-wide text-verde">Vigente</span>
+                <span className="rounded-full bg-verde/15 px-3 py-1 font-mono text-xs uppercase tracking-wide text-verde">{ESTADO.activo[0]}</span>
               </div>
               <div className="mt-3 text-5xl font-semibold tracking-tighter">$ {nf(c.total.pesos)}</div>
               <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · te lo dieron el {dado ? new Date(dado.ts).toLocaleDateString("es-AR") : "—"}</p>

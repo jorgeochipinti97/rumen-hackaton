@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { ESTADO } from "@/lib/estados";
 import type { Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedidos, usePerfil } from "@/lib/api";
 import { Ficha } from "./Ficha";
@@ -41,10 +42,6 @@ export function Tac() {
   const cabezas = suma(otorgados, (x) => x.cantidad);
   const avisos = garantia.data?.avisos.length ?? 0;
 
-  const ESTADO: Record<string, [string, Tono]> = {
-    pedido: ["Para verificar", "ambar"], cotizado: ["Lista para mandar", "ambar"], enviado: ["En quien presta", "gris"],
-    aprobado: ["Aprobado · falta el productor", "verde"], activo: ["Otorgado", "verde"], rechazado: ["Rechazado", "rojo"],
-  };
   const accion = (x: Pedido, className = "") => {
     const m = x.paso === "pedido" ? cotizar : x.paso === "cotizado" ? enviar : null;
     if (!m) return null;
@@ -52,7 +49,7 @@ export function Tac() {
     return (
       <div className={className}>
         <Boton onClick={() => m.mutate(x.id)} disabled={m.isPending}>
-          {x.paso === "pedido" ? (corre ? "Verificando y sellando…" : "Verificar y cotizar") : corre ? "Mandando…" : "Mandar a quien presta"}
+          {x.paso === "pedido" ? (corre ? "Verificando y sellando…" : "Verificar y cotizar") : corre ? "Mandando…" : "Mandar al prestamista"}
         </Boton>
         {m.variables === x.id && <Fallo error={m.error} />}
       </div>
@@ -94,7 +91,7 @@ export function Tac() {
               <Seccion titulo="Solicitados" cuenta={abiertos.length} nota="En curso, del pedido a la aprobación" vacio="No hay solicitudes en curso.">{abiertos.map(fila)}</Seccion>
               {rechazados.length > 0 && <Seccion titulo="Rechazados" cuenta={rechazados.length} vacio="">{rechazados.map(fila)}</Seccion>}
             </div>
-            <Seccion titulo="Otorgados" cuenta={otorgados.length} nota="Créditos activos" vacio="Todavía no se otorgó ningún crédito.">{otorgados.map(fila)}</Seccion>
+            <Seccion titulo="Vigentes" cuenta={otorgados.length} nota="Créditos otorgados y activos" vacio="Todavía no se otorgó ningún crédito.">{otorgados.map(fila)}</Seccion>
           </div>
 
           {p && (
@@ -158,7 +155,6 @@ export function Presta() {
   const cuotaKg = suma(cartera, (x) => x.oferta?.cuotaKg ?? 0);
   const cuotaPesos = suma(cartera, (x) => (x.oferta?.cuotaKg ?? 0) * (x.cotizacion?.novillo ?? 0));
 
-  const ESTADO: Record<string, [string, Tono]> = { enviado: ["Para decidir", "ambar"], aprobado: ["Esperando al productor", "gris"], activo: ["Vigente", "verde"], rechazado: ["Rechazado", "rojo"] };
   const fila = (x: Pedido) => (
     <Fila key={x.id} p={x} foto={fotoDe(x, yo?.campos)} estado={ESTADO[x.paso]} elegido={x.id === p?.id} onElegir={() => elegir(x.id)}
       extra={x.oferta ? <>{x.oferta.tasa} % anual · {x.oferta.plazo} años<br />Cuota {nf(x.oferta.cuotaKg)} kg por año</> : x.cotizacion ? <>Pide a {x.plazo} años<br />Garantía {x.cotizacion.garantia.cobertura} %</> : null}>
@@ -168,7 +164,7 @@ export function Presta() {
 
   return (
     <div className="space-y-7">
-      <Titular rotulo="Quien presta" titulo="Mi cartera">
+      <Titular rotulo="Prestamista" titulo="Mi cartera">
         {decidir.length > 0 && <p className="text-lg text-ambar">{decidir.length === 1 ? "1 cotización espera tu decisión" : `${decidir.length} cotizaciones esperan tu decisión`}</p>}
       </Titular>
 
@@ -182,14 +178,14 @@ export function Presta() {
             resto={[
               { rotulo: "Cuota anual a cobrar", valor: nf(cuotaKg), unidad: "kg", nota: cuotaKg ? `$ ${nf(cuotaPesos)} al novillo de la cotización` : "Sin créditos vigentes" },
               { rotulo: "Créditos vigentes", valor: cartera.length, nota: `${nf(suma(cartera, (x) => x.cantidad))} cabezas en garantía` },
-              { rotulo: "Para decidir", valor: decidir.length, nota: decidir.length ? `${nf(suma(decidir, (x) => x.cotizacion?.total.kg ?? 0))} kg de novillo pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
+              { rotulo: "En evaluación", valor: decidir.length, nota: decidir.length ? `${nf(suma(decidir, (x) => x.cotizacion?.total.kg ?? 0))} kg de novillo pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
             ]}
           />
 
           <div className="grid items-start gap-8 lg:grid-cols-2">
             <div className="space-y-8">
-              <Seccion titulo="Para decidir" cuenta={decidir.length} nota="Cotizaciones verificadas y selladas" vacio="No tenés cotizaciones para decidir.">{decidir.map(fila)}</Seccion>
-              <Seccion titulo="Esperando al productor" cuenta={esperando.length} nota="Aprobados, sin aceptar todavía" vacio="Ninguna oferta espera respuesta.">{esperando.map(fila)}</Seccion>
+              <Seccion titulo="En evaluación" cuenta={decidir.length} nota="Cotizaciones verificadas y selladas" vacio="No tenés cotizaciones para decidir.">{decidir.map(fila)}</Seccion>
+              <Seccion titulo="Aprobados · falta aceptar" cuenta={esperando.length} nota="El productor todavía no aceptó" vacio="Ninguna oferta espera respuesta.">{esperando.map(fila)}</Seccion>
               {rechazados.length > 0 && <Seccion titulo="Rechazados" cuenta={rechazados.length} vacio="">{rechazados.map(fila)}</Seccion>}
             </div>
             <Seccion titulo="Mi cartera" cuenta={cartera.length} nota="Créditos vigentes, con garantía en vivo" vacio="Todavía no tenés créditos vigentes.">{cartera.map(fila)}</Seccion>
