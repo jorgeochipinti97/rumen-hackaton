@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 export type Clima = { ok: boolean; texto: string; lluviaMm?: number; tempMedia?: number; dias?: number };
 const dia = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
 
-/** NASA POWER: lluvia y temperatura de los últimos 30 días en el punto del campo. Sin credenciales. */
 @Injectable()
 export class NasaService {
   async clima(lat: number, lon: number): Promise<Clima> {
@@ -13,7 +12,6 @@ export class NasaService {
       const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const p = ((await r.json()) as any).properties.parameter;
-      // -999 es «sin dato»: los últimos días todavía no están procesados.
       const lluvias = (Object.values(p.PRECTOTCORR) as number[]).filter((v) => v >= 0);
       const temps = (Object.values(p.T2M) as number[]).filter((v) => v > -100);
       if (!lluvias.length) throw new Error('sin datos');

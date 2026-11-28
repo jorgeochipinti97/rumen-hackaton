@@ -39,7 +39,6 @@ export const API_URL = API;
 export const useCampo3d = () => useQuery({ queryKey: ["campo3d"], queryFn: () => pedir<{ disponible: boolean }>("/campo3d/estado"), staleTime: Infinity });
 export const usePerfil = () => useQuery({ queryKey: ["perfil"], queryFn: () => pedir<Perfil>("/pedidos/productor"), staleTime: Infinity });
 
-/** Una acción sobre el pedido: manda el POST y refresca el estado. */
 export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => unknown = () => ({})) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: (v: T) => pedir(ruta(v), cuerpo(v)), onSuccess: () => qc.invalidateQueries() });

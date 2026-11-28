@@ -6,7 +6,6 @@ const ROLES = [
   { href: "/presta", nombre: "Quien presta", que: "Aprueba y ve la garantía todos los días.", foto: "/img/silobolsa.jpg" },
 ];
 
-/** La entrada: con qué rol se usa la plataforma. */
 export default function Entrada() {
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[1360px] flex-col justify-center px-8 py-12">

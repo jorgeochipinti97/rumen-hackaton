@@ -15,7 +15,6 @@ const enAnios = (n: number) => new Date(hoy.getFullYear() + n, hoy.getMonth(), h
 const Hueco = ({ alto }: { alto: string }) => <div className={`animate-pulse rounded-2xl bg-white/[0.04] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
-/** Una foto con el texto encima: el campo o el destino, siempre a la vista. */
 function Foto({ src, alto, children, className = "" }: { src?: string; alto: string; children?: React.ReactNode; className?: string }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-linea bg-panel ${alto} ${className}`}>
@@ -26,7 +25,6 @@ function Foto({ src, alto, children, className = "" }: { src?: string; alto: str
   );
 }
 
-/** Inicio: lo que el productor tiene que saber hoy. */
 export function Inicio() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
@@ -105,7 +103,6 @@ export function Inicio() {
   );
 }
 
-/** Créditos vigentes: cada crédito con su garantía, en vivo y en 3D. */
 export function Creditos() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
@@ -138,7 +135,7 @@ export function Creditos() {
         ))}
       </div>
 
-      <Garantia comprometidos={p.cantidad} campo={p.campo} conControles />
+      <Garantia comprometidos={p.cantidad} campo={p.campo} />
 
       <div className="grid grid-cols-[1fr_1.6fr] gap-5">
         <Tarjeta>
@@ -177,7 +174,6 @@ const DESTINOS = [
 ];
 const PASOS = ["Para qué", "Dónde y cuánto", "Revisar y enviar"];
 
-/** Solicitar un crédito, en tres pasos. */
 export function Solicitar() {
   const router = useRouter();
   const { data: yo } = usePerfil();
@@ -293,7 +289,6 @@ function Resumen({ totalKg, hacienda, kit, cantidad, plazo, children }: { totalK
   );
 }
 
-/** Perfil: la cuenta del productor y sus campos, con los números de Rumen360. */
 export function Perfil() {
   const { data: yo } = usePerfil();
   if (!yo) return <Hueco alto="h-96" />;

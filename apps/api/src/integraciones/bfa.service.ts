@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 export type Sello = { ok: boolean; recibo: string | null; texto: string };
 
-/** Sello de tiempo de Blockchain Federal Argentina sobre la huella SHA-256 de la cotización. */
 @Injectable()
 export class BfaService {
   async sellar(huella: string): Promise<Sello> {

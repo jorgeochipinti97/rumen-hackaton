@@ -14,3 +14,4 @@ dist/
 .next/
 *.tsbuildinfo
 *.local.json
+next-env.d.ts

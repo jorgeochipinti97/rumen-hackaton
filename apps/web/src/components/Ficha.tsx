@@ -2,7 +2,6 @@ import type { Cotizacion } from "@/lib/api";
 import { nf } from "@/lib/api";
 import { Dato, Pastilla, Rotulo, Tarjeta } from "./ui";
 
-/** La cotización de una página: lo que Rumen TAC le lleva a quien presta. */
 export function Ficha({ c }: { c: Cotizacion }) {
   return (
     <Tarjeta>

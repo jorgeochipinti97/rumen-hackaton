@@ -9,7 +9,6 @@ const PASOS = [
   ["activo", "Activo"],
 ] as const;
 
-/** Dónde está el pedido y quién hizo cada paso. */
 export function Linea({ pedido }: { pedido: Pedido | null }) {
   const hecho = (paso: string) => pedido?.eventos.find((e) => e.paso === paso);
   return (

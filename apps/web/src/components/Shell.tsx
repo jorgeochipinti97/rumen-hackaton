@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** El marco de cada rol: marca, navegación propia y con qué rol se entró. */
 export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string, string][]; children: ReactNode }) {
   const ruta = usePathname();
   return (

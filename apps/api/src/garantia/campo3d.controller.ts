@@ -3,10 +3,6 @@ import type { Response } from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/**
- * El Campo 3D de Rumen360 (campo real, potreros y rodeo), servido tal cual desde su carpeta.
- * Se le suma una capa que marca en vivo los animales con caravana. Sus datos no viven en este repo.
- */
 const CAPA = `
 ;(() => {
   const marcas = [];

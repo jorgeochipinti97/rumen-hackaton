@@ -1,20 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
 type Lectura = { device: string; ts: string; verified: boolean; data: { lat: number; lon: number; temp_c: number; motion_mg: number; estado: string } };
-/** Donde arranca el animal en el simulador: se usa para llevarlo al campo del pedido. */
 const ORIGEN = { lat: -29.2359, lon: -56.9371 };
 
-/**
- * La garantía, a la vista: solo los animales que tienen una caravana reportando.
- * Cada equipo del simulador es un animal; no se inventan lecturas de otros.
- */
 @Injectable()
-export class GarantiaService {
+export class GarantiaService implements OnModuleInit, OnModuleDestroy {
   private url = process.env.CARAVANA_URL ?? 'https://caravana.rodriguezgramajo.com.ar';
   private urlSonda = process.env.SONDA_URL ?? 'https://silobolsa.rodriguezgramajo.com.ar';
   private orden: { accion: string; ts: number } | null = null;
 
-  /** La última lectura con firma válida de cada equipo. */
+  private reloj?: NodeJS.Timeout;
+
+  onModuleInit() {
+    if (process.env.SIMULACION_AUTO === '0') return;
+    const proxima = () => {
+      this.reloj = setTimeout(() => {
+        const azar = Math.random();
+        const fiebre = this.orden?.accion === 'fiebre';
+        void this.simular(fiebre ? 'normal' : azar < 0.12 ? 'fiebre' : azar < 0.62 ? 'mover' : 'normal');
+        proxima();
+      }, 20000 + Math.random() * 25000);
+    };
+    proxima();
+  }
+
+  onModuleDestroy() {
+    clearTimeout(this.reloj);
+  }
+
   private async lecturas(): Promise<Lectura[]> {
     try {
       const r = await fetch(`${this.url}/api/latest?n=200&k=caravana`, { signal: AbortSignal.timeout(4000) });
@@ -26,7 +39,6 @@ export class GarantiaService {
     }
   }
 
-  /** La última lectura con firma válida de cada sonda de silobolsa. */
   private async bolsas() {
     try {
       const r = await fetch(`${this.urlSonda}/api/latest?n=200&k=sonda`, { signal: AbortSignal.timeout(4000) });
@@ -49,7 +61,6 @@ export class GarantiaService {
     const o = this.orden;
     const animales = (await this.lecturas()).map((l, k) => {
       let a = { ...l.data, ts: l.ts, fuente: 'simulador' as 'simulador' | 'local', firma: true };
-      // Si el simulador no contesta una orden en 6 s, se muestra esa lectura como local, marcada así.
       if (k === 0 && o && new Date(l.ts).getTime() < o.ts && Date.now() - o.ts > 6000) {
         const f = o.accion === 'fiebre', m = o.accion === 'mover';
         a = { ...a, temp_c: f ? 40.6 : 38.5, motion_mg: m ? 560 : 0, estado: f ? 'fiebre' : m ? 'en movimiento' : 'tranquila', ts: new Date(o.ts + 6000).toISOString(), fuente: 'local', firma: false };

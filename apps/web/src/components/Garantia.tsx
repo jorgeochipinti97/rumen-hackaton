@@ -8,7 +8,6 @@ import { Boton, Pastilla, Rotulo, Tarjeta } from "./ui";
 const Escena3D = dynamic(() => import("./Escena3D"), { ssr: false });
 const coma = (n: number) => String(n).replace(".", ",");
 
-/** El Campo 3D de Rumen360, con las caravanas marcadas en vivo. */
 function Campo3D({ datos }: { datos: Datos | undefined }) {
   const marco = useRef<HTMLIFrameElement>(null);
   const [listo, setListo] = useState(false);
@@ -28,7 +27,6 @@ function Campo3D({ datos }: { datos: Datos | undefined }) {
   );
 }
 
-/** La garantía en vivo y en 3D: solo los animales y las bolsas que tienen un equipo reportando. */
 export function Garantia({ comprometidos, campo, conControles = false }: { comprometidos: number; campo: string | null; conControles?: boolean }) {
   const { data } = useGarantia();
   const { data: campo3d } = useCampo3d();

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 export type Deudas = { ok: boolean; denominacion: string | null; texto: string; periodo?: string; entidades?: number; peorSituacion?: number };
 
-/** Central de deudores del Banco Central: consulta pública por CUIT. */
 @Injectable()
 export class BcraService {
   async deudas(cuit: string): Promise<Deudas> {

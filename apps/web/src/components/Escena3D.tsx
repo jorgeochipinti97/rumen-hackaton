@@ -8,7 +8,6 @@ import type { Garantia } from "@/lib/api";
 const VERDE = 0x4ee3a2, AMBAR = 0xf2b84b, ROJO = 0xff6b5e;
 const tono = (estado: string, temp = 0) => (estado === "fiebre" || temp >= 39.5 || estado === "insegura" ? ROJO : estado === "en movimiento" || estado === "riesgosa" ? AMBAR : VERDE);
 
-// Geometría de la vaca: la misma del Campo 3D de Rumen360, sin la animación por vértice.
 function pinta(geo: THREE.BufferGeometry, color: number[]) {
   const n = geo.attributes.position.count, c = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) c.set(color, i * 3);
@@ -52,7 +51,6 @@ function vaca() {
 
 type Cosa = { grupo: THREE.Group; destino: THREE.Vector3; aro: THREE.Mesh; haz: THREE.Mesh; rotulo: HTMLDivElement; estado: string };
 
-/** El campo en 3D: cada animal con su caravana y cada bolsa con su sonda, moviéndose con las lecturas. */
 export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
   const caja = useRef<HTMLDivElement>(null);
   const capa = useRef<HTMLDivElement>(null);
@@ -82,7 +80,6 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
     Object.assign(sol.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
     scene.add(sol);
 
-    // El suelo: la imagen satelital del campo donde está la garantía.
     const LADO = 420;
     const suelo = new THREE.Mesh(new THREE.PlaneGeometry(LADO, LADO).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5d7a45, roughness: 1 }));
     suelo.receiveShadow = true; scene.add(suelo);
@@ -192,7 +189,6 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
         c.rotulo.style.left = `${((p.x + 1) / 2) * w}px`; c.rotulo.style.top = `${((1 - p.y) / 2) * h}px`;
       }
       if (foco) {
-        // La cámara acompaña al animal: se mueve lo mismo que el punto que mira.
         const paso = new THREE.Vector3(foco.x, 1, foco.z).sub(controls.target).multiplyScalar(0.08);
         controls.target.add(paso); camera.position.add(paso);
       }

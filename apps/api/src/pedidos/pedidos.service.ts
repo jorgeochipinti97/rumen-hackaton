@@ -14,7 +14,6 @@ const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
 export class PedidosService implements OnApplicationBootstrap {
   constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService, private nasa: NasaService) {}
 
-  /** La demo arranca con un crédito ya activo, hecho con el mismo recorrido que uno nuevo. */
   async onApplicationBootstrap() {
     if (await this.db.pedido.count()) return;
     try {
@@ -28,7 +27,6 @@ export class PedidosService implements OnApplicationBootstrap {
     }
   }
 
-  /** La solicitud en curso: la última que todavía no se cerró. Si no hay, la última cargada. */
   async actual() {
     const abierta = await this.db.pedido.findFirst({ where: { paso: { in: ['pedido', 'cotizado', 'enviado', 'aprobado'] } }, orderBy: { id: 'desc' }, include: conEventos });
     return abierta ?? this.db.pedido.findFirst({ orderBy: { id: 'desc' }, include: conEventos });
@@ -59,7 +57,6 @@ export class PedidosService implements OnApplicationBootstrap {
     });
   }
 
-  /** Rumen TAC: verifica al productor, valúa la garantía y sella la cotización. */
   async cotizar(id: number) {
     const p = await this.en(id, 'pedido');
     const [deudas, clima] = await Promise.all([this.bcra.deudas(p.cuit), p.lat != null && p.lon != null ? this.nasa.clima(p.lat, p.lon) : null]);
