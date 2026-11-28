@@ -225,8 +225,10 @@ last_renode_uplink = 0.0  # /api/health: is the always-on cow still talking?
 def monitor_drain(s: socket.socket):
     """Read and discard everything the monitor says, so Renode never blocks writing to us."""
     try:
-        while s.recv(4096):
-            pass
+        while (d := s.recv(4096)):
+            txt = ANSI.sub("", d.decode(errors="replace")).strip()
+            if txt:
+                print("[monitor]", txt.replace("\n", " | ")[:300], flush=True)
     except OSError:
         pass
 
