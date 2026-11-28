@@ -315,6 +315,11 @@ function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
   const elegir = (v: string) => { setSel(Number(v)); dispatchEvent(new CustomEvent("tac-seguir", { detail: Number(v) })); };
   const coma = (n: number | null | undefined) => (n == null ? "—" : String(n).replace(".", ","));
   const sub = "mb-2 mt-5 font-mono text-[11px] uppercase tracking-wider text-verde";
+  const fechaCorta = (f: string) => new Date(f).toLocaleDateString("es-AR", { timeZone: "UTC" });
+  const pesajes = (a?.rumen?.eventos ?? []).filter((e) => e.tipo === "Pesaje" && e.detalle).map((e) => ({ fecha: e.fecha, kg: parseFloat(e.detalle.replace(",", ".")) })).filter((x) => x.kg > 0).sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const dias = pesajes.length > 1 ? Math.round((+new Date(pesajes[pesajes.length - 1].fecha) - +new Date(pesajes[0].fecha)) / 864e5) : 0;
+  const peso = pesajes.length ? { primero: pesajes[0], ultimo: pesajes[pesajes.length - 1], cuantos: pesajes.length, dias, porDia: dias > 0 ? Math.round(((pesajes[pesajes.length - 1].kg - pesajes[0].kg) / dias) * 100) / 100 : null } : null;
+  const ultimo = a?.rumen?.eventos.length ? [...a.rumen.eventos].sort((x, y) => y.fecha.localeCompare(x.fecha))[0] : null;
   return (
     <aside className={`vidrio-campo angosto absolute flex flex-col overflow-hidden rounded-[28px] transition-[height] duration-300 max-md:inset-x-2 max-md:bottom-2 md:bottom-6 md:right-6 md:top-[84px] md:w-[430px] ${alto ? "max-md:h-[76dvh]" : "max-md:h-[42dvh]"}`}>
       <button onClick={() => setAlto(!alto)} aria-label={alto ? "Achicar el panel" : "Agrandar el panel"} className="flex w-full justify-center pb-1 pt-2.5 md:hidden"><span className="h-1.5 w-12 rounded-full bg-white/45" /></button>
@@ -340,6 +345,10 @@ function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
                 <div className="text-2xl font-semibold tracking-tight tabular-nums">{a.numero}</div>
                 {a.rumen && <div className="text-sm text-white/65">{[a.rumen.categoria, a.rumen.raza, a.rumen.potrero && `potrero ${a.rumen.potrero}`].filter(Boolean).join(" · ")}</div>}
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  {peso && <Ficha2 r={`Peso · ${fechaCorta(peso.ultimo.fecha)}`} v={`${coma(peso.ultimo.kg)} kg`} n={`${peso.cuantos} pesajes en Rumen360`} />}
+                  {peso?.porDia != null && <Ficha2 r="Ganancia por día" v={`${coma(peso.porDia)} kg`} n={`+${coma(peso.ultimo.kg - peso.primero.kg)} kg en ${peso.dias} días`} />}
+                  {a.rumen?.nacimiento && <Ficha2 r="Edad" v={`${Math.floor((Date.now() - +new Date(a.rumen.nacimiento)) / 2.63e9)} meses`} n={`nació el ${fechaCorta(a.rumen.nacimiento)}`} />}
+                  {ultimo && <Ficha2 r="Último registro" v={fechaCorta(ultimo.fecha)} n={ultimo.tipo} />}
                   <Ficha2 r="Temperatura" v={`${coma(a.temp_c)} °C`} rojo={a.temp_c >= 39.5} />
                   <Ficha2 r="Estado" v={<span className="capitalize">{a.estado}</span>} />
                   <Ficha2 r="Última lectura" v={hora(a.ts)} n={`caravana ${a.equipo.slice(-4)}`} />

@@ -33,7 +33,7 @@ export class PedidosService implements OnApplicationBootstrap {
         await this.db.pedido.update({ where: { id: v.id }, data: { cotizacion: c, ...(o ? { oferta: o } : {}) } });
       }
       if (!(await this.db.pedido.count())) {
-      const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 1, precio: 2500000, plazo: 5, kit: true });
+      const { id } = await this.crear({ campoId: (perfil().campos[1] ?? perfil().campos[0]).id, cantidad: 1, precio: 2500000, plazo: 5, kit: true });
       await this.cotizar(id);
       await this.enviar(id);
       await this.resolver(id, { aprobado: true, tasa: 8, plazo: 5 });
@@ -46,7 +46,7 @@ export class PedidosService implements OnApplicationBootstrap {
       await this.aceptar(grano.id);
       }
       if (await this.db.pedido.count({ where: { paso: 'terminado' } })) return;
-      const campoViejo = perfil().campos[1] ?? perfil().campos[0];
+      const campoViejo = perfil().campos[0];
       const viejo = await this.crear({ campoId: campoViejo.id, destino: 'grano', cantidad: 1, precio: 15000000, plazo: 9, kit: true });
       await this.cotizar(viejo.id);
       await this.enviar(viejo.id);

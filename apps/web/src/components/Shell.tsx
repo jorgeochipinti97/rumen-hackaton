@@ -63,9 +63,6 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
     setGota(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
     el?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [ruta, nav.length]);
-  const extra = (href: string, nombre: string) => (
-    <Link href={href} className={`rounded-full px-3.5 py-1.5 font-medium transition ${ruta === href ? "bg-white/12 text-tinta" : "text-verde hover:bg-white/8"}`}>{nombre}</Link>
-  );
 
   return (
     <div className="min-h-[100dvh]">
@@ -85,8 +82,6 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
           </div>
           <div className="flex items-center gap-1.5 text-sm md:gap-2">
             <Novedades />
-            <span className="max-md:hidden">{extra("/sistema", "Sistema")}</span>
-            <span className="max-md:hidden">{extra("/kit", "Diseño")}</span>
             <span className="ml-2 text-suave max-lg:hidden">Entraste como <b className="font-medium text-tinta">{rol}</b></span>
             <Link href="/" className="vidrio ml-2 rounded-full px-3.5 py-1.5 text-suave transition hover:text-tinta">Cambiar</Link>
           </div>
