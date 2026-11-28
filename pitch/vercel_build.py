@@ -258,7 +258,7 @@ S5 = f'''<div class="s">{FONDO}
 <div class="in">
   {top('06','Ya está pasando')}
   <h1 style="margin-top:30px;font-size:80px">No es una idea. <i>Ya está pasando.</i></h1>
-  <div style="position:absolute;left:104px;top:262px;display:flex;align-items:center;gap:20px"><span class="rsv" style="font-size:18px;padding:11px 22px"><span class="dot" style="background:#06201a;box-shadow:none"></span>Ya nos reservaron 4 productores</span><span style="font-size:24px;letter-spacing:-.012em;color:rgba(237,243,238,.82)">Empiezan con 4 kits iniciales: 40 caravanas. Entre los cuatro manejan 13.874 cabezas.</span></div>
+  <div style="position:absolute;left:104px;top:262px;display:flex;align-items:center;gap:20px"><span class="rsv" style="font-size:18px;padding:11px 22px"><span class="dot" style="background:#06201a;box-shadow:none"></span>Ya nos reservaron 4 productores</span></div>
   <div style="position:absolute;left:104px;right:104px;bottom:354px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;height:332px">
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Brasil · hacienda · 2026</div>
