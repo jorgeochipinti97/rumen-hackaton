@@ -69,7 +69,7 @@ const CAPA = `
       if (!bolsas[k]) {
         const ps = [...estado.potreros.values()].sort((u, v) => u.total - v.total || v.areaM2 - u.areaM2);
         bolsas[k] = nuevaBolsa(ps[0], k);
-        if (k === 0) setTimeout(() => { vuelo = null; controls.target.set(ps[0].cx, 0, -ps[0].cy); camera.position.set(ps[0].cx + 70, 55, -ps[0].cy + 95); controls.update(); }, 900);
+        if (k === 0) setTimeout(() => { vuelo = { desde: controls.target.clone(), hasta: new THREE.Vector3(ps[0].cx, 0, -ps[0].cy), posDesde: camera.position.clone(), posHasta: new THREE.Vector3(ps[0].cx + 52, 34, -ps[0].cy + 70), t: -0.25 }; }, 400);
       }
       const b = bolsas[k], c = x.senal ? color(x) : 0x9aa5a0;
       b.haz.material.color.set(c); b.rotulo.style.borderColor = hex(c);
