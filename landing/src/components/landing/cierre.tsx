@@ -67,14 +67,73 @@ export function Cierre() {
   );
 }
 
+const COLUMNAS = [
+  {
+    titulo: "Rumen TAC",
+    links: [
+      { href: "#campo", texto: "El campo en 3D" },
+      { href: "#equipos", texto: "Los equipos" },
+      { href: "#reservar", texto: "Pedir información" },
+    ],
+  },
+  {
+    titulo: "Rumen360",
+    links: [
+      { href: "https://rumen360.com", texto: "rumen360.com", afuera: true },
+      { href: "https://rumen360.com/login", texto: "Ingresar", afuera: true },
+    ],
+  },
+  {
+    titulo: "Contacto",
+    links: [{ href: LINK_WHATSAPP, texto: "WhatsApp", afuera: true }],
+  },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-[var(--ink-border)] bg-[var(--ink)] px-4 py-10 text-[var(--on-ink-2)] sm:px-6 lg:px-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 sm:flex-row sm:justify-between">
-        <Logo height={24} forceDark />
-        <p className="text-center text-[12px] text-[var(--on-ink-dim)] sm:text-right">
-          © {new Date().getFullYear()} Rumen360 · Rumen TAC, trazabilidad apta crédito · Primeras entregas desde marzo
-        </p>
+    <footer className="relative bg-[var(--ink)] text-[var(--on-ink-2)]">
+      <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-16 sm:px-6 sm:pt-20 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr] lg:gap-20">
+          <div>
+            <Logo height={28} forceDark />
+            <p className="mt-6 max-w-xs text-[1.5rem] font-bold leading-[1.1] text-[var(--on-ink)] sm:text-[1.8rem]" style={titulo}>
+              Trazabilidad apta crédito.
+            </p>
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-[var(--on-ink-dim)]">Caravanas y sondas de silobolsa con el software de Rumen. Primeras entregas desde marzo.</p>
+            <a
+              href="#reservar"
+              className="mt-7 inline-flex min-h-[48px] items-center rounded-xl bg-[var(--hero-cta)] px-5 text-[15px] font-semibold text-[var(--hero-cta-on)] transition hover:brightness-95 active:scale-[0.985]"
+            >
+              Quiero info
+            </a>
+          </div>
+
+          <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {COLUMNAS.map((c) => (
+              <div key={c.titulo}>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--on-ink-dim)] sm:text-[11px]">{c.titulo}</p>
+                <ul className="mt-5 grid gap-1">
+                  {c.links.map((l) => (
+                    <li key={l.href}>
+                      <a
+                        href={l.href}
+                        {...("afuera" in l ? { target: "_blank", rel: "noreferrer" } : {})}
+                        className="inline-flex min-h-[40px] items-center text-[15px] text-[var(--on-ink-2)] transition-colors hover:text-[var(--on-ink)]"
+                      >
+                        {l.texto}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-14 flex flex-col gap-3 pt-6 text-[12px] text-[var(--on-ink-dim)] sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Rumen360. Todos los derechos reservados.</p>
+          <p>Rumen TAC es un producto de Rumen360 · Hecho en Argentina</p>
+        </div>
       </div>
     </footer>
   );
