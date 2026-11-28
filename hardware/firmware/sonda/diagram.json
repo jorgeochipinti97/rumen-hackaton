@@ -34,14 +34,18 @@
       "id": "potCo2",
       "top": -60,
       "left": 400,
-      "attrs": {}
+      "attrs": {
+        "value": "77"
+      }
     },
     {
       "type": "wokwi-potentiometer",
       "id": "potRh",
       "top": 110,
       "left": 400,
-      "attrs": {}
+      "attrs": {
+        "value": "665"
+      }
     }
   ],
   "connections": [

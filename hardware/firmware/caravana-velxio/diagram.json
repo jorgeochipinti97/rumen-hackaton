@@ -45,14 +45,18 @@
       "id": "potMov",
       "top": -80,
       "left": 400,
-      "attrs": {}
+      "attrs": {
+        "value": "0"
+      }
     },
     {
       "type": "wokwi-potentiometer",
       "id": "potTemp",
       "top": 60,
       "left": 400,
-      "attrs": {}
+      "attrs": {
+        "value": "426"
+      }
     }
   ],
   "connections": [
