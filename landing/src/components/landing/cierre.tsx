@@ -1,18 +1,8 @@
-import Image from "next/image";
 import { FormReserva } from "@/components/FormReserva";
 import { SectionLabel } from "@/components/landing/landing-ui";
 import { Logo } from "@/components/landing/logo";
 import { Reveal } from "@/components/landing/reveal";
 import { LINK_WHATSAPP, WHATSAPP_DUDAS as WHATSAPP } from "@/lib/preventa";
-
-// Los cuatro de la lámina de reservas del pitch (pitch/vercel_build.py).
-const RESERVARON = [
-  { nombre: "Octavio Intropido", donde: "Buenos Aires", foto: "/sat/octavio.jpg", cabezas: "245" },
-  { nombre: "Juan Bortairy", donde: "Entre Ríos", foto: "/sat/juan.jpg", cabezas: "338" },
-  { nombre: "La Cara Negra", donde: "Buenos Aires", foto: "/sat/caranegra.jpg", cabezas: "2.364" },
-  { nombre: "Mariano Lanz", donde: "Corrientes", foto: "/sat/mariano.jpg", cabezas: "10.927" },
-];
-
 
 const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.04em" } as const;
 
@@ -24,49 +14,6 @@ const PASOS = [
 
 export function Cierre() {
   return (
-    <>
-    <section id="hito" className="relative bg-[var(--bg)] text-[var(--text)]">
-      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-36">
-        <Reveal>
-          <SectionLabel>Hito</SectionLabel>
-          <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-14">
-            <p className="text-[9.5rem] font-bold leading-[0.74] text-[var(--green)] sm:text-[14rem] lg:text-[19rem]" style={{ ...titulo, letterSpacing: "-0.07em" }}>
-              {RESERVARON.length}/{RESERVARON.length}
-            </p>
-            <div className="lg:pb-3">
-              <h2 className="text-[2.6rem] font-bold leading-[0.95] sm:text-[3.6rem] lg:text-[4.2rem]" style={{ ...titulo, letterSpacing: "-0.05em" }}>
-                Cupos de kit inicial
-                <br />
-                cubiertos.
-              </h2>
-              <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-[var(--text-2)] sm:text-[19px]">Salimos con los cuatro reservados.</p>
-            </div>
-          </div>
-        </Reveal>
-
-        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-20 lg:grid-cols-4 lg:gap-x-6">
-          {RESERVARON.map((p, i) => (
-            <li key={p.nombre}>
-              <Reveal delay={0.06 * i}>
-                <div className="h-1.5 rounded-full bg-[var(--green)]" />
-                <p className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)] sm:text-[11px]">
-                  <span>Cupo 0{i + 1}</span>
-                  <span className="text-[var(--green)]">Cubierto</span>
-                </p>
-                <Image src={p.foto} alt={`Vista satelital del campo de ${p.nombre}`} width={520} height={390} sizes="(min-width: 1024px) 270px, 50vw" className="mt-4 aspect-[4/3] w-full rounded-2xl object-cover" />
-                <p className="mt-4 text-[1.15rem] font-bold leading-tight sm:text-[1.4rem]" style={titulo}>
-                  {p.nombre}
-                </p>
-                <p className="mt-1 text-[14px] text-[var(--text-2)] sm:text-[15px]">
-                  {p.donde} · {p.cabezas} cab.
-                </p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
     <section id="reservar" className="relative scroll-mt-4 bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-36">
         <Reveal className="text-center">
@@ -117,7 +64,6 @@ export function Cierre() {
         </div>
       </div>
     </section>
-    </>
   );
 }
 
