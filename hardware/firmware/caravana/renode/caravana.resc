@@ -1,0 +1,27 @@
+:name: caravana
+:description: nRF52840 caravana running the real Zephyr binary. uart0 (console+radio) -> tcp 3456, uart1 (GNSS NMEA) <- tcp 3457.
+:usage: renode --disable-xwt --port 1234 -e '$elf=@zephyr.elf; $id=@caravana-id.bin' caravana.resc
+
+$elf ?= @zephyr.elf
+$id ?= @caravana-id.bin
+
+include @tmp117.cs   # relative to the working directory: run from this folder
+
+mach create "caravana"
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+machine LoadPlatformDescriptionFromString "accel: Sensors.LIS2DW12 @ twi0 0x19"
+machine LoadPlatformDescriptionFromString "temp: Sensors.TMP117 @ twi0 0x48"
+
+emulation CreateServerSocketTerminal 3456 "radio" false
+connector Connect sysbus.uart0 radio
+emulation CreateServerSocketTerminal 3457 "gnss" false
+connector Connect sysbus.uart1 gnss
+
+# cow standing still: 1 g on Z. Motion: sysbus.twi0.accel DefaultAccelerationX 1.2
+sysbus.twi0.accel AccelerationZ 1
+sysbus.twi0.accel DefaultAccelerationZ 1
+
+sysbus LoadELF $elf
+# provisioning: DevEUI (8 B) + P-256 private key (32 B) in the last flash page (hardware/server/provision.py)
+sysbus LoadBinary $id 0xFF000
+start

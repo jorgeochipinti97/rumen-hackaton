@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "author": "Ritmo del campo",
+  "editor": "velxio",
+  "parts": [
+    {
+      "type": "board-velxio-esp32",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "chip-lis2dw12",
+      "id": "accel",
+      "top": -60,
+      "left": 230,
+      "attrs": {
+        "ax": 0,
+        "ay": 0,
+        "az": 1
+      }
+    },
+    {
+      "type": "chip-tmp117",
+      "id": "temp",
+      "top": 70,
+      "left": 230,
+      "attrs": {
+        "temp": 38.5
+      }
+    },
+    {
+      "type": "chip-gnss",
+      "id": "gnss",
+      "top": 200,
+      "left": 230,
+      "attrs": {
+        "lat": -29.236,
+        "lon": -56.938
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potMov",
+      "top": -80,
+      "left": 400,
+      "attrs": {
+        "value": "0"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potTemp",
+      "top": 60,
+      "left": 400,
+      "attrs": {
+        "value": "426"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:21",
+      "accel:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:22",
+      "accel:SCL",
+      "blue",
+      []
+    ],
+    [
+      "esp:21",
+      "temp:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:22",
+      "temp:SCL",
+      "blue",
+      []
+    ],
+    [
+      "gnss:TX",
+      "esp:16",
+      "orange",
+      []
+    ],
+    [
+      "gnss:RX",
+      "esp:17",
+      "purple",
+      []
+    ],
+    [
+      "esp:3V3",
+      "accel:VDD",
+      "red",
+      []
+    ],
+    [
+      "esp:3V3",
+      "temp:VDD",
+      "red",
+      []
+    ],
+    [
+      "esp:3V3",
+      "gnss:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:GND",
+      "accel:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND",
+      "temp:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:GND",
+      "gnss:GND",
+      "black",
+      []
+    ],
+    [
+      "potMov:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potMov:GND",
+      "esp:GND",
+      "black",
+      []
+    ],
+    [
+      "potMov:SIG",
+      "accel:AIN",
+      "orange",
+      []
+    ],
+    [
+      "potTemp:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potTemp:GND",
+      "esp:GND",
+      "black",
+      []
+    ],
+    [
+      "potTemp:SIG",
+      "temp:AIN",
+      "orange",
+      []
+    ]
+  ]
+}

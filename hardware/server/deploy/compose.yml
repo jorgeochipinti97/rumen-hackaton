@@ -1,0 +1,78 @@
+# Demo on one box: Renode runs the caravana firmware, server.py serves both pages.
+# Only the server is published, on localhost (4269 sonda, 4270 caravana), for cloudflared. Renode's monitor (port 1234)
+# can run arbitrary Python, so it stays on the internal compose network.
+#
+#   ./renode/      Renode portable  (github.com/renode/renode/releases v1.17.1+, linux-portable (>= 1.17 needed: nRF TWI SUSPEND))
+#   ./sim/         zephyr.elf (CI release caravana-fw) + caravana-id.bin (provision.py)
+#   .env           DATABASE_URL=..., WOKWI_URL=...
+name: aleph-demo
+services:
+  renode:
+    build: .
+    image: aleph-demo
+    restart: unless-stopped
+    # Renode's UART socket stays bound to a dead client when the server container is replaced:
+    # restart Renode with the server so the console/uplink link comes back.
+    depends_on:
+      server:
+        condition: service_started
+        restart: true
+    working_dir: /app/firmware/caravana/renode
+    environment:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+    command: >
+      /renode/renode --disable-xwt --port 1234
+      -e "$$elf=@/sim/zephyr.elf; $$id=@/sim/caravana-id.bin; include @caravana.resc"
+    volumes:
+      - ./renode:/renode:ro
+      - ./sim:/sim:ro
+      - ./repo/hardware:/app:ro
+    tty: true
+    stdin_open: true
+
+  server:
+    image: aleph-demo
+    restart: unless-stopped
+    working_dir: /app/server
+    command: python -u server.py
+    env_file: .env
+    environment:
+      RENODE: renode
+      SONDA_PORT: "4269"
+      CARAVANA_PORT: "4270"
+    volumes:
+      - ./repo/hardware:/app:ro
+    ports:  # cloudflared: silobolsa.* -> 4269, caravana.* -> 4270
+      - "127.0.0.1:4269:4269"
+      - "127.0.0.1:4270:4270"
+
+  # Velxio: browser IDE + ESP32-C3 in QEMU for the sonda and caravana (self-hosted, AGPL-3.0)
+  velxio:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4268:80"  # cloudflared: velxio hostname -> 4268
+    volumes:
+      - velxio-data:/app/data
+      - velxio-arduino-libs:/root/.arduino15
+      - velxio-arduino-user-libs:/root/Arduino
+      - velxio-ccache:/var/cache/ccache
+      - velxio-build:/var/lib/velxio-build
+
+  # Always-on sonda: the real sonda project kept running in Velxio by a headless browser
+  sonda:
+    build: ./repo/hardware/server/deploy/sonda24
+    restart: unless-stopped
+    depends_on: [velxio, server]
+    shm_size: 512mb
+    cpus: "0.75"  # it only renders the page (the emulator runs in velxio): leave CPU for Renode
+    volumes:
+      - sonda-data:/data  # keeps the provisioned identity
+
+volumes:
+  sonda-data:
+  velxio-data:
+  velxio-arduino-libs:
+  velxio-arduino-user-libs:
+  velxio-ccache:
+  velxio-build:

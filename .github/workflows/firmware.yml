@@ -1,0 +1,65 @@
+name: firmware
+on:
+  push:
+    paths: ["hardware/firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+
+jobs:
+  caravana:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Zephyr SDK + west workspace (v3.7.0, nordic only)
+        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: caravana
+          base-path: hardware/firmware
+          toolchains: arm-zephyr-eabi
+          sdk-version: 0.16.8
+      - name: Build
+        working-directory: hardware/firmware
+        run: west build -b nrf52840dk/nrf52840 -d build caravana
+      - name: Publish ELF
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'branch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: caravana-fw
+          name: Caravana firmware (latest build)
+          prerelease: true
+          files: hardware/firmware/build/zephyr/zephyr.elf
+
+  sonda:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["3.3.13", "4.0.0"]  # 3.x = mbedTLS legacy API (Wokwi), 4.x = PSA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@${{ matrix.core }} --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile sketches (dummy key)
+        run: |
+          for d in sonda caravana-velxio; do
+            mkdir -p /tmp/$d && cp hardware/firmware/$d/sketch.ino /tmp/$d/$d.ino && cp hardware/firmware/firma.h /tmp/$d/
+            printf '#pragma once\n#define DEV_EUI "0000000000000000"\nstatic const uint8_t DEV_KEY[32] = {1};\n' > /tmp/$d/device_key.h
+            for b in esp32c3 esp32; do arduino-cli compile --fqbn esp32:esp32:$b /tmp/$d; done  # placa / Velxio
+          done
+
+  chips:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check Velxio chips against velxio-chip.h
+        run: |
+          sudo apt-get install -y -qq gcc-multilib >/dev/null  # chips are wasm32: header asserts 32-bit layouts
+          curl -sfL -o /tmp/velxio-chip.h https://raw.githubusercontent.com/davidmonterocrespo24/velxio/master/backend/sdk/velxio-chip.h
+          for c in hardware/firmware/*/*.chip.c; do echo "$c"; gcc -m32 -std=c11 -Wall -Werror -Wno-unused-parameter -fsyntax-only -I/tmp "$c"; done

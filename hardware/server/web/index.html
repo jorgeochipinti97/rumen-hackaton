@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédito al ritmo del campo · en vivo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #07140f; --panel: #0d211a; --line: #1d3a2f; --text: #e9f3ee; --dim: #8aa79a;
+    --acc: #3ddc97; --warn: #f2b84b; --bad: #ff6b5e; --r: 14px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; font: 16px/1.45 Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
+         background: radial-gradient(1200px 600px at 70% -10%, #14402d 0%, var(--bg) 60%) fixed; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+  .eyebrow { font: 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -.02em; margin: 8px 0 6px; }
+  h1 span { color: var(--acc); }
+  .sub { color: var(--dim); max-width: 760px; margin: 0 0 24px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .card { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line);
+          border-radius: var(--r); padding: 18px 20px; }
+  .label { font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .big { font-size: 44px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px;
+         font-variant-numeric: tabular-nums; }
+  .big small { font-size: 18px; color: var(--dim); font-weight: 500; margin-left: 4px; }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+          border: 1px solid currentColor; font-weight: 600; color: var(--dim); }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .ok { color: var(--acc); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .sig { display: flex; gap: 16px; align-items: center; }
+  .sig .mark { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
+               border: 2px solid currentColor; flex: none; }
+  .sig b { display: block; font-size: 18px; }
+  .mono { font-family: var(--mono); font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+  button, .btn { font: inherit; font-weight: 600; color: var(--bg); background: var(--acc); border: 0;
+                 border-radius: 10px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .steps { margin: 8px 0 0; padding-left: 18px; }
+  .steps li { margin: 4px 0; }
+  a.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 400; }
+  tr.forged td { color: var(--bad); }
+  #chart { width: 100%; height: 180px; display: block; }
+  #map { height: 300px; border-radius: 10px; }
+  #console { height: 300px; overflow: auto; background: #04100b; border-radius: 10px; padding: 10px 12px;
+             font: 12px/1.5 var(--mono); color: #9fd8bd; white-space: pre-wrap; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px;
+           border-radius: 10px; background: var(--panel); border: 1px solid var(--line); display: none; }
+  .live { font: 12px var(--mono); color: var(--dim); }
+  .live::before { content: "●"; color: var(--bad); margin-right: 6px; }
+  .live.on::before { color: var(--acc); }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; }
+  .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  @media (max-width: 860px) { .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; } }
+  [data-only]:not([data-only~="{{KIND}}"]) { display: none !important; }
+  {{TRY_CSS}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow" style="display:flex;justify-content:space-between">
+    <span data-only="sonda">Grano · sonda de silobolsa</span>
+    <span data-only="caravana">Hacienda · caravana inteligente</span>
+    <span class="live" id="live">conectando</span>
+  </div>
+  <h1 data-only="sonda">La bolsa, <span>a la vista</span> de quien presta.</h1>
+  <h1 data-only="caravana">El animal, <span>a la vista</span> de quien presta.</h1>
+  <p class="sub" data-only="sonda">ESP32-C3 con sensores STC31-C (CO₂) y SHT45 (humedad), corriendo en Velxio. Cada lectura sale firmada con ECDSA P-256 y se verifica acá antes de contarse como garantía.</p>
+  <p class="sub" data-only="caravana">Acelerómetro LIS2DW12, temperatura TMP117 y GNSS. Una corre siempre: nRF52840 con Zephyr en Renode, el mismo binario que va a la placa. Y podés sumar la tuya en Velxio. Cada lectura sale firmada con la clave del animal y se verifica acá.</p>
+
+  <div class="grid">
+    <div class="card c4">
+      <div class="label">Estado</div>
+      <div style="margin-top:12px"><span class="pill" id="estado">Sin lecturas</span></div>
+      <div class="hint" data-only="sonda">Umbrales INTA: CO₂ &lt; 4 % segura, 4–12 % riesgosa, ≥ 12 % insegura. Humedad ≥ 70 % riesgosa.</div>
+      <div class="hint" data-only="caravana">Fiebre ≥ 39,5 °C. Movimiento: pico de aceleración fuera de 1 g.</div>
+    </div>
+    <div class="card c8">
+      <div class="sig" id="sig">
+        <div class="mark" id="sigmark">·</div>
+        <div><b id="sigtitle">Esperando la primera lectura</b>
+          <div class="mono" id="sigdetail">Cada lectura llega con la firma del equipo. Si no verifica, no cuenta como garantía.</div></div>
+      </div>
+    </div>
+
+    <div class="card c4" data-only="sonda"><div class="label">CO₂ entre los granos</div><div class="big" id="m1">—<small>%</small></div></div>
+    <div class="card c4" data-only="sonda"><div class="label">Humedad relativa</div><div class="big" id="m2">—<small>%</small></div></div>
+    <div class="card c4" data-only="sonda"><div class="label">Temperatura</div><div class="big" id="m3">—<small>°C</small></div></div>
+    <div class="card c4" data-only="caravana"><div class="label">Temperatura del animal</div><div class="big" id="c1">—<small>°C</small></div></div>
+    <div class="card c4" data-only="caravana"><div class="label">Movimiento (pico)</div><div class="big" id="c2">—<small>mg</small></div></div>
+    <div class="card c4" data-only="caravana"><div class="label">Posición GNSS</div><div class="big" id="c3" style="font-size:22px;margin-top:14px">—</div></div>
+
+    <div class="card c7">
+      <div class="label" data-only="sonda">CO₂ · lecturas verificadas</div>
+      <div class="label" data-only="caravana">Temperatura · lecturas verificadas</div>
+      <svg id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="card c5">
+      <div class="label try">Probalo con tu propio equipo</div>
+      <div class="label notry">Probalo</div>
+      <div class="try">
+      <ol class="hint steps">
+        <li>Descargá el proyecto: trae una clave nueva para <b>tu</b> equipo, registrada acá.</li>
+        <li>Abrí Velxio, <b>Import</b> el .zip y dale <b>Run</b>.</li>
+        <li data-only="sonda">Clic en el STC31-C y subí el CO₂, o la humedad en el SHT45.</li>
+        <li data-only="caravana">Clic en el LIS2DW12 y subí «ax» (se mueve) o en el TMP117 la temperatura.</li>
+      </ol>
+      <div class="row">
+        <a class="btn" href="/proyecto" id="zip">Descargar proyecto</a>
+        <a class="btn ghost" id="velxio" target="_blank" rel="noopener">Abrir Velxio</a>
+      </div>
+      </div>
+      <div data-only="caravana">
+        <p class="hint" style="margin-top:18px"><span class="try">O probá con la caravana que corre siempre</span><span class="notry">La caravana que corre siempre</span> (nRF52840 + Zephyr en Renode):</p>
+        <div class="row">
+          <button data-cmd="mover">Mover la vaca</button>
+          <button class="ghost" data-cmd="fiebre">Subir temperatura</button>
+          <button class="ghost" data-cmd="normal">Normalizar</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:18px">¿Y si alguien adultera una lectura? Tomamos la última, le cambiamos un valor y la mandamos sin poder firmarla:</p>
+      <div class="row"><button class="danger" id="forge">Mandar lectura adulterada</button></div>
+    </div>
+
+    <div class="card c6" data-only="caravana"><div class="label" style="display:flex;justify-content:space-between;align-items:center">Dónde está
+      <select id="dev" style="font:12px var(--mono);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 6px"></select></div><div id="map" style="margin-top:10px"></div></div>
+    <div class="card c6" data-only="caravana"><div class="label">Consola del firmware (UART, en vivo)</div><div id="console" style="margin-top:10px"></div></div>
+
+    <div class="card c12">
+      <div class="label">Últimas lecturas</div>
+      <table><thead><tr><th>Hora</th><th>Equipo</th><th data-only="sonda">CO₂</th><th data-only="sonda">Humedad</th><th data-only="sonda">Temp.</th>
+        <th data-only="caravana">Temp.</th><th data-only="caravana">Mov.</th><th data-only="caravana">Posición</th><th>Estado</th><th>Firma</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const KIND = "{{KIND}}", VELXIO = "{{VELXIO_URL}}";
+const $ = id => document.getElementById(id);
+const nf = (v, d = 1) => Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const TZ = { timeZone: "America/Argentina/Buenos_Aires", hour12: false };
+const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR", TZ);
+const TONE = { segura: "ok", tranquila: "ok", riesgosa: "warn", "en movimiento": "warn", insegura: "bad", fiebre: "bad", "falla de sensor": "bad" };
+let readings = [];   // newest first
+let lastGood = null;
+let pinned = "";  // caravana: device picked in the map selector ("" = follow newest)
+
+if (VELXIO) $("velxio").href = VELXIO; else $("velxio").remove();
+if (KIND === "caravana") $("dev").onchange = e => { pinned = e.target.value; render(); };
+
+let map, marker, trail;
+if (KIND === "caravana") {
+  map = L.map("map", { zoomControl: false }).setView([-29.236, -56.938], 16);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imágenes © Esri" }).addTo(map);
+  trail = L.polyline([], { color: "#3ddc97", weight: 3, opacity: .7 }).addTo(map);
+  marker = L.circleMarker([-29.236, -56.938], { radius: 9, color: "#07140f", weight: 2, fillColor: "#3ddc97", fillOpacity: 1 }).addTo(map);
+}
+
+function render() {
+  let good = readings.filter(r => r.verified);
+  if (KIND === "caravana") {
+    const devs = [...new Set(good.map(r => r.device))];
+    const sel = $("dev"), want = ["", ...devs].join(",");
+    if (sel.dataset.opts !== want) {
+      sel.innerHTML = `<option value="">la más reciente</option>` + devs.map(d => `<option value="${d}">${d.slice(-6)}${d.startsWith("70b3d57ed0") ? " · Renode" : " · Velxio"}</option>`).join("");
+      sel.dataset.opts = want; sel.value = pinned;
+    }
+    if (pinned) good = good.filter(r => r.device === pinned);
+  }
+  lastGood = good[0] || null;
+  const last = readings[0];
+  if (lastGood) {
+    const d = lastGood.data;
+    const p = $("estado"); p.textContent = d.estado[0].toUpperCase() + d.estado.slice(1); p.className = "pill " + (TONE[d.estado] || "");
+    if (KIND === "sonda") { $("m1").innerHTML = nf(d.co2_pct, 2) + "<small>%</small>"; $("m2").innerHTML = nf(d.rh_pct) + "<small>%</small>"; $("m3").innerHTML = nf(d.temp_c) + "<small>°C</small>"; }
+    else {
+      $("c1").innerHTML = nf(d.temp_c) + "<small>°C</small>"; $("c2").innerHTML = nf(d.motion_mg, 0) + "<small>mg</small>";
+      $("c3").textContent = nf(d.lat, 5) + ", " + nf(d.lon, 5);
+      const pts = good.filter(r => r.device === lastGood.device).reverse().map(r => [r.data.lat, r.data.lon]);
+      trail.setLatLngs(pts); marker.setLatLng(pts[pts.length - 1]); map.panTo(pts[pts.length - 1]);
+    }
+  }
+  if (last) {
+    const ok = last.verified;
+    $("sig").className = "sig " + (ok ? "ok" : "bad");
+    $("sigmark").textContent = ok ? "✓" : "✗";
+    $("sigtitle").textContent = ok ? "Firma verificada · ECDSA P-256" : "Firma inválida · lectura descartada como garantía";
+    $("sigdetail").textContent = `equipo ${last.device} · lectura ${last.seq} (${new Date(last.seq * 1000).toLocaleString("es-AR", TZ)}) · recibida ${hhmmss(last.ts)}`;
+  }
+  $("rows").innerHTML = readings.slice(0, 15).map(r => {
+    const d = r.data, cells = KIND === "sonda"
+      ? `<td>${nf(d.co2_pct, 2)} %</td><td>${nf(d.rh_pct)} %</td><td>${nf(d.temp_c)} °C</td>`
+      : `<td>${nf(d.temp_c)} °C</td><td>${nf(d.motion_mg, 0)} mg</td><td>${nf(d.lat, 5)}, ${nf(d.lon, 5)}</td>`;
+    return `<tr class="${r.verified ? "" : "forged"}"><td>${hhmmss(r.ts)}</td><td class="mono">${r.device.slice(-4)}</td>${cells}<td>${d.estado}</td><td>${r.verified ? "✓ válida" : "✗ inválida"}</td></tr>`;
+  }).join("");
+  chart(good.slice(0, 60).reverse());
+}
+
+function chart(rs) {
+  const key = KIND === "sonda" ? "co2_pct" : "temp_c";
+  const lines = KIND === "sonda" ? [[4, "#f2b84b"], [12, "#ff6b5e"]] : [[39.5, "#ff6b5e"]];
+  const vals = rs.map(r => r.data[key]);
+  if (!vals.length) return;
+  const lo = Math.min(...vals, ...(KIND === "sonda" ? [0] : [37.5])), hi = Math.max(...vals, ...lines.map(l => l[0])) * 1.08;
+  const y = v => 170 - (v - lo) / (hi - lo || 1) * 160, x = i => vals.length < 2 ? 300 : i / (vals.length - 1) * 600;
+  $("chart").innerHTML =
+    lines.map(([v, c]) => `<line x1="0" x2="600" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="4 6" opacity=".7"/>`).join("") +
+    `<polyline fill="none" stroke="#3ddc97" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${vals.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>` +
+    `<circle cx="${x(vals.length - 1)}" cy="${y(vals[vals.length - 1])}" r="4" fill="#3ddc97"/>`;
+}
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4000); }
+
+fetch(`/api/latest?n=60&k=${KIND}`).then(r => r.json()).then(rs => { readings = rs; render(); });
+
+function listen() {
+  const es = new EventSource(`/events?k=${KIND}`);
+  es.onopen = () => { $("live").textContent = "en vivo"; $("live").classList.add("on"); };
+  es.onerror = () => { $("live").textContent = "reconectando"; $("live").classList.remove("on"); };
+  es.addEventListener("reading", e => { const r = JSON.parse(e.data); if (r.kind !== KIND) return; readings.unshift(r); readings.length = Math.min(readings.length, 200); render(); });
+  if (KIND === "caravana") es.addEventListener("console", e => {
+    const c = $("console"); c.textContent += JSON.parse(e.data).line + "\n";
+    if (c.textContent.length > 20000) c.textContent = c.textContent.slice(-15000);
+    c.scrollTop = c.scrollHeight;
+  });
+}
+listen();
+
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  const r = await fetch("/cmd", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: b.dataset.cmd }) }).catch(() => null);
+  toast(!r ? "Sin conexión" : r.ok ? "Enviado al simulador. La próxima lectura firmada lo va a mostrar." : r.status === 503 ? "Simulador apagado" : "Esperá un segundo");
+  setTimeout(() => b.disabled = false, 1500);
+});
+
+$("forge").onclick = async () => {
+  if (!lastGood) return toast("Todavía no hay una lectura para adulterar");
+  const f = lastGood.frame.match(/../g).map(h => parseInt(h, 16));
+  const dv = new DataView(new Uint8Array(f).buffer);
+  if (KIND === "sonda") dv.setUint16(6, 50, true);                       // CO2 -> 0,50 %: "la bolsa está perfecta"
+  else dv.setInt32(6, dv.getInt32(6, true) + 500000, true);               // lat +0,05°: "la vaca sigue en el campo"
+  const hex = Array.from(new Uint8Array(dv.buffer), b => b.toString(16).padStart(2, "0")).join("");
+  const r = await fetch("/uplink", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ deviceInfo: { devEui: lastGood.device }, data: btoa(String.fromCharCode(...hex.match(/../g).map(h => parseInt(h, 16)))) }) });
+  const j = await r.json();
+  toast(j.status === "bad signature" ? "Rechazada: la firma no coincide con los datos" : "Resultado: " + j.status);
+};
+</script>
+</body>
+</html>

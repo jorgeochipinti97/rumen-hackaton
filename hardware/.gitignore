@@ -1,0 +1,9 @@
+# per-device secrets (server/provision.py)
+device_key.h
+*-id.bin
+build/
+__pycache__/
+.venv/
+zephyr/
+modules/
+.west/

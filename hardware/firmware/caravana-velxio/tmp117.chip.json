@@ -1,0 +1,24 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "TMP117",
+  "author": "Ritmo del campo",
+  "license": "MIT",
+  "description": "TI TMP117, temperatura del animal por I2C (0x48). Normal 38-39,3 °C; fiebre desde 39,5 °C. AIN: perilla (potenciómetro) para cambiar el valor en vivo.",
+  "pins": [
+    "VDD",
+    "GND",
+    "SDA",
+    "SCL",
+    "AIN"
+  ],
+  "attributes": [
+    {
+      "name": "temp",
+      "type": "float",
+      "default": 38.5,
+      "min": 30,
+      "max": 43,
+      "step": 0.1
+    }
+  ]
+}

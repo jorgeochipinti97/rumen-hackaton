@@ -1,0 +1,15 @@
+# Minimal Zephyr workspace: only the modules this app needs (CI pulls ~300 MB instead of ~3 GB).
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v3.7.0
+      import:
+        name-allowlist:
+          - cmsis
+          - hal_nordic
+          - hal_st
+          - tinycrypt
