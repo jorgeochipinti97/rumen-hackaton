@@ -8,7 +8,6 @@ Le llevamos a quien presta, banco o privado, un productor ya calificado, y le mo
 
 - Aplicación: `apps/api` (NestJS + Prisma + Postgres) y `apps/web` (Next.js)
 - Hardware: `hardware/`
-- Pitch: `pitch/pitch.pdf`
 
 ## Correr la aplicación
 

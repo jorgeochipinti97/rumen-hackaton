@@ -45,6 +45,7 @@ export class PedidosService implements OnApplicationBootstrap {
       await this.resolver(grano.id, { aprobado: true, tasa: 8, plazo: 9 });
       await this.aceptar(grano.id);
       }
+      await this.alPrecioVigente();
       if (await this.db.pedido.count({ where: { paso: 'terminado' } })) return;
       const campoViejo = perfil().campos[0];
       const viejo = await this.crear({ campoId: campoViejo.id, destino: 'grano', cantidad: 1, precio: 15000000, plazo: 9, kit: true });
@@ -102,6 +103,22 @@ export class PedidosService implements OnApplicationBootstrap {
 
   async cotizar(id: number) {
     const p = await this.en(id, 'pedido');
+    return this.pasar(id, 'cotizado', 'Rumen TAC', 'Verificó al productor y selló la cotización', { cotizacion: await this.armar(p) });
+  }
+
+  private kitUsd(p: { kit: boolean; destino: string; cantidad: number }) {
+    const d = DESTINOS[p.destino] ?? DESTINOS.vientres;
+    return !p.kit || !d.kit ? 0 : ANTENA_USD + (d.kit === 'grano' ? SONDA_USD : CARAVANA_USD) * p.cantidad;
+  }
+
+  private cuota(plazoUnidad: string, capital: number, tasa: number, plazo: number) {
+    const i = tasa / 100, anual = plazoUnidad === 'años';
+    const cuotas = anual ? plazo : 1;
+    const cuotaKg = Math.round(anual ? (i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo) : capital * (1 + (i * plazo) / 12));
+    return { cuotas, cuotaKg, totalKg: cuotaKg * cuotas };
+  }
+
+  private async armar(p: { cuit: string; productor: string; campo: string | null; titulo: string; destino: string; lat: number | null; lon: number | null; cantidad: number; precio: number; plazo: number; plazoTexto: string; kit: boolean }) {
     const ubicado = p.lat != null && p.lon != null;
     const [deudas, clima, imagen, padron] = await Promise.all([
       this.bcra.deudas(p.cuit),
@@ -112,7 +129,7 @@ export class PedidosService implements OnApplicationBootstrap {
     const renspa = perfil().campos.find((x) => x.lat === p.lat && x.lon === p.lon)?.renspa;
     const hacienda = p.cantidad * p.precio;
     const d = DESTINOS[p.destino] ?? DESTINOS.vientres;
-    const kitUsd = !p.kit || !d.kit ? 0 : ANTENA_USD + (d.kit === 'grano' ? SONDA_USD : CARAVANA_USD) * p.cantidad;
+    const kitUsd = this.kitUsd(p);
     const kit = kitUsd * DOLAR;
     const total = hacienda + kit;
     const aKilos = (pesos: number) => Math.round(pesos / reglaDe(p.destino).precio);
@@ -156,7 +173,7 @@ export class PedidosService implements OnApplicationBootstrap {
     };
     const huella = createHash('sha256').update(JSON.stringify(base)).digest('hex');
     const sello = await this.bfa.sellar(huella);
-    return this.pasar(id, 'cotizado', 'Rumen TAC', 'Verificó al productor y selló la cotización', { cotizacion: { ...base, huella, sello } });
+    return { ...base, huella, sello };
   }
 
   async enviar(id: number) {
@@ -169,14 +186,9 @@ export class PedidosService implements OnApplicationBootstrap {
     if (!dto.aprobado) return this.pasar(id, 'rechazado', 'Prestamista', 'Rechazó el pedido');
     const tasa = dto.tasa ?? 0;
     const plazo = dto.plazo ?? p.plazo;
-    const capital = (p.cotizacion as any).total.kg as number;
-    const i = tasa / 100;
-    const anual = p.plazoUnidad === 'años';
-    const cuotas = anual ? plazo : 1;
-    const cuotaKg = Math.round(anual ? (i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo) : capital * (1 + (i * plazo) / 12));
     const plazoTexto = `${plazo} ${p.plazoUnidad}`;
     return this.pasar(id, 'aprobado', 'Prestamista', `Aprobó: ${tasa} % anual en kilos de ${reglaDe(p.destino).especie}, a ${plazoTexto}`, {
-      oferta: { tasa, plazo, plazoTexto, cuotas, cuotaKg, totalKg: cuotaKg * cuotas },
+      oferta: { tasa, plazo, plazoTexto, ...this.cuota(p.plazoUnidad, (p.cotizacion as any).total.kg as number, tasa, plazo) },
     });
   }
 
@@ -184,6 +196,20 @@ export class PedidosService implements OnApplicationBootstrap {
     await this.en(id, 'aprobado');
     const p = await this.db.pedido.findUnique({ where: { id } });
     return this.pasar(id, 'activo', 'Productor', 'Aceptó la oferta. Crédito activo', { oferta: { ...(p!.oferta as object), desde: new Date().toISOString() } });
+  }
+
+  private async alPrecioVigente() {
+    for (const p of await this.db.pedido.findMany({ where: { paso: { in: ['cotizado', 'enviado', 'aprobado', 'activo'] } }, orderBy: { id: 'asc' } })) {
+      const c = p.cotizacion as any;
+      if (!c || c.kit?.usd === this.kitUsd(p)) continue;
+      const cotizacion = await this.armar(p);
+      const o = p.oferta as any;
+      const oferta = o ? { ...o, ...this.cuota(p.plazoUnidad, cotizacion.total.kg, o.tasa, o.plazo) } : undefined;
+      await this.db.pedido.update({
+        where: { id: p.id },
+        data: { cotizacion, ...(oferta ? { oferta } : {}), eventos: { create: { paso: p.paso, quien: 'Rumen TAC', texto: `Actualizó la cotización al precio vigente del kit (USD ${cotizacion.kit.usd}) y la volvió a sellar` } } },
+      });
+    }
   }
 
   private async en(id: number, paso: string) {

@@ -16,7 +16,7 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Caravana | USD 150 a 160 | USD 50 a 60 | USD 78 |
 | Sonda de silobolsa | USD 195 a 215 | USD 105 a 120 | USD 127 |
 
-- La sonda y la antena se venden al costo de fábrica más un 6 % de ganancia. La caravana se vende a USD 78. El costo de fábrica no incluye importación ni envío.
+- La sonda y la antena se venden al costo de fábrica más un 6 % de ganancia. La caravana se vende a USD 78, un 29 % sobre su costo de fábrica (USD 60,4). El costo de fábrica no incluye importación ni envío.
 - Aparte, una sola vez: molde de inyección, USD 3.000 a 10.000 (**estimado**).
 
 ## En kilos de novillo
