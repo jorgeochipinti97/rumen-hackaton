@@ -12,6 +12,7 @@ import { IsoRumen } from "@/components/asesor/iso-rumen";
 const EASE = [0.16, 1, 0.3, 1] as const;
 const LINKS = [
   { href: "#campo", label: "El campo" },
+  { href: "#credito", label: "Crédito" },
   { href: "#equipos", label: "Equipos" },
   { href: "#reservar", label: "Información" },
 ];

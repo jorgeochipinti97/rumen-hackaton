@@ -10,9 +10,9 @@ const PROVINCIAS = [
 ];
 
 const INTERESES = [
+  { id: "credito", nombre: "Crédito con mi campo", sub: "Garantía" },
   { id: "caravanas", nombre: "Caravanas", sub: "Hacienda" },
   { id: "sondas", nombre: "Sondas de silobolsa", sub: "Grano" },
-  { id: "credito", nombre: "Crédito con mi campo", sub: "Garantía" },
 ];
 
 const display = { fontFamily: "var(--font-display)", letterSpacing: "-0.02em" } as const;
