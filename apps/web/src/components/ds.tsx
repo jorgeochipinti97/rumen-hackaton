@@ -115,11 +115,15 @@ export function Vidrio({ children, realce = false, className = "" }: { children:
 }
 
 export function Aviso({ tono = "verde", titulo, children, onCerrar }: { tono?: Tono; titulo: string; children?: ReactNode; onCerrar?: () => void }) {
-  const color = { verde: "#4ee3a2", ambar: "#f2b84b", rojo: "#ff6b5e", gris: "rgba(255,255,255,.4)" }[tono];
+  const color = { verde: "#4ee3a2", ambar: "#f2b84b", rojo: "#ff6b5e", gris: "rgba(255,255,255,.5)" }[tono];
   return (
-    <div role="status" className="vidrio entra flex items-start gap-4 rounded-2xl px-5 py-4" style={{ borderLeft: `4px solid ${color}` }}>
+    <div role="status" className="vidrio entra flex items-center gap-4 rounded-2xl px-5 py-4" style={{ borderColor: `color-mix(in srgb, ${color} 38%, transparent)`, backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${color} 13%, transparent), rgba(255,255,255,.02) 60%)` }}>
+      <span className="relative flex size-2.5 shrink-0">
+        <span className="absolute inline-flex size-full animate-ping rounded-full opacity-60" style={{ background: color }} />
+        <span className="relative inline-flex size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 14px ${color}` }} />
+      </span>
       <div className="flex-1"><div className="font-medium">{titulo}</div>{children && <div className="mt-0.5 text-sm text-suave">{children}</div>}</div>
-      {onCerrar && <button onClick={onCerrar} aria-label="Cerrar" className="rounded-full px-2 text-suave transition hover:text-tinta">×</button>}
+      {onCerrar && <button onClick={onCerrar} aria-label="Cerrar" className="flex size-8 items-center justify-center rounded-full text-suave transition hover:bg-white/10 hover:text-tinta">×</button>}
     </div>
   );
 }
