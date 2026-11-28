@@ -22,8 +22,8 @@ export type Rumen = { numero: string; visual: string | null; raza: string; categ
 export type Animal = { numero: string; rumen: Rumen | null; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
 export type Campo = { id: number; nombre: string; localidad: string; foto: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
 export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
-export type Bolsa = { equipo: string; lote: string; lat: number; lon: number; ts: string; co2: number; humedad: number; temp_c: number; estado: string };
-export type Garantia = { centro: { lat: number; lon: number } | null; tipo: "hacienda" | "grano" | null; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
+export type Bolsa = { equipo: string; lote: string; lat: number; lon: number; ts: string; co2: number | null; humedad: number | null; temp_c: number | null; estado: string; senal: boolean };
+export type Garantia = { centro: { lat: number; lon: number } | null; tipo: "hacienda" | "grano" | null; campoId: number | null; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   const r = await fetch(`${API}${ruta}`, cuerpo === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });

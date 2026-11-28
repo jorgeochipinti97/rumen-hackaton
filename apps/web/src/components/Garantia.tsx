@@ -17,7 +17,7 @@ function Campo3D({ datos }: { datos: Datos | undefined }) {
     return () => removeEventListener("message", oir);
   }, []);
   useEffect(() => {
-    if (listo && datos) marco.current?.contentWindow?.postMessage({ animales: datos.animales }, "*");
+    if (listo && datos) marco.current?.contentWindow?.postMessage({ campoId: datos.campoId, animales: datos.animales, bolsas: datos.bolsas }, "*");
   }, [listo, datos]);
   return (
     <div className="relative h-[560px] w-full overflow-hidden rounded-xl bg-[#cfdde2]">
@@ -50,7 +50,7 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
             </div>
           )}
         </div>
-        {data?.tipo === null ? <div className="flex h-[560px] items-center justify-center rounded-xl bg-panel px-10 text-center text-suave">Esta garantía se sigue por satélite, no con equipos en el campo.</div> : campo3d?.disponible && !grano ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
+        {data?.tipo === null ? <div className="flex h-[560px] items-center justify-center rounded-xl bg-panel px-10 text-center text-suave">Esta garantía se sigue por satélite, no con equipos en el campo.</div> : campo3d?.disponible ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
       </Tarjeta>
 
       <div className="space-y-5">
@@ -121,18 +121,18 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
 
         {grano && (
           <Tarjeta>
-            <div className="flex items-baseline justify-between"><Rotulo>Sondas reportando</Rotulo><span className="text-3xl font-semibold tracking-tight">{bolsas.length}<span className="text-lg text-suave"> de {comprometidos}</span></span></div>
+            <div className="flex items-baseline justify-between"><Rotulo>Sondas reportando</Rotulo><span className="text-3xl font-semibold tracking-tight">{bolsas.filter((b) => b.senal).length}<span className="text-lg text-suave"> de {comprometidos}</span></span></div>
             <ul className="mt-4 space-y-3">
               {bolsas.map((b) => (
-                <li key={b.equipo} className="rounded-xl border border-linea p-4">
+                <li key={b.lote} className="rounded-xl border border-linea p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[15px]"><b className="font-medium">{b.lote}</b> <span className="font-mono text-suave">· sonda {b.equipo.slice(-4)}</span></span>
-                    <Pastilla tono={b.estado === "segura" ? "verde" : b.estado === "riesgosa" ? "ambar" : "rojo"}>{b.estado}</Pastilla>
+                    <span className="text-[15px]"><b className="font-medium">{b.lote}</b> <span className="font-mono text-suave">{b.senal ? `· sonda ${b.equipo.slice(-4)}` : ""}</span></span>
+                    <Pastilla tono={!b.senal ? "gris" : b.estado === "segura" ? "verde" : b.estado === "riesgosa" ? "ambar" : "rojo"}>{b.estado}</Pastilla>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
-                    <div><div className="text-suave">CO2</div><div className="text-xl font-semibold">{coma(b.co2)} %</div></div>
-                    <div><div className="text-suave">Humedad</div><div className="text-xl font-semibold">{coma(b.humedad)} %</div></div>
-                    <div><div className="text-suave">Lectura</div><div className="text-xl font-semibold">{hora(b.ts)}</div></div>
+                    <div><div className="text-suave">CO2</div><div className="text-xl font-semibold">{b.co2 == null ? "—" : `${coma(b.co2)} %`}</div></div>
+                    <div><div className="text-suave">Humedad</div><div className="text-xl font-semibold">{b.humedad == null ? "—" : `${coma(b.humedad)} %`}</div></div>
+                    <div><div className="text-suave">Lectura</div><div className="text-xl font-semibold">{b.senal ? hora(b.ts) : "—"}</div></div>
                   </div>
                   <div className="mt-3 border-t border-linea pt-3 text-sm text-suave">Ubicación: {campo} · <span className="font-mono">{b.lat.toFixed(5)}, {b.lon.toFixed(5)}</span></div>
                 </li>

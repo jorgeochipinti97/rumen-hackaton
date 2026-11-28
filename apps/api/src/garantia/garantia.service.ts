@@ -11,6 +11,15 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
   private orden: { accion: string; ts: number } | null = null;
 
   private reloj?: NodeJS.Timeout;
+  private memoria = new Map<string, { hasta: number; dato: Promise<any[]> }>();
+
+  private recordar<T>(clave: string, traer: () => Promise<T[]>): Promise<T[]> {
+    const m = this.memoria.get(clave);
+    if (m && m.hasta > Date.now()) return m.dato as Promise<T[]>;
+    const dato = traer();
+    this.memoria.set(clave, { hasta: Date.now() + 2500, dato });
+    return dato;
+  }
 
   onModuleInit() {
     if (process.env.SIMULACION_AUTO === '0') return;
@@ -53,6 +62,7 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
 
   async simular(accion: 'fiebre' | 'mover' | 'normal') {
     this.orden = { accion, ts: Date.now() };
+    this.memoria.delete('caravanas');
     fetch(`${this.url}/cmd`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: accion }), signal: AbortSignal.timeout(4000) }).catch(() => undefined);
     return { accion };
   }
@@ -60,7 +70,7 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
   async ver(campo: { lat: number; lon: number } | null, tipo: 'hacienda' | 'grano' | null, desde: number, cuantos: number) {
     const c = campo ?? ORIGEN;
     const o = this.orden;
-    const animales = (tipo === 'hacienda' ? await this.lecturas() : []).map((l, k) => {
+    const animales = (tipo === 'hacienda' ? await this.recordar('caravanas', () => this.lecturas()) : []).map((l, k) => {
       let a = { ...l.data, ts: l.ts, fuente: 'simulador' as 'simulador' | 'local', firma: true };
       if (k === 0 && o && new Date(l.ts).getTime() < o.ts && Date.now() - o.ts > 6000) {
         const f = o.accion === 'fiebre', m = o.accion === 'mover';
@@ -71,8 +81,16 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
     });
     const propios = animales.slice(desde, desde + cuantos);
     const avisos = propios.filter((x) => x.estado === 'fiebre' || x.temp_c >= 39.5).map((x) => ({ numero: x.numero, texto: `Fiebre: ${String(x.temp_c).replace('.', ',')} °C`, ts: x.ts, fuente: x.fuente }));
-    const bolsas = (tipo === 'grano' ? (await this.bolsas()).slice(desde, desde + cuantos) : []).map((b, k) => ({ ...b, lote: `Lote ${desde + k + 1}`, lat: c.lat - 0.00013 - k * 0.00007, lon: c.lon - 0.00017 }));
-    for (const b of bolsas) if (b.estado !== 'segura') avisos.push({ numero: `Sonda ${b.equipo.slice(-4)}`, texto: `Bolsa ${b.estado}: CO2 ${String(b.co2).replace('.', ',')} %`, ts: b.ts, fuente: 'simulador' });
+    const lecturasSonda = tipo === 'grano' ? (await this.recordar('sondas', () => this.bolsas())).slice(desde, desde + cuantos) : [];
+    const bolsas = Array.from({ length: tipo === 'grano' ? cuantos : 0 }, (_, k) => {
+      const l = lecturasSonda[k];
+      const lugar = { lote: `Lote ${desde + k + 1}`, lat: c.lat - 0.00013 - k * 0.00007, lon: c.lon - 0.00017 };
+      return l ? { ...l, ...lugar, senal: true } : { equipo: '', ts: new Date().toISOString(), co2: null, humedad: null, temp_c: null, estado: 'sin señal', ...lugar, senal: false };
+    });
+    for (const b of bolsas) {
+      if (!b.senal) avisos.push({ numero: b.lote, texto: 'Sonda sin señal', ts: b.ts, fuente: 'simulador' });
+      else if (b.estado !== 'segura') avisos.push({ numero: `${b.lote} · sonda ${b.equipo.slice(-4)}`, texto: `Bolsa ${b.estado}: CO2 ${String(b.co2).replace('.', ',')} %`, ts: b.ts, fuente: 'simulador' });
+    }
     return { centro: c, tipo, animales: propios, bolsas, avisos };
   }
 }

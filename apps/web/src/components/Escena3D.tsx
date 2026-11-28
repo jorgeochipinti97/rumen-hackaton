@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Garantia } from "@/lib/api";
+import { API_URL } from "@/lib/api";
 
 const VERDE = 0x4ee3a2, AMBAR = 0xf2b84b, ROJO = 0xff6b5e;
 const tono = (estado: string, temp = 0) => (estado === "fiebre" || temp >= 39.5 || estado === "insegura" ? ROJO : estado === "en movimiento" || estado === "riesgosa" ? AMBAR : VERDE);
@@ -66,21 +67,26 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xa9c9d6);
-    scene.fog = new THREE.Fog(0xa9c9d6, 90, 380);
+    const cielo = document.createElement("canvas"); cielo.width = 4; cielo.height = 256;
+    const cx = cielo.getContext("2d")!, grad = cx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#5f8fb8"); grad.addColorStop(0.55, "#a9c9d6"); grad.addColorStop(1, "#dfe7df");
+    cx.fillStyle = grad; cx.fillRect(0, 0, 4, 256);
+    const fondo = new THREE.CanvasTexture(cielo); fondo.colorSpace = THREE.SRGBColorSpace;
+    scene.background = fondo;
+    scene.fog = new THREE.Fog(0xc9d8d4, 140, 620);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
-    camera.position.set(22, 11, 26);
+    camera.position.set(20, 8, 24);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 4; controls.maxDistance = 160;
     controls.autoRotate = true; controls.autoRotateSpeed = 0.45; controls.target.set(0, 1, 0);
 
     scene.add(new THREE.HemisphereLight(0xdfeef5, 0x4a5a3a, 1.15));
-    const sol = new THREE.DirectionalLight(0xfff2d8, 2.1);
-    sol.position.set(30, 45, 18); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+    const sol = new THREE.DirectionalLight(0xffe9c4, 2.6);
+    sol.position.set(38, 30, 16); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
     Object.assign(sol.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
     scene.add(sol);
 
-    const LADO = 420;
+    const LADO = 600;
     const suelo = new THREE.Mesh(new THREE.PlaneGeometry(LADO, LADO).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5d7a45, roughness: 1 }));
     suelo.receiveShadow = true; scene.add(suelo);
     const lejos = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x55703f }));
@@ -88,8 +94,7 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
     let centro: { lat: number; lon: number } | null = null;
     const cargarSuelo = (c: { lat: number; lon: number }) => {
       centro = c;
-      const dLat = LADO / 2 / 110540, dLon = LADO / 2 / (111320 * Math.cos((c.lat * Math.PI) / 180));
-      const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${c.lon - dLon},${c.lat - dLat},${c.lon + dLon},${c.lat + dLat}&bboxSR=4326&imageSR=3857&size=1024,1024&format=jpg&f=image`;
+      const url = `${API_URL}/fotos/suelo?lat=${c.lat}&lon=${c.lon}`;
       new THREE.TextureLoader().setCrossOrigin("anonymous").load(url, (t) => {
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
         (suelo.material as THREE.MeshStandardMaterial).map = t;
@@ -125,14 +130,42 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
     };
     const hacerBolsa = () => {
       const g = new THREE.Group();
-      const bolsa = new THREE.Mesh(new THREE.CapsuleGeometry(1.35, 26, 8, 24).rotateZ(Math.PI / 2).scale(1, 0.82, 1), new THREE.MeshStandardMaterial({ color: 0xf1f1ec, roughness: 0.55 }));
-      bolsa.position.y = 1.05; bolsa.castShadow = true; g.add(bolsa);
-      const sonda = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.42), new THREE.MeshStandardMaterial({ color: 0xe9e9e4, roughness: 0.4 }));
-      sonda.position.set(0, 2.38, 0); sonda.castShadow = true; g.add(sonda);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.03, 0.5), new THREE.MeshStandardMaterial({ color: 0x14244a, roughness: 0.25, metalness: 0.4 }));
-      panel.position.set(0, 2.62, 0); panel.rotation.z = 0.35; g.add(panel);
-      const antena = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 6), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-      antena.position.set(0.16, 2.9, 0.16); g.add(antena);
+      const R = 1.37, LARGO = 56;
+      const geo = new THREE.CylinderGeometry(R, R, LARGO, 72, 240).rotateZ(Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+        const arruga = 1 + 0.035 * Math.sin(x * 1.9) + 0.02 * Math.sin(x * 5.3 + z * 2) + 0.012 * Math.sin(x * 11.7);
+        const punta = LARGO / 2 - Math.abs(x);
+        const cola = punta < 3.2 ? 0.22 + 0.78 * Math.sin((Math.max(punta, 0) / 3.2) * (Math.PI / 2)) : 1;
+        const ny = y * 0.8 * arruga * cola, nz = z * 1.08 * arruga * cola;
+        pos.setXYZ(k, x, Math.max(ny, -R * 0.62), nz * (ny < -R * 0.5 ? 1.08 : 1));
+      }
+      geo.computeVertexNormals();
+      const bolsa = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xf3f2ec, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5 }));
+      bolsa.position.y = R * 0.62; bolsa.castShadow = true; bolsa.receiveShadow = true; g.add(bolsa);
+      const huella = new THREE.Mesh(new THREE.PlaneGeometry(LARGO + 6, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3d3a2c, transparent: true, opacity: 0.35 }));
+      huella.position.y = 0.03; g.add(huella);
+      const alto = R * 0.62 + R * 0.8;
+      const lanza = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.8, roughness: 0.3 }));
+      lanza.position.set(0, alto - 0.3, 0); g.add(lanza);
+      const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.5), new THREE.MeshStandardMaterial({ color: 0xececE6, roughness: 0.35 }));
+      cuerpo.position.set(0, alto + 0.55, 0); cuerpo.castShadow = true; g.add(cuerpo);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.035, 0.62), new THREE.MeshStandardMaterial({ color: 0x122450, roughness: 0.2, metalness: 0.5 }));
+      panel.position.set(0, alto + 0.92, 0); panel.rotation.z = 0.42; panel.castShadow = true; g.add(panel);
+      const antena = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.9, 6), new THREE.MeshStandardMaterial({ color: 0x1c1c1c }));
+      antena.position.set(0.2, alto + 1.15, 0.2); g.add(antena);
+      const luz = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: VERDE }));
+      luz.position.set(0.26, alto + 0.55, 0.12); luz.name = "luz"; g.add(luz);
+      for (const lado of [-1, 1]) for (let k = 0; k < 9; k++) {
+        const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.3, 6), new THREE.MeshStandardMaterial({ color: 0x6b5a45, roughness: 0.9 }));
+        poste.position.set(-32 + k * 8, 0.65, lado * 9); poste.castShadow = true; g.add(poste);
+      }
+      for (const lado of [-1, 1]) for (const h of [0.55, 1.05]) {
+        const hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 64, 4).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xb9b9b0 }));
+        hilo.position.set(0, h, lado * 9); g.add(hilo);
+      }
+      g.rotation.y = 0.5;
       return g;
     };
 
@@ -159,12 +192,13 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
           c.rotulo.style.borderColor = `#${col.toString(16)}`;
         });
         d.bolsas.forEach((b, i) => {
-          presentes.add(b.equipo);
-          const c = cosas.get(b.equipo) ?? nueva(b.equipo, hacerBolsa(), 3);
+          presentes.add(b.lote);
+          const c = cosas.get(b.lote) ?? nueva(b.lote, hacerBolsa(), 3.2);
           c.destino.copy(aMetros(b.lat, b.lon)); c.estado = b.estado; c.aro.scale.setScalar(0);
           const col = tono(b.estado);
           (c.haz.material as THREE.MeshBasicMaterial).color.set(col);
-          c.rotulo.innerHTML = `<b>${b.lote} · sonda ${b.equipo.slice(-4)}</b><br>CO2 ${String(b.co2).replace(".", ",")} % · humedad ${String(b.humedad).replace(".", ",")} % · ${b.estado}`;
+          ((c.grupo.getObjectByName("luz") as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(col);
+          c.rotulo.innerHTML = b.senal ? `<b>${b.lote} · sonda ${b.equipo.slice(-4)}</b><br>CO2 ${String(b.co2).replace(".", ",")} % · ${b.estado}` : `<b>${b.lote}</b><br>Sonda sin señal`;
           c.rotulo.style.borderColor = `#${col.toString(16)}`;
         });
         for (const [k, c] of cosas) if (!presentes.has(k)) { scene.remove(c.grupo); c.rotulo.remove(); cosas.delete(k); }
@@ -185,7 +219,7 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
         const fiebre = c.estado === "fiebre";
         c.aro.scale.setScalar(c.aro.scale.x === 0 ? 0 : 1 + Math.sin(t * (fiebre ? 9 : 3)) * (fiebre ? 0.22 : 0.07));
         if (!foco) foco = c.grupo.position;
-        p.copy(c.grupo.position).setY(c.aro.scale.x === 0 ? 3.6 : 2.3).project(camera);
+        p.copy(c.grupo.position).setY(c.aro.scale.x === 0 ? 5 : 2.3).project(camera);
         c.rotulo.style.display = p.z < 1 ? "block" : "none";
         c.rotulo.style.left = `${((p.x + 1) / 2) * w}px`; c.rotulo.style.top = `${((1 - p.y) / 2) * h}px`;
       }

@@ -5,21 +5,55 @@ import { join } from 'node:path';
 
 const CAPA = `
 ;(() => {
-  const marcas = [];
+  let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null;
   const estilo = document.createElement('style');
   estilo.textContent = 'body>*:not(canvas):not(script):not(.tac){display:none!important}.tac{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:500 12px ui-monospace,monospace;color:#fff;background:rgba(6,20,15,.88);border:1px solid #4ee3a2;border-radius:9px;padding:6px 11px;text-align:center;line-height:1.35}';
   document.head.appendChild(estilo);
-  const color = (a) => (a.estado === 'fiebre' || a.temp_c >= 39.5 ? 0xff6b5e : a.estado === 'en movimiento' ? 0xf2b84b : 0x4ee3a2);
+  const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+  const color = (a) => (a.estado === 'fiebre' || a.temp_c >= 39.5 || a.estado === 'insegura' ? 0xff6b5e : a.estado === 'en movimiento' || a.estado === 'riesgosa' ? 0xf2b84b : 0x4ee3a2);
+  const rotulo = () => { const d = document.createElement('div'); d.className = 'tac'; document.body.appendChild(d); return d; };
   const nueva = () => {
     const aro = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.6, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4ee3a2, transparent: true, opacity: 0.95, depthTest: false }));
     const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 14, 6).translate(0, 8.5, 0), new THREE.MeshBasicMaterial({ color: 0x4ee3a2, transparent: true, opacity: 0.6 }));
     aro.renderOrder = 9; scene.add(aro, haz);
-    const rotulo = document.createElement('div'); rotulo.className = 'tac'; document.body.appendChild(rotulo);
-    return { aro, haz, rotulo, an: null, estado: '' };
+    return { aro, haz, rotulo: rotulo(), an: null, estado: '' };
   };
-  addEventListener('message', (e) => {
-    const lista = e.data && e.data.animales; if (!lista || !window.__listo) return;
-    lista.forEach((a, k) => {
+  const nuevaBolsa = (p, k) => {
+    const g = new THREE.Group();
+    const geo = new THREE.CylinderGeometry(1.37, 1.37, 60, 40, 140).rotateZ(Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let n = 0; n < pos.count; n++) {
+      const x = pos.getX(n), y = pos.getY(n), z = pos.getZ(n);
+      const a = 1 + 0.035 * Math.sin(x * 1.9) + 0.02 * Math.sin(x * 5.3 + z * 2);
+      const punta = 30 - Math.abs(x);
+      const c = punta < 3.2 ? 0.22 + 0.78 * Math.sin((Math.max(punta, 0) / 3.2) * 1.5708) : 1;
+      pos.setXYZ(n, x, Math.max(y * 0.8 * a * c, -0.85), z * 1.08 * a * c);
+    }
+    geo.computeVertexNormals();
+    const cuerpo = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf3f2ec, roughness: 0.45 }));
+    cuerpo.position.y = 0.85; cuerpo.castShadow = true; g.add(cuerpo);
+    const sonda = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: 0xececE6, roughness: 0.35 }));
+    sonda.position.y = 2.5; g.add(sonda);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.75), new THREE.MeshStandardMaterial({ color: 0x122450, roughness: 0.2, metalness: 0.5 }));
+    panel.position.y = 2.95; panel.rotation.z = 0.42; g.add(panel);
+    const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 22, 6).translate(0, 14, 0), new THREE.MeshBasicMaterial({ color: 0x4ee3a2, transparent: true, opacity: 0.6 }));
+    g.add(haz);
+    g.position.set(p.cx, 0, -p.cy - k * 9); g.rotation.y = 0.5;
+    scene.add(g);
+    return { g, haz, rotulo: rotulo(), p };
+  };
+  const limpiar = () => {
+    marcas.forEach((m) => { scene.remove(m.aro, m.haz); m.rotulo.remove(); });
+    bolsas.forEach((b) => { scene.remove(b.g); b.rotulo.remove(); });
+    marcas = []; bolsas = [];
+  };
+  const aplicar = () => {
+    if (!ultimo || !window.__listo) return;
+    if (ultimo.campoId && estado.campo.id !== ultimo.campoId) {
+      if (pedido !== ultimo.campoId) { pedido = ultimo.campoId; $('campo').value = ultimo.campoId; $('campo').dispatchEvent(new Event('change')); }
+      return;
+    }
+    (ultimo.animales || []).forEach((a, k) => {
       const m = marcas[k] || (marcas[k] = nueva());
       if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; volar(m.an.x, m.an.y, 30); }
       if (m.estado !== a.estado) {
@@ -27,24 +61,39 @@ const CAPA = `
         if (m.estado) volar(m.an.x, m.an.y, 26);
         m.estado = a.estado;
       }
-      const c = color(a); m.aro.material.color.set(c); m.haz.material.color.set(c); m.rotulo.style.borderColor = '#' + c.toString(16).padStart(6, '0');
+      const c = color(a); m.aro.material.color.set(c); m.haz.material.color.set(c); m.rotulo.style.borderColor = hex(c);
       m.rotulo.innerHTML = '<b>' + a.numero + '</b><br>' + String(a.temp_c).replace('.', ',') + ' °C · ' + a.estado;
       m.fiebre = a.estado === 'fiebre' || a.temp_c >= 39.5;
     });
-    marcas.slice(lista.length).forEach((m) => { m.aro.visible = m.haz.visible = false; m.rotulo.style.display = 'none'; });
-  });
+    (ultimo.bolsas || []).forEach((x, k) => {
+      if (!bolsas[k]) {
+        const ps = [...estado.potreros.values()].sort((u, v) => u.total - v.total || v.areaM2 - u.areaM2);
+        bolsas[k] = nuevaBolsa(ps[0], k);
+        if (k === 0) setTimeout(() => { vuelo = null; controls.target.set(ps[0].cx, 0, -ps[0].cy); camera.position.set(ps[0].cx + 70, 55, -ps[0].cy + 95); controls.update(); }, 900);
+      }
+      const b = bolsas[k], c = x.senal ? color(x) : 0x9aa5a0;
+      b.haz.material.color.set(c); b.rotulo.style.borderColor = hex(c);
+      b.rotulo.innerHTML = '<b>Silobolsa · potrero ' + b.p.name + '</b><br>' + (x.senal ? 'CO2 ' + String(x.co2).replace('.', ',') + ' % · ' + x.estado : 'Sonda sin señal');
+    });
+  };
+  addEventListener('message', (e) => { if (e.data && (e.data.animales || e.data.bolsas)) { ultimo = e.data; aplicar(); } });
   const p = new THREE.Vector3();
+  const ubicar = (el, x, y, z) => {
+    p.set(x, y, z).project(camera);
+    el.style.display = p.z < 1 ? 'block' : 'none';
+    el.style.left = ((p.x + 1) / 2) * innerWidth + 'px'; el.style.top = ((1 - p.y) / 2) * innerHeight + 'px';
+  };
   (function cuadro(t) {
     requestAnimationFrame(cuadro);
-    if (!window.__listo) { try { if (estado && estado.A && estado.A.length) { window.__listo = true; parent.postMessage({ campo3d: 'listo' }, '*'); } } catch (e) {} return; }
+    if (!window.__listo) { try { if (estado && estado.A && estado.A.length) { window.__listo = true; campoActual = estado.campo.id; parent.postMessage({ campo3d: 'listo' }, '*'); aplicar(); } } catch (e) {} return; }
+    if (estado.campo.id !== campoActual) { campoActual = estado.campo.id; limpiar(); aplicar(); }
     for (const m of marcas) {
-      if (!m.an || !m.aro.visible) continue;
+      if (!m.an) continue;
       m.aro.position.set(m.an.x, 0.15, -m.an.y); m.haz.position.set(m.an.x, 0, -m.an.y);
       m.aro.scale.setScalar(1 + Math.sin(t / (m.fiebre ? 110 : 330)) * (m.fiebre ? 0.25 : 0.08));
-      p.set(m.an.x, 3.4, -m.an.y).project(camera);
-      m.rotulo.style.display = p.z < 1 ? 'block' : 'none';
-      m.rotulo.style.left = ((p.x + 1) / 2) * innerWidth + 'px'; m.rotulo.style.top = ((1 - p.y) / 2) * innerHeight + 'px';
+      ubicar(m.rotulo, m.an.x, 3.4, -m.an.y);
     }
+    for (const b of bolsas) ubicar(b.rotulo, b.g.position.x, 9, b.g.position.z);
   })(0);
 })();
 `;

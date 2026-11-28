@@ -8,9 +8,10 @@ import { Campo3dController } from './garantia/campo3d.controller';
 import { BcraService } from './integraciones/bcra.service';
 import { BfaService } from './integraciones/bfa.service';
 import { NasaService } from './integraciones/nasa.service';
+import { FotosController } from './fotos.controller';
 
 @Module({
-  controllers: [PedidosController, GarantiaController, Campo3dController],
+  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController],
   providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService],
 })
 export class AppModule {}

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { PedidosService } from './pedidos.service';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
-import { fotoSatelital, perfil } from '../perfil';
+import { perfil } from '../perfil';
 
 @Controller('pedidos')
 export class PedidosController {
@@ -12,7 +12,7 @@ export class PedidosController {
   @Get('productor') productor() {
     const yo = perfil();
     const { animales, ...cuenta } = yo;
-    return { ...cuenta, campos: yo.campos.map((c) => ({ ...c, foto: fotoSatelital(c) })) };
+    return { ...cuenta, campos: yo.campos.map((c) => ({ ...c, foto: `/api/fotos/campo/${c.id}` })) };
   }
   @Post() crear(@Body() dto: CrearPedidoDto) { return this.pedidos.crear(dto); }
   @Post(':id/cotizar') cotizar(@Param('id', ParseIntPipe) id: number) { return this.pedidos.cotizar(id); }
