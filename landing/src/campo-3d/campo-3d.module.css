@@ -410,3 +410,24 @@
   .raiz :global(#salir) { min-width: 0; padding: 0 var(--s3); }
   .raiz :global(#salir) span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 14px; }
 }
+/* Atajos a cada tropa: siempre a la vista debajo de la barra, deslizables en el teléfono. */
+.raiz :global(#atajos) { position: fixed; top: calc(var(--barra, 76px) + 10px); left: 50%; translate: -50% 0; max-width: calc(100% - 24px); display: flex; align-items: center; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding: 2px; z-index: 4; }
+.raiz :global(#atajos)::-webkit-scrollbar { display: none; }
+.raiz :global(#atajos) > span { flex: none; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); padding: 0 var(--s1); }
+.raiz :global(#atajos) button { flex: none; min-height: 44px; border-radius: 999px; padding: 0 var(--s4); font-weight: 700; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.raiz :global(#atajos) button small { font-weight: 500; color: var(--muted); }
+.raiz :global(#atajos) button:global(.activo) { background: var(--accent); color: #fff; }
+.raiz :global(#atajos) button:global(.activo) small { color: rgba(255, 255, 255, .8); }
+.raiz :global(.ancho):global(.primario) { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
+@media (max-width: 720px) { .raiz :global(#atajos) { left: var(--s3); right: var(--s3); translate: none; } }
+/* Con una ficha abierta la ficha baja para no quedar debajo de los atajos. */
+.raiz:global(.con-hoja) :global(#ficha), .raiz:global(.con-hoja) :global(#potrero) { top: calc(var(--barra, 76px) + 66px); }
+/* «Reservar» en paja: se distingue del verde de las solapas y es lo único de ese color. */
+.raiz :global(#salir) { background: #e0a84a; color: #1c1a12; box-shadow: 0 6px 18px -8px rgba(224, 168, 74, .9); }
+.raiz :global(#salir):hover { background: #eab55c; }
+/* Bajar a los equipos: encima del «Ocultar», y se va cuando hay una ficha abierta en el teléfono. */
+.raiz :global(#bajar) { position: fixed; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 3; white-space: nowrap; min-height: 46px; display: inline-flex; align-items: center; padding: 0 var(--s5); border-radius: 999px; background: #1f6b3e; color: #fff !important; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .6); }
+@media (max-width: 720px) {
+  .raiz :global(#bajar) { bottom: calc(env(safe-area-inset-bottom) + 252px); }
+  .raiz:global(.con-hoja) :global(#bajar) { display: none; }
+}

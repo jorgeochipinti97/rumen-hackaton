@@ -2,7 +2,7 @@
 import type * as GeoJSON from "geojson";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { formaDelCampo, rodeoDe } from "@/campo-3d/armar";
 import { ANIMALES, POTREROS } from "@/campo-3d/simulado";
@@ -19,6 +19,28 @@ const HECTAREAS = Math.round(SAN_ALFONSO.potreros.reduce((s, p) => s + p.ha, 0))
 
 export function CampoVivo() {
   const [cliente] = useState(() => new QueryClient());
+  const caja = useRef<HTMLElement>(null);
+  const [avisoZoom, setAvisoZoom] = useState(false);
+
+  // La rueda baja la página, no hace zoom: si no, el 3D atrapa al que quiere seguir
+  // leyendo. Zoom con ctrl/⌘ + rueda o con Acercar/Alejar (como el mapa de rumen360).
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    let t: ReturnType<typeof setTimeout>;
+    const rueda = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.stopPropagation(); // no llega a los controles del 3D; el navegador scrollea igual
+      setAvisoZoom(true);
+      clearTimeout(t);
+      t = setTimeout(() => setAvisoZoom(false), 1400);
+    };
+    el.addEventListener("wheel", rueda, { capture: true, passive: true });
+    return () => {
+      el.removeEventListener("wheel", rueda, { capture: true });
+      clearTimeout(t);
+    };
+  }, []);
   const [hoy] = useState(() => Date.now());
   const perimetro = useMemo(
     () => (SAN_ALFONSO.limite ? ({ type: "Feature", properties: {}, geometry: SAN_ALFONSO.limite } as GeoJSON.Feature) : null),
@@ -29,7 +51,7 @@ export function CampoVivo() {
 
   return (
     // `transform` hace que los `fixed` de la escena queden adentro de esta sección.
-    <section id="campo" aria-label="Campo en 3D" className="relative isolate h-[100svh] min-h-[600px] overflow-hidden bg-[#0f1813] [transform:translateZ(0)]">
+    <section ref={caja} id="campo" aria-label="Campo en 3D" className="relative isolate h-[88svh] min-h-[560px] sm:h-[100svh] sm:min-h-[600px] overflow-hidden bg-[#0f1813] [transform:translateZ(0)]">
       <QueryClientProvider client={cliente}>
         <CampoEscena
           datos={forma}
@@ -45,13 +67,11 @@ export function CampoVivo() {
           pasto={null}
         />
       </QueryClientProvider>
-      {/* El 3D se queda con el dedo (mueve la cámara): éste es el camino para seguir bajando. */}
-      <a
-        href="#equipos"
-        className="absolute bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--hero-cta)] px-5 py-3 text-[14px] font-semibold text-[var(--hero-cta-on)] shadow-lg transition active:scale-[0.98] max-[720px]:bottom-[calc(env(safe-area-inset-bottom)+15.5rem)]"
-      >
-        Ver los equipos que miden esto ↓
-      </a>
+      {avisoZoom && (
+        <p className="pointer-events-none absolute left-1/2 top-1/2 z-[70] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 px-4 py-2 text-[14px] font-semibold text-white">
+          Usá ctrl + rueda (⌘ en Mac) para acercar
+        </p>
+      )}
     </section>
   );
 }

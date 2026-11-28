@@ -331,6 +331,17 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
     setAnimalId(a.id);
     campo.current?.irAAnimal(a.id);
   };
+  // Landing: atajo directo a cada tropa, sin abrir antes la ficha del potrero.
+  const verTropa = (id: number) => {
+    setVista('mapa');
+    setAnimalId(null);
+    setPotreroId(id);
+    campo.current?.irATropa(id);
+  };
+  const tropas = useMemo(
+    () => Array.from(fichas.values()).filter((f) => f.cabezas > 0).sort((a, b) => b.cabezas - a.cabezas),
+    [fichas],
+  );
   const alternar = (m: NonNullable<typeof menu>) => setMenu((abierto) => (abierto === m ? null : m));
   // Sin el listado de animales no hay total: no se muestra un 0 que no es cierto.
   const cabezas = haciendaCargando || haciendaFallo ? null : animales.length, texto = busqueda.replace(/\s+/g, '');
@@ -464,6 +475,20 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
         </div>
       ) : null}
 
+      {vista === 'mapa' && tropas.length ? (
+        <nav id="atajos" aria-label="Ver la tropa de cerca">
+          <span>Ver la tropa</span>
+          {tropas.map((t) => (
+            <button key={t.id} type="button" className={`vidrio3d${potreroId === t.id ? ' activo' : ''}`} onClick={() => verTropa(t.id)}>
+              {t.categorias[0]?.nombre ?? 'Hacienda'} <small>· potrero {t.nombre} · {numero.format(t.cabezas)}</small>
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      {/* El 3D se queda con el dedo (mueve la cámara): éste es el camino para seguir bajando. */}
+      <a id="bajar" href="#equipos">Ver los equipos que miden esto ↓</a>
+
       {sinGraficos ? (
         <p role="alert" className="vidrio3d aviso3d">No se pudo mostrar el campo en 3D en este navegador. Probá con otro navegador o desde otro equipo.</p>
       ) : haciendaFallo ? (
@@ -482,7 +507,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
             </header>
             {/* Las acciones van arriba: abajo de los datos quedaban fuera de la vista, sin aviso de que había que bajar. */}
             {potrero.cabezas ? (
-              <button type="button" className="ancho" onClick={() => campo.current?.irATropa(potrero.id)}>Ver la tropa de cerca</button>
+              <button type="button" className="ancho primario" onClick={() => campo.current?.irATropa(potrero.id)}>Ver la tropa de cerca</button>
             ) : null}
             <button type="button" className="ancho" onClick={() => campo.current?.irAPotrero(potrero.id)}>Ir a este potrero</button>
             {pastoDelPotrero ? (

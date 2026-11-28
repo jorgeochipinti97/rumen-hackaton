@@ -47,7 +47,7 @@ const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.035em" } 
 
 export function Equipos() {
   return (
-    <section id="equipos" className="relative z-10 -mt-6 scroll-mt-4 rounded-t-[1.5rem] bg-[var(--bg)] pb-20 pt-16 sm:-mt-8 sm:rounded-t-[2rem] sm:pb-28 sm:pt-20 lg:-mt-10 lg:rounded-t-[2.5rem] lg:pb-32">
+    <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-16 sm:pb-28 sm:pt-20 lg:pb-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
         <Reveal className="text-center">
           <SectionLabel className="justify-center">Los equipos</SectionLabel>
