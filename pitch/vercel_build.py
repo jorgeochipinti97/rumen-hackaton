@@ -343,12 +343,12 @@ S6 = f'''<div class="s alt">{FONDO}
   <h1 style="margin-top:18px;font-size:76px;line-height:1.06;max-width:1560px"><span style="color:#4ee3a2">«</span>Si tu proyecto hace que alguien del campo cobre antes, pague menos o se arriesgue menos, es para este track.<span style="color:#4ee3a2">»</span></h1>
   <div style="position:absolute;left:104px;right:104px;bottom:248px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
     <div class="g" style="padding:32px 36px"><h3 style="font-size:44px;color:#4ee3a2">Cobra antes</h3><p style="font-size:24px;margin-top:14px;color:rgba(237,243,238,.86)">Recibe la plata contra el grano que ya cosechó y los vientres que compra, sin esperar a la venta.</p></div>
-    <div class="g" style="padding:32px 36px"><h3 style="font-size:44px;color:#4ee3a2">Paga menos</h3><p style="font-size:24px;margin-top:14px;color:rgba(237,243,238,.86)">No malvende el grano ni liquida vientres para financiarse. Su activo, a la vista, hace de garantía.</p></div>
-    <div class="g" style="padding:32px 36px"><h3 style="font-size:44px;color:#4ee3a2">Se arriesga menos</h3><p style="font-size:24px;margin-top:14px;color:rgba(237,243,238,.86)">La sonda avisa si sube el CO2 de la bolsa; la caravana, si un animal deja de moverse. Quien presta lo ve todos los días.</p></div>
+    <div class="g" style="padding:32px 36px"><h3 style="font-size:44px;color:#4ee3a2">Paga menos</h3><p style="font-size:24px;margin-top:14px;color:rgba(237,243,238,.86)">Sin abono mensual: el kit se compra una vez y cuesta menos que un novillo terminado. Y no malvende el grano para financiarse.</p></div>
+    <div class="g" style="padding:32px 36px"><h3 style="font-size:44px;color:#4ee3a2">Se arriesga menos</h3><p style="font-size:24px;margin-top:14px;color:rgba(237,243,238,.86)">La sonda avisa antes de que el grano se deteriore, y la caravana, si un animal deja de moverse. El productor llega a tiempo.</p></div>
   </div>
   <div style="position:absolute;left:104px;right:104px;bottom:76px;display:grid;grid-template-columns:300px 1fr 1fr 1fr;gap:24px;align-items:start;border-top:1px solid rgba(255,255,255,.12);padding-top:22px">
     <div class="et" style="line-height:1.5">Lo que el track<br>dice que hace fuerte<br>a un proyecto</div>
-    <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Explica la plata en términos que un productor entiende.»</b><br>Se paga con terneros o con grano.</p>
+    <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Explica la plata en términos que un productor entiende.»</b><br>El crédito se paga con terneros o grano; el kit, en kilos de novillo.</p>
     <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Muestra el flujo completo con un caso concreto.»</b><br>Con casos de hacienda y de grano.</p>
     <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Deja claro quién paga, quién cobra y cuándo.»</b><br>Presta el banco o un privado. El productor devuelve con terneros o cosecha.</p>
   </div>
