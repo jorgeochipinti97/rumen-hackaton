@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import type { Campo, Pedido } from "@/lib/api";
 import { esp, hora, nf, useAccion, useGarantia, usePedidos, usePerfil, useReglas } from "@/lib/api";
@@ -188,10 +189,16 @@ export function Inicio() {
   );
 }
 
-export function Creditos({ base = "/productor", volverA = "Préstamos" }: { base?: string; volverA?: string }) {
+export function Creditos(props: { base?: string; volverA?: string }) {
+  return <Suspense fallback={null}><CreditosDe {...props} /></Suspense>;
+}
+
+function CreditosDe({ base = "/productor", volverA = "Préstamos" }: { base?: string; volverA?: string }) {
+  const enUrl = Number(useSearchParams().get("id")) || null;
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
-  const [elegido, setElegido] = useState<number | null>(() => (typeof location === "undefined" ? null : Number(new URLSearchParams(location.search).get("id")) || null));
+  const [manual, setElegido] = useState<number | null>(null);
+  const elegido = manual ?? enUrl;
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
   const terminado = (pedidos ?? []).find((x) => fin(x) && x.id === elegido);
   if (isLoading) return <><Hueco alto="h-32" /><Hueco alto="h-[560px]" /></>;

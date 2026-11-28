@@ -48,6 +48,25 @@ const CAPA = `
     const x = (lon - estado.lon0) * estado.kx, y = (lat - estado.lat0) * estado.ky;
     return Math.hypot(x, y) < estado.radio * 1.3 ? { x, y } : null;
   };
+  const meter = (s) => {
+    if (!s) return null;
+    const todos = [...estado.potreros.values()];
+    const q = todos.find((c) => adentro(s.x, s.y, c.rings)) || todos.sort((u, v) => Math.hypot(u.cx - s.x, u.cy - s.y) - Math.hypot(v.cx - s.x, v.cy - s.y))[0];
+    if (!q) return null;
+    for (let n = 0; n <= 40; n++) {
+      const x = s.x + ((q.cx - s.x) * n) / 40, y = s.y + ((q.cy - s.y) * n) / 40;
+      if ([[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7], [5, 5], [-5, 5], [5, -5], [-5, -5]].every(([dx, dy]) => adentro(x + dx, y + dy, q.rings))) return { q, x, y };
+    }
+    return { q, x: q.cx, y: q.cy };
+  };
+  const cabe = (q, x, y, t) => [-36, -24, -12, 0, 12, 24, 36].every((d) => [-4, 0, 4].every((w) => adentro(x + Math.cos(t) * d - Math.sin(t) * w, y + Math.sin(t) * d + Math.cos(t) * w, q.rings)));
+  const lugar = (q, x0, y0, k) => {
+    for (let s = 0; s <= 12; s++) {
+      const x = x0 + ((q.cx - x0) * s) / 12, y = y0 + ((q.cy - y0) * s) / 12 + k * 9;
+      for (let n = 0; n < 12; n++) { const t = (n * Math.PI) / 12; if (cabe(q, x, y, t)) return { x, y, t }; }
+    }
+    return { x: q.cx, y: q.cy + k * 9, t: 0.5 };
+  };
   const limpiar = () => {
     marcas.forEach((m) => { scene.remove(m.aro, m.haz); m.rotulo.remove(); });
     bolsas.forEach((b) => { scene.remove(b.g); b.rotulo.remove(); });
@@ -61,8 +80,9 @@ const CAPA = `
     }
     (ultimo.animales || []).forEach((a, k) => {
       const m = marcas[k] || (marcas[k] = nueva());
-      const sitio = enCampo(a.lat, a.lon);
-      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.x = sitio.x; m.an.y = sitio.y; m.an.tx = sitio.x; m.an.ty = sitio.y; m.an.p = Object.assign(Object.create(m.an.p), { rings: [[[-1e5, -1e5], [1e5, -1e5], [1e5, 1e5], [-1e5, 1e5]]] }); } ir(m.an.x, -m.an.y, 16, 13, 24); }
+      const sitio = meter(enCampo(a.lat, a.lon));
+      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.p = sitio.q; m.an.x = sitio.x; m.an.y = sitio.y; m.an.tx = sitio.x; m.an.ty = sitio.y; } ir(m.an.x, -m.an.y, 16, 13, 24); }
+      else if (sitio && m.an.p !== sitio.q) { m.an.p = sitio.q; m.an.x = sitio.x; m.an.y = sitio.y; m.an.tx = sitio.x; m.an.ty = sitio.y; }
       m.sitio = sitio;
       if (m.estado !== a.estado) {
         if (a.estado === 'en movimiento' && !sitio) { m.an.tx = m.an.x + 18; m.an.ty = m.an.y + 12; m.an.vel = Math.max(m.an.vel || 0, 1.1); }
@@ -75,9 +95,11 @@ const CAPA = `
     (ultimo.bolsas || []).forEach((x, k) => {
       if (!bolsas[k]) {
         const ps = [...estado.potreros.values()].sort((u, v) => u.total - v.total || v.areaM2 - u.areaM2);
-        bolsas[k] = nuevaBolsa(ps[0], k);
         const sitio = enCampo(x.lat, x.lon);
-        if (sitio) bolsas[k].g.position.set(sitio.x, 0, -sitio.y - k * 9);
+        const pot = (sitio && [...estado.potreros.values()].find((q) => adentro(sitio.x, sitio.y, q.rings))) || ps[0];
+        const l = lugar(pot, sitio ? sitio.x : pot.cx, sitio ? sitio.y : pot.cy, k);
+        bolsas[k] = nuevaBolsa(pot, k);
+        bolsas[k].g.position.set(l.x, 0, -l.y); bolsas[k].g.rotation.y = l.t;
         const donde = bolsas[k].g.position;
         if (k === 0) ir(donde.x, donde.z, 46, 30, 62);
       }

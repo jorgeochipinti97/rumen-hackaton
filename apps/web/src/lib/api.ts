@@ -45,7 +45,7 @@ export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => un
   return useMutation({ mutationFn: (v: T) => pedir(ruta(v), cuerpo(v)), onSuccess: () => qc.invalidateQueries() });
 }
 
-export type Wpp = { estado: "apagado" | "esperando" | "conectado"; qr: string | null; numero: string | null; permitidos: string[]; agente: boolean };
+export type Wpp = { estado: "apagado" | "esperando" | "conectado"; qr: string | null; numero: string | null; agente: boolean };
 export const useWpp = () => useQuery({ queryKey: ["wpp"], queryFn: () => pedir<Wpp>("/wpp"), refetchInterval: 2000 });
 export const nf = (n: number, d = 0) => n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 export type Reglas = { dolar: number; destinos: Record<string, { nombre: string; categoria: "hacienda" | "grano"; especie: string; precio: number; mercado: string }> };

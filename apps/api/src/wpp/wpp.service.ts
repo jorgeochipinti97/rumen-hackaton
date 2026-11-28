@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import makeWASocket, { DisconnectReason, fetchLatestBaileysVersion, useMultiFileAuthState } from '@whiskeysockets/baileys';
 import * as QRCode from 'qrcode';
@@ -17,7 +17,6 @@ export class WppService implements OnModuleDestroy {
   private numero: string | null = null;
   private charlas = new Map<string, Turno[]>();
   private dir = join(process.cwd(), 'wpp-sesion.local');
-  private archivo = join(process.cwd(), 'wpp.local.json');
 
   constructor() {
     if (existsSync(join(this.dir, 'creds.json'))) this.conectar().catch((e) => this.log.warn(e.message));
@@ -27,27 +26,8 @@ export class WppService implements OnModuleDestroy {
     this.sock?.end(undefined);
   }
 
-  private permitidos(): string[] {
-    try { return JSON.parse(readFileSync(this.archivo, 'utf8')).permitidos ?? []; } catch { return []; }
-  }
-
-  private guardar(lista: string[]) {
-    writeFileSync(this.archivo, JSON.stringify({ permitidos: [...new Set(lista)] }, null, 2));
-  }
-
-  permitir(numero: string) {
-    const n = numero === '*' ? '*' : numero.replace(/\D/g, '');
-    if (n) this.guardar([...this.permitidos(), n]);
-    return this.ver();
-  }
-
-  quitar(numero: string) {
-    this.guardar(this.permitidos().filter((x) => x !== numero));
-    return this.ver();
-  }
-
   ver() {
-    return { estado: this.estado, qr: this.qr, numero: this.numero, permitidos: this.permitidos(), agente: !!process.env.ANTHROPIC_API_KEY };
+    return { estado: this.estado, qr: this.qr, numero: this.numero, agente: !!process.env.ANTHROPIC_API_KEY };
   }
 
   async conectar() {
@@ -75,10 +55,7 @@ export class WppService implements OnModuleDestroy {
         if (m.key.fromMe || !(jid.endsWith('@s.whatsapp.net') || jid.endsWith('@lid'))) continue;
         const texto = m.message?.conversation ?? m.message?.extendedTextMessage?.text;
         if (!texto) continue;
-        const quien = ((m.key as { senderPn?: string }).senderPn ?? jid).split('@')[0];
-        const lista = this.permitidos();
-        const puede = lista.includes('*') || lista.some((p) => quien.endsWith(p));
-        const respuesta = puede ? await this.preguntar(jid, texto) : 'Este número no está asociado a una cuenta de Rumen TAC.';
+        const respuesta = await this.preguntar(jid, texto);
         await sock.sendMessage(jid, { text: respuesta }).catch((e) => this.log.warn(e.message));
       }
     });

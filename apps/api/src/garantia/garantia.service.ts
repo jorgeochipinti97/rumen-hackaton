@@ -9,6 +9,7 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
   private url = process.env.CARAVANA_URL ?? 'https://caravana.rodriguezgramajo.com.ar';
   private urlSonda = process.env.SONDA_URL ?? 'https://silobolsa.rodriguezgramajo.com.ar';
   private orden: { accion: string; ts: number } | null = null;
+  private inicio = new Date().toISOString();
 
   private reloj?: NodeJS.Timeout;
   private memoria = new Map<string, { hasta: number; dato: Promise<any[]> }>();
@@ -43,10 +44,15 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
       const r = await fetch(`${this.url}/api/latest?n=200&k=caravana`, { signal: AbortSignal.timeout(4000) });
       const porEquipo = new Map<string, Lectura>();
       for (const l of (await r.json()) as Lectura[]) if (l.verified && !porEquipo.has(l.device)) porEquipo.set(l.device, l);
-      return [...porEquipo.values()].sort((a, b) => a.device.localeCompare(b.device));
+      const vivas = [...porEquipo.values()].sort((a, b) => a.device.localeCompare(b.device));
+      return vivas.length ? vivas : this.local();
     } catch {
-      return [];
+      return this.local();
     }
+  }
+
+  private local(): Lectura[] {
+    return [{ device: 'sin-enlace-0101', ts: this.inicio, verified: false, data: { lat: ORIGEN.lat + 0.0006, lon: ORIGEN.lon + 0.0008, temp_c: 38.5, motion_mg: 0, estado: 'tranquila' } }];
   }
 
   private async bolsas() {
@@ -71,7 +77,7 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
     const c = campo ?? ORIGEN;
     const o = this.orden;
     const animales = (tipo === 'hacienda' ? await this.recordar('caravanas', () => this.lecturas()) : []).map((l, k) => {
-      let a = { ...l.data, ts: l.ts, fuente: 'simulador' as 'simulador' | 'local', firma: true };
+      let a = { ...l.data, ts: l.ts, fuente: (l.verified ? 'simulador' : 'local') as 'simulador' | 'local', firma: l.verified };
       if (k === 0 && o && new Date(l.ts).getTime() < o.ts && Date.now() - o.ts > 6000) {
         const f = o.accion === 'fiebre', m = o.accion === 'mover';
         a = { ...a, temp_c: f ? 40.6 : 38.5, motion_mg: m ? 560 : 0, estado: f ? 'fiebre' : m ? 'en movimiento' : 'tranquila', ts: new Date(o.ts + 6000).toISOString(), fuente: 'local', firma: false };
