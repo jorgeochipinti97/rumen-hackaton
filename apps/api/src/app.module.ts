@@ -9,9 +9,14 @@ import { BcraService } from './integraciones/bcra.service';
 import { BfaService } from './integraciones/bfa.service';
 import { NasaService } from './integraciones/nasa.service';
 import { FotosController } from './fotos.controller';
+import { SentinelService } from './integraciones/sentinel.service';
+import { ArcaService } from './integraciones/arca.service';
+import { Herramientas } from './agente/herramientas';
+import { McpController } from './agente/mcp.controller';
+import { AgenteController } from './agente/agente.controller';
 
 @Module({
-  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController],
-  providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService],
+  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController],
+  providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService, SentinelService, ArcaService, Herramientas],
 })
 export class AppModule {}

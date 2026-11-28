@@ -4,6 +4,7 @@ const NAV: [string, string][] = [
   ["/productor", "Inicio"],
   ["/productor/creditos", "Créditos vigentes"],
   ["/productor/solicitar", "Solicitar crédito"],
+  ["/productor/agente", "Agente"],
   ["/productor/perfil", "Perfil"],
 ];
 

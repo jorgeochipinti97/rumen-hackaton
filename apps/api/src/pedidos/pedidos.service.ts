@@ -4,6 +4,8 @@ import { PrismaService } from '../prisma.service';
 import { BcraService } from '../integraciones/bcra.service';
 import { BfaService } from '../integraciones/bfa.service';
 import { NasaService } from '../integraciones/nasa.service';
+import { SentinelService } from '../integraciones/sentinel.service';
+import { ArcaService } from '../integraciones/arca.service';
 import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, SONDA_USD, aKilos } from '../mercado';
 import { DESTINOS } from '../destinos';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
@@ -13,7 +15,7 @@ const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
 
 @Injectable()
 export class PedidosService implements OnApplicationBootstrap {
-  constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService, private nasa: NasaService) {}
+  constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService, private nasa: NasaService, private sentinel: SentinelService, private arca: ArcaService) {}
 
   async onApplicationBootstrap() {
     if (await this.db.pedido.count()) return;
@@ -75,7 +77,14 @@ export class PedidosService implements OnApplicationBootstrap {
 
   async cotizar(id: number) {
     const p = await this.en(id, 'pedido');
-    const [deudas, clima] = await Promise.all([this.bcra.deudas(p.cuit), p.lat != null && p.lon != null ? this.nasa.clima(p.lat, p.lon) : null]);
+    const ubicado = p.lat != null && p.lon != null;
+    const [deudas, clima, imagen, padron] = await Promise.all([
+      this.bcra.deudas(p.cuit),
+      ubicado ? this.nasa.clima(p.lat!, p.lon!) : null,
+      ubicado ? this.sentinel.ultima(p.lat!, p.lon!) : null,
+      this.arca.persona(p.cuit),
+    ]);
+    const renspa = perfil().campos.find((x) => x.lat === p.lat && x.lon === p.lon)?.renspa;
     const hacienda = p.cantidad * p.precio;
     const d = DESTINOS[p.destino] ?? DESTINOS.vientres;
     const kitUsd = !p.kit || !d.kit ? 0 : ANTENA_USD + (d.kit === 'grano' ? SONDA_USD : CARAVANA_USD) * p.cantidad;
@@ -99,6 +108,9 @@ export class PedidosService implements OnApplicationBootstrap {
       fecha: new Date().toISOString(),
       verificacion: [
         { fuente: 'Banco Central', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto },
+        ...(padron.configurado ? [{ fuente: 'ARCA', estado: padron.ok ? 'ok' : 'alerta', texto: padron.texto }] : []),
+        ...(renspa ? [{ fuente: 'SENASA', estado: 'ok', texto: `RENSPA ${renspa}, cargado en Rumen360` }] : []),
+        ...(imagen ? [{ fuente: 'Copernicus', estado: imagen.ok ? 'ok' : 'alerta', texto: imagen.texto }] : []),
         ...(clima ? [{ fuente: 'NASA POWER', estado: clima.ok ? 'ok' : 'alerta', texto: clima.texto }] : []),
       ],
     };

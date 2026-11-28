@@ -15,3 +15,4 @@ dist/
 *.tsbuildinfo
 *.local.json
 next-env.d.ts
+arca-ticket.local.json
