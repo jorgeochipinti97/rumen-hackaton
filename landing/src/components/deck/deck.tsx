@@ -124,13 +124,13 @@ const CASOS = [
 ];
 
 const L = {
-  arca: { src: "/logos/arca.png", n: "ARCA", zoom: 2.5 } as Marca,
-  bcra: { src: "/logos/bcra.svg", n: "Banco Central" },
-  senasa: { src: "/logos/senasa.jpg", n: "SENASA" },
-  copernicus: { src: "/logos/copernicus240.png", n: "Copernicus" },
-  nasa: { src: "/logos/nasa.svg", n: "NASA" },
-  bfa: { src: "/logos/bfa.svg", n: "Blockchain Federal" },
-  whatsapp: { src: "/logos/whatsapp.svg", n: "WhatsApp" },
+  arca: { src: "/sellos/arca.png", n: "ARCA", zoom: 2.5 } as Marca,
+  bcra: { src: "/sellos/bcra.svg", n: "Banco Central" },
+  senasa: { src: "/sellos/senasa.jpg", n: "SENASA" },
+  copernicus: { src: "/sellos/copernicus240.png", n: "Copernicus" },
+  nasa: { src: "/sellos/nasa.svg", n: "NASA" },
+  bfa: { src: "/sellos/bfa.svg", n: "Blockchain Federal" },
+  whatsapp: { src: "/sellos/whatsapp.svg", n: "WhatsApp" },
   sonda: { src: "/home/sonda-en-silobolsa.jpg", n: "Sonda", foto: true },
   caravana: { src: "/home/caravana.jpg", n: "Caravana", foto: true },
 };
@@ -186,10 +186,10 @@ const HACEMOS: { que: string; con: [Marca, string][] }[] = [
 ];
 
 const PASA = [
-  { donde: "Brasil · hacienda · 2026", cifra: "R$ 100.000", que: "prestados contra diez vacas lecheras con collares de sensores, registrado en B3.", fuente: "Decrypt, 23/07/2026", logos: [["/logos/b3.svg", 62], ["/logos/cowmed.png", 110]] },
-  { donde: "Argentina · grano · 2024", cifra: "USD 600.000", que: "prestó Galicia contra 19 silobolsas monitoreadas por SiloReal, que ya informa 80 créditos.", fuente: "Agrofy, 14/03/2024 · Forbes Argentina, 10/2026", logos: [["/logos/galicia.png", 116], ["/logos/siloreal.png", 46]] },
-  { donde: "Argentina · warrants · 2025", cifra: "USD 2.079 M", que: "emitidos en un año, récord: 93 % más que en 2024.", fuente: "SAGyP, vía Infocampo, 29/01/2026", logos: [["/logos/argentina.svg", 130]] },
-  { donde: "Argentina · hacienda · 2026", cifra: "60 meses", que: "de plazo, en dólares y con el rodeo como garantía: el Crédito Ganadero Garantizado.", fuente: "Bichos de Campo, 17/03/2026", logos: [["/logos/nera.png", 100], ["/logos/siloreal.png", 46], ["/logos/galicia.png", 116]] },
+  { donde: "Brasil · hacienda · 2026", cifra: "R$ 100.000", que: "prestados contra diez vacas lecheras con collares de sensores, registrado en B3.", fuente: "Decrypt, 23/07/2026", logos: [["/sellos/b3.svg", 62], ["/sellos/cowmed.png", 110]] },
+  { donde: "Argentina · grano · 2024", cifra: "USD 600.000", que: "prestó Galicia contra 19 silobolsas monitoreadas por SiloReal, que ya informa 80 créditos.", fuente: "Agrofy, 14/03/2024 · Forbes Argentina, 10/2026", logos: [["/sellos/galicia.png", 116], ["/sellos/siloreal.png", 46]] },
+  { donde: "Argentina · warrants · 2025", cifra: "USD 2.079 M", que: "emitidos en un año, récord: 93 % más que en 2024.", fuente: "SAGyP, vía Infocampo, 29/01/2026", logos: [["/sellos/argentina.svg", 130]] },
+  { donde: "Argentina · hacienda · 2026", cifra: "60 meses", que: "de plazo, en dólares y con el rodeo como garantía: el Crédito Ganadero Garantizado.", fuente: "Bichos de Campo, 17/03/2026", logos: [["/sellos/nera.png", 100], ["/sellos/siloreal.png", 46], ["/sellos/galicia.png", 116]] },
 ] as { donde: string; cifra: string; que: string; fuente: string; logos: [string, number][] }[];
 
 function equipoLamina(equipo: Equipo, lado: number, d: { para: string; nombre: string; titular: string; precio: string; kilos: string; piezas: Pieza[]; gana: string[] }): Lamina {
@@ -230,9 +230,9 @@ function equipoLamina(equipo: Equipo, lado: number, d: { para: string; nombre: s
 }
 
 const PANTALLAS = [
-  { foto: "/app/inicio.jpg", quien: "El productor", que: "Pide el crédito y sigue cada paso.", detalle: "Solicitud, cotización, aprobación y aceptación, a la vista." },
-  { foto: "/app/presta.jpg", quien: "Quien presta", que: "Ve su cartera y la garantía de cada crédito.", detalle: "Capital prestado, próximos cobros y cada campo por satélite." },
-  { foto: "/app/silo.jpg", quien: "La garantía · grano", que: "La silobolsa, en su lote.", detalle: "La sonda informa CO2 y humedad; el satélite, que la bolsa sigue ahí." },
+  { foto: "/pantallas/inicio.jpg", quien: "El productor", que: "Pide el crédito y sigue cada paso.", detalle: "Solicitud, cotización, aprobación y aceptación, a la vista." },
+  { foto: "/pantallas/presta.jpg", quien: "Quien presta", que: "Ve su cartera y la garantía de cada crédito.", detalle: "Capital prestado, próximos cobros y cada campo por satélite." },
+  { foto: "/pantallas/silo.jpg", quien: "La garantía · grano", que: "La silobolsa, en su lote.", detalle: "La sonda informa CO2 y humedad; el satélite, que la bolsa sigue ahí." },
 ];
 
 const BASE: Lamina[] = [
@@ -294,7 +294,7 @@ const BASE: Lamina[] = [
             <p className="mt-3 text-[30px] font-semibold leading-[1.4]">Santiago Martínez Burgos<br />Jorge Ochipinti<br />Santiago Rodríguez Gramajo</p>
           </div>
           <div className="text-center">
-            <span className="relative block h-[150px] w-[150px] overflow-hidden rounded-[18px] bg-white"><Image src="/logos/qr-rumen360.svg" alt="QR a rumen360.com" fill unoptimized className="object-contain p-2" /></span>
+            <span className="relative block h-[150px] w-[150px] overflow-hidden rounded-[18px] bg-white"><Image src="/sellos/qr-rumen360.svg" alt="QR a rumen360.com" fill unoptimized className="object-contain p-2" /></span>
             <p className="mt-2 font-mono text-[17px]" style={{ color: MENTA }}>rumen360.com</p>
           </div>
         </Sube>
@@ -643,9 +643,9 @@ const BASE: Lamina[] = [
           <Sube d={2}><p className="mt-8 text-[30px] text-white/70">Santiago Martínez Burgos · Jorge Ochipinti · Santiago Rodríguez Gramajo</p></Sube>
           <ul className="mt-12 flex gap-9">
             {[
-              { src: "/logos/qr-app.svg", n: "App", u: "tac.rumen360.com/app" },
-              { src: "/logos/qr-landing.svg", n: "Landing", u: "tac.rumen360.com" },
-              { src: "/logos/qr-rumen360.svg", n: "Rumen360", u: "rumen360.com" },
+              { src: "/sellos/qr-app.svg", n: "App", u: "tac.rumen360.com/app" },
+              { src: "/sellos/qr-landing.svg", n: "Landing", u: "tac.rumen360.com" },
+              { src: "/sellos/qr-rumen360.svg", n: "Rumen360", u: "rumen360.com" },
             ].map((q, i) => (
               <motion.li key={q.n} initial={{ opacity: 0, scale: 0.6, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.5 + i * 0.14 }}>
                 <span className="relative block h-[210px] w-[210px] overflow-hidden rounded-[22px] bg-white"><Image unoptimized src={q.src} alt={`QR a ${q.u}`} fill className="object-contain p-3" /></span>
@@ -932,7 +932,7 @@ export function Deck() {
 
   useEffect(() => {
     import("@/components/landing/escena-equipo");
-    const fotos = ["/brand/logo-dark.png", "/rumen/campo-3d.jpg", "/rumen/panel.png", "/rumen/analisis.png", "/casos/vientres.jpg", "/casos/novillo.jpg", "/casos/grano.jpg", "/casos/siembra.jpg", "/app/inicio.jpg", "/app/presta.jpg", "/app/silo.jpg", ...Object.values(L).map((m) => m.src), ...PASA.flatMap((x) => x.logos.map(([src]) => src))];
+    const fotos = ["/brand/logo-dark.png", "/rumen/campo-3d.jpg", "/rumen/panel.png", "/rumen/analisis.png", "/casos/vientres.jpg", "/casos/novillo.jpg", "/casos/grano.jpg", "/casos/siembra.jpg", "/pantallas/inicio.jpg", "/pantallas/presta.jpg", "/pantallas/silo.jpg", ...Object.values(L).map((m) => m.src), ...PASA.flatMap((x) => x.logos.map(([src]) => src))];
     const cargadas = fotos.map((src) => {
       const img = new window.Image();
       img.src = src;

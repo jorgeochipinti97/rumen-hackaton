@@ -23,9 +23,9 @@ const CASOS = [
 ];
 
 const PANTALLAS = [
-  { foto: "/app/inicio.jpg", que: "Lo pedís y seguís el trámite", detalle: "Cada paso de tu solicitud, a la vista." },
-  { foto: "/app/presta.jpg", que: "Quien presta ve tu legajo", detalle: "La cotización verificada y sellada." },
-  { foto: "/app/vivo.jpg", que: "Tu garantía, en vivo", detalle: "Cada animal y cada bolsa, todos los días." },
+  { foto: "/pantallas/inicio.jpg", que: "Lo pedís y seguís el trámite", detalle: "Cada paso de tu solicitud, a la vista." },
+  { foto: "/pantallas/presta.jpg", que: "Quien presta ve tu legajo", detalle: "La cotización verificada y sellada." },
+  { foto: "/pantallas/vivo.jpg", que: "Tu garantía, en vivo", detalle: "Cada animal y cada bolsa, todos los días." },
 ];
 
 const CAMINO = ["Pedís el crédito desde la app", "Verificamos, cotizamos y negociamos el plazo", "Un banco o un privado pone la plata", "Recibís la plata"];
