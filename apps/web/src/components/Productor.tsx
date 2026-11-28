@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Campo, Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
+import { Conexiones } from "./Sistema";
 import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
@@ -32,7 +33,8 @@ function Reportando({ id }: { id: number }) {
   if (!data) return <>Cargando…</>;
   const equipos = data.tipo === "grano" ? data.bolsas.length : data.animales.length;
   if (data.tipo === null) return <>Seguimiento por satélite</>;
-  return <>{equipos} {data.tipo === "grano" ? "sondas" : "caravanas"} reportando{data.avisos.length ? " · hay avisos" : ""}</>;
+  const reportan = data.tipo === "grano" ? data.bolsas.filter((b) => b.senal).length : equipos;
+  return <>{reportan} de {equipos} {data.tipo === "grano" ? "sondas" : "caravanas"} reportando{data.avisos.length ? " · hay avisos" : ""}</>;
 }
 
 export function Inicio() {
@@ -300,6 +302,8 @@ export function Perfil() {
           </Foto>
         ))}
       </div>
+      <div className="pt-2"><Rotulo>Tus conexiones · lo mismo que ven Rumen TAC y el prestamista</Rotulo></div>
+      <div className="pt-10"><Conexiones /></div>
     </>
   );
 }

@@ -14,9 +14,10 @@ import { ArcaService } from './integraciones/arca.service';
 import { Herramientas } from './agente/herramientas';
 import { McpController } from './agente/mcp.controller';
 import { AgenteController } from './agente/agente.controller';
+import { ConexionesController } from './conexiones.controller';
 
 @Module({
-  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController],
+  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController, ConexionesController],
   providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService, SentinelService, ArcaService, Herramientas],
 })
 export class AppModule {}

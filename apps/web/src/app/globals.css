@@ -15,3 +15,20 @@
 
 html, body { background: var(--color-fondo); color: var(--color-tinta); }
 body { -webkit-font-smoothing: antialiased; }
+
+.vidrio {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025));
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 18px 50px rgba(2, 14, 9, 0.45);
+}
+.vidrio-verde {
+  background: linear-gradient(135deg, rgba(78, 227, 162, 0.2), rgba(78, 227, 162, 0.05));
+  border-color: rgba(78, 227, 162, 0.45);
+}
+.carril { scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.carril::-webkit-scrollbar { display: none; }
+.carril > * { scroll-snap-align: start; }
+@keyframes deriva { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(40px, -30px, 0) scale(1.12); } }
+.aurora { position: absolute; border-radius: 9999px; filter: blur(110px); animation: deriva 14s ease-in-out infinite alternate; pointer-events: none; }
