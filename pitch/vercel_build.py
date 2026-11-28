@@ -42,8 +42,8 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 .rvz{position:absolute;left:104px;right:104px;top:330px;height:150px;display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1.1fr;align-items:center;padding:0 40px;border-color:rgba(78,227,162,.55)!important;background:rgba(78,227,162,.08)!important}.rvz>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:36px}.rvz .num{font-size:62px;white-space:nowrap}.rvz .num.v{color:#4ee3a2}.rvz .num small{font-size:.42em;letter-spacing:-.02em;font-weight:500;color:rgba(237,243,238,.7);margin-right:.25em}.rvz p{font-size:20px;margin-top:10px;color:rgba(237,243,238,.8);white-space:nowrap}
 .rvb{position:absolute;left:104px;right:104px;top:286px;height:150px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 44px;border-color:rgba(78,227,162,.55);background:rgba(78,227,162,.08)}.rvb>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:44px}.rvb .num{font-size:66px;white-space:nowrap}.rvb .num.v{color:#4ee3a2}.rvb p{font-size:21px;margin-top:12px;color:rgba(237,243,238,.8);white-space:nowrap}
 .rvp{position:absolute;left:104px;right:104px;top:312px;height:618px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.rvp .g{padding:0;display:flex;flex-direction:column;overflow:hidden}.rvp .ph{position:relative;height:330px;background:#0c1f18 center/cover no-repeat;flex:none}.rvp .ph::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,26,20,.96) 0%,rgba(8,26,20,.55) 34%,rgba(8,26,20,0) 68%)}.rvp .ph em{position:absolute;right:14px;top:14px;z-index:1;font-style:normal;font-family:'Geist Mono',monospace;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.92);background:rgba(8,26,20,.72);border-radius:99px;padding:5px 12px}.rvp .hd{position:absolute;left:30px;right:20px;bottom:16px;z-index:1}.rvp h3{font-size:36px;white-space:nowrap}.rvp .et{margin-top:7px;font-size:15px}.rvp .bd{padding:10px 30px 28px;display:flex;flex-direction:column;flex:1}.rvp dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}.rvp dt,.rvp dd{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);margin:0}.rvp dt{font-size:20px;color:rgba(237,243,238,.62);white-space:nowrap}.rvp dd{font-size:24px;font-weight:600;color:#fff;letter-spacing:-.03em;text-align:right}.rvp .rsv{margin-top:auto;align-self:flex-start}
-.eq{position:absolute;left:104px;right:104px;top:478px;display:flex;align-items:baseline;gap:44px}.eq b{font-size:30px;font-weight:600;color:#fff;letter-spacing:-.03em}
-.in3{position:absolute;left:104px;right:104px;top:590px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:56px}.in3>div{border-top:1px solid rgba(255,255,255,.16);padding-top:30px}.in3 .num{font-size:136px}.in3 .num.v{color:#4ee3a2}.in3 p{font-size:27px;margin-top:20px;color:rgba(237,243,238,.75)}
+.qi{position:absolute;left:104px;top:168px;width:720px;bottom:76px}.qi .lg0{height:58px;display:block}.qi h1{font-size:84px;margin-top:34px}.qi .sub{font-size:23px;margin-top:22px;white-space:nowrap}.qi .desde{margin-top:24px}.qi .n3{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:44px;margin-top:44px;padding-top:30px;border-top:1px solid rgba(255,255,255,.16)}.qi .n3 .num{font-size:68px}.qi .n3 .num.v{color:#4ee3a2}.qi .n3 p{font-size:21px;margin-top:10px;color:rgba(237,243,238,.72)}.qi .eq{position:absolute;left:0;bottom:0;display:grid;gap:6px}.qi .eq .et{margin-bottom:6px}.qi .eq b{font-size:25px;font-weight:600;color:#fff;letter-spacing:-.03em}
+.qd{position:absolute;left:880px;right:104px;top:168px;bottom:86px;display:flex;flex-direction:column;gap:18px}.qd .c3d{position:relative;flex:1;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:url(rumen/campo-3d.jpg) 50% 50%/cover;box-shadow:0 24px 60px rgba(0,0,0,.45)}.qd em{position:absolute;left:16px;top:16px;font-style:normal;font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.95);background:rgba(8,26,20,.78);border-radius:99px;padding:6px 14px}.qd .caps{display:grid;grid-template-columns:1fr 1fr;gap:18px}.qd .caps img{display:block;width:100%}.qd .caps span{display:block;text-align:center;margin-top:2px;font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.6)}
 .lgr{display:flex;gap:7px;zoom:.74}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
 .kv.ing{grid-template-columns:118px 1fr;padding:10px 0;gap:16px}.kv.ing span{font-size:13.5px}.kv.ing p{font-size:19px;line-height:1.36;color:rgba(237,243,238,.72)}.kv.ing b{color:#fff;font-weight:500}.pipe{display:flex;align-items:center;margin-top:16px}.pipe .nd{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.01em;color:rgba(237,243,238,.9);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 13px;white-space:nowrap;background:rgba(255,255,255,.03)}.pipe .nd.on{border-color:#4ee3a2;color:#06201a;background:#4ee3a2}.pipe i{flex:1;height:1px;background:rgba(255,255,255,.3);position:relative;min-width:14px}.pipe i::after{content:'';position:absolute;right:0;top:-4px;border-left:7px solid rgba(255,255,255,.5);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:18px;padding:13px 0;border-top:1px solid rgba(255,255,255,.1);align-items:baseline}.kv span{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:rgba(237,243,238,.5)}.kv p{font-size:22px;line-height:1.34;color:rgba(237,243,238,.88)}.fl{position:relative}.fl::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:1px;background:rgba(255,255,255,.3)}.fl::after{content:'';position:absolute;right:6px;top:50%;margin-top:-5px;border-left:9px solid rgba(255,255,255,.5);border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -83,16 +83,23 @@ S1 = f'''<div class="s portada">
 SI = f'''<div class="s">{FONDO}
 <div class="in">
   {top('00','Quiénes somos')}
-  <h1 style="margin-top:44px;font-size:92px">Somos Rumen360.<br><i>Ya estamos en el campo.</i></h1>
-  <div class="sub" style="margin-top:26px">Gestión ganadera que se carga por WhatsApp: audio, foto o planilla, sin computadora.</div>
-  <img src="logos/rumen360.png" style="position:absolute;right:104px;top:170px;height:150px">
-  <div class="eq"><div class="et">El equipo</div><b>Santiago Martínez Burgos</b><b>Jorge Ochipinti</b><b>Santiago Rodríguez Gramajo</b></div>
-  <div class="in3">
-    <div><div class="num">405</div><p>productores con su hacienda cargada</p></div>
-    <div><div class="num">433</div><p>campos</p></div>
-    <div><div class="num v">147.622</div><p>cabezas, animal por animal</p></div>
+  <div class="qi">
+    <img class="lg0" src="logos/rumen360.png">
+    <h1>Ya estamos<br><i>en el campo.</i></h1>
+    <div class="sub">Gestión ganadera que se carga por WhatsApp: audio, foto o planilla.</div>
+    <div class="desde"><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>En producción desde marzo de 2026</span></div>
+    <div class="n3">
+      <div><div class="num">405</div><p>productores</p></div>
+      <div><div class="num">433</div><p>campos</p></div>
+      <div><div class="num v">147.622</div><p>cabezas</p></div>
+    </div>
+    <div class="eq"><div class="et">El equipo</div><b>Santiago Martínez Burgos</b><b>Jorge Ochipinti</b><b>Santiago Rodríguez Gramajo</b></div>
   </div>
-  <div style="position:absolute;left:104px;right:104px;bottom:76px;display:flex;align-items:center;justify-content:space-between;gap:24px"><div></div><div class="f">Rumen360, 28/11/2026</div></div>
+  <div class="qd">
+    <div class="c3d"><em>Campo 3D · cada animal en su potrero</em></div>
+    <div class="caps"><div><img src="rumen/panel.png"><span>Panel del campo</span></div><div><img src="rumen/analisis.png"><span>Análisis del rodeo</span></div></div>
+  </div>
+  <div class="f" style="position:absolute;right:104px;bottom:40px">Rumen360, 28/11/2026 · productores y campos con hacienda cargada</div>
 </div></div>'''
 
 S2 = f'''<div class="s alt">{FONDO}
@@ -310,6 +317,7 @@ S5 = f'''<div class="s">{FONDO}
     <div class="cmp cab"><span style="color:#4ee3a2">En qué nos diferenciamos</span><span>Quién trae al productor</span><span>Qué recibe quien presta</span><span>Cómo se sigue la garantía</span></div>
     <div class="cmp"><b>SiloReal, con Nera y Galicia</b><p>El banco, con sus propios clientes.</p><p>La verificación de un cliente que ya tiene.</p><p>Caravana obligatoria, foto y DT-e. Los sensores son opcionales.</p></div>
     <div class="cmp nos"><b>Nosotros</b><p>Nosotros: se lo llevamos a un banco o a un privado.</p><p>Un cliente nuevo, con la cotización y el legajo ya armados.</p><p>Sensor en cada animal y bolsa en garantía, todo el tiempo.</p></div>
+    <div class="f" style="margin-top:6px">SiloReal: Forbes Argentina, 10/2026 · Crédito Ganadero Garantizado: Bichos de Campo, 17/03/2026</div>
   </div>
 </div></div>'''
 
