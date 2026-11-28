@@ -13,8 +13,8 @@ const RESERVARON = [
   { nombre: "Mariano Lanz", donde: "Corrientes", foto: "/sat/mariano.jpg", cabezas: "10.927" },
 ];
 
-// El WhatsApp para dudas se configura en el deploy (NEXT_PUBLIC_WHATSAPP_DUDAS, sólo dígitos, con 549).
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_DUDAS || "").replace(/\D/g, "");
+// WhatsApp para dudas: 11 2298-4742 (se puede cambiar en el deploy con NEXT_PUBLIC_WHATSAPP_DUDAS).
+const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_DUDAS || "5491122984742").replace(/\D/g, "");
 
 const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.04em" } as const;
 
