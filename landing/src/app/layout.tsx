@@ -10,7 +10,7 @@ const geistMono = localFont({ src: "./fonts/geist-mono-latin-wght-normal.woff2",
 export const metadata: Metadata = {
   title: "Rumen TAC · Trazabilidad apta crédito",
   description:
-    "Caravanas, sondas de silobolsa y medidores de metano con el software de Rumen incluido. Tu hacienda y tu grano, a la vista de quien presta. Entregas desde marzo: reservá el tuyo.",
+    "Caravanas y sondas de silobolsa con el software de Rumen incluido. Tu hacienda y tu grano, a la vista de quien presta. Dejá tus datos y te mandamos la información.",
 };
 
 // Rumen usa la clase `.dark`. Sin selector de tema acá: se sigue al sistema, antes de pintar.

@@ -366,7 +366,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
 
       <div id="panel" ref={barra} className="vidrio3d">
         <a id="salir" href="#reservar">
-          <span>Reservar</span>
+          <span>Quiero info</span>
         </a>
         <div className="campoSel" data-menu>
           <span className="sobre">Campo</span>

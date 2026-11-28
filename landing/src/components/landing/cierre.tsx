@@ -29,18 +29,18 @@ export function Cierre() {
 
       <div className="relative mx-auto grid max-w-[1200px] gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-32">
         <Reveal className="lg:sticky lg:top-12 lg:self-start">
-          <SectionLabel onInk>Reservá</SectionLabel>
+          <SectionLabel onInk>Información</SectionLabel>
           <h2 className="mt-6 text-[2.2rem] font-bold leading-[1] tracking-tight sm:text-5xl lg:text-[4rem]" style={titulo}>
-            Entregas desde marzo.
+            Tu campo,
             <br />
-            <span className="text-[var(--on-ink-dim)]">Por orden de lista.</span>
+            <span className="text-[var(--on-ink-dim)]">a la vista de quien presta.</span>
           </h2>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-[var(--on-ink-2)]">
-            Te lleva un minuto. No pagás nada: te escribimos por WhatsApp para armar el kit según tu campo.
+            Dejanos tus datos y te contamos cómo funcionan los equipos, cuándo llegan y cómo te ayudan a conseguir crédito. Primeras entregas desde marzo.
           </p>
 
           <div className="mt-10">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--on-ink-dim)]">Ya reservaron</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--on-ink-dim)]">Ya se anotaron</p>
             <ul className="mt-4 grid grid-cols-2 gap-2.5">
               {RESERVARON.map((p) => (
                 <li key={p.nombre} className="flex items-center gap-3 rounded-2xl border border-[var(--ink-border)] bg-white/[0.04] p-2.5">
@@ -87,7 +87,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 sm:flex-row sm:justify-between">
         <Logo height={24} forceDark />
         <p className="text-center text-[12px] text-[var(--on-ink-dim)] sm:text-right">
-          © {new Date().getFullYear()} Rumen360 · Rumen TAC, trazabilidad apta crédito · Precios estimados en dólares
+          © {new Date().getFullYear()} Rumen360 · Rumen TAC, trazabilidad apta crédito · Primeras entregas desde marzo
         </p>
       </div>
     </footer>

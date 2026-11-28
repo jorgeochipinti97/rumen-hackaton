@@ -5,8 +5,6 @@ import postgres from "postgres";
 const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 1, ssl: "require" }) : null;
 let tablaLista = false;
 
-const PRODUCE = ["Hacienda", "Grano", "Las dos"];
-
 export async function POST(req: Request) {
   if (!sql) return Response.json({ error: "Falta configurar la base de reservas." }, { status: 503 });
 
@@ -19,15 +17,14 @@ export async function POST(req: Request) {
   const nombre = txt("nombre", 120);
   const whatsapp = txt("whatsapp", 30).replace(/[^\d+]/g, "");
   const provincia = txt("provincia", 60);
-  const produce = txt("produce", 20);
-  const kit = ["grano", "hacienda", "metano", "no-se"].includes(txt("kit", 10)) ? txt("kit", 10) : null;
+  const INTERESES = ["caravanas", "sondas", "credito"];
+  const intereses = Array.isArray(body.intereses) ? body.intereses.filter((i): i is string => typeof i === "string" && INTERESES.includes(i)) : [];
   const usuarioRumen = body.usuarioRumen === true;
   const cuentaRumen = usuarioRumen ? txt("cuentaRumen", 120) || null : null;
   const cantidad = Math.max(0, Math.min(1_000_000, Number.parseInt(txt("cantidad", 9), 10) || 0));
 
   if (nombre.length < 2) return Response.json({ error: "Poné tu nombre." }, { status: 400 });
   if (whatsapp.replace(/\D/g, "").length < 8) return Response.json({ error: "Revisá el número de WhatsApp." }, { status: 400 });
-  if (!PRODUCE.includes(produce)) return Response.json({ error: "Elegí qué producís." }, { status: 400 });
 
   if (!tablaLista) {
     await sql`
@@ -36,9 +33,8 @@ export async function POST(req: Request) {
         nombre text not null,
         whatsapp text not null,
         provincia text,
-        produce text not null,
         cantidad integer,
-        kit text,
+        intereses text[] not null default '{}',
         usuario_rumen boolean not null default false,
         cuenta_rumen text,
         origen text,
@@ -47,8 +43,8 @@ export async function POST(req: Request) {
     tablaLista = true;
   }
   await sql`
-    insert into reservas (nombre, whatsapp, provincia, produce, cantidad, kit, usuario_rumen, cuenta_rumen, origen)
-    values (${nombre}, ${whatsapp}, ${provincia || null}, ${produce}, ${cantidad || null}, ${kit}, ${usuarioRumen}, ${cuentaRumen}, ${txt("origen", 200) || null})`;
+    insert into reservas (nombre, whatsapp, provincia, cantidad, intereses, usuario_rumen, cuenta_rumen, origen)
+    values (${nombre}, ${whatsapp}, ${provincia || null}, ${cantidad || null}, ${intereses}, ${usuarioRumen}, ${cuentaRumen}, ${txt("origen", 200) || null})`;
 
   return Response.json({ ok: true });
 }
