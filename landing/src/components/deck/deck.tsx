@@ -4,11 +4,12 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion } from "framer-motion";
 import type { Equipo, Escena } from "@/components/landing/escena-equipo";
+import { REGLAS, simular } from "@/lib/credito";
 
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const MENTA = "#4ee3a2";
-const APP = process.env.NEXT_PUBLIC_TAC_APP || "http://localhost:6969";
+
 const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.05em" } as const;
 
 function Sube({ d = 0, className, children }: { d?: number; className?: string; children: React.ReactNode }) {
@@ -113,7 +114,7 @@ function Modelo({ equipo, abierto, lado, piezas = [], rotulosA, fundir = false, 
   );
 }
 
-type Lamina = { pasos: number; ritmo?: number; ciclo?: boolean; ver: (paso: number) => React.ReactNode };
+type Lamina = { pasos: number; ritmo?: number | number[]; ciclo?: boolean; ver: (paso: number) => React.ReactNode };
 
 const CASOS = [
   { foto: "/casos/novillo.jpg", rubro: "Ganadería", nombre: "Comprar vientres", entra: "Al comprar las vacas.", garantia: "Cada vaca en garantía, con su caravana.", paga: "Con los terneros de cada año.", plazo: "Cinco años o más." },
@@ -237,7 +238,8 @@ const PANTALLAS = [
 const BASE: Lamina[] = [
   {
     pasos: 2,
-    ritmo: 2200,
+    ritmo: [2600, 5000],
+    ciclo: true,
     ver: (paso) => (
       <>
         <div className="absolute left-[1000px] top-[70px] h-[700px] w-[520px]"><Modelo equipo="caravana" abierto={paso > 0} lado={0} /></div>
@@ -637,9 +639,21 @@ const BASE: Lamina[] = [
         <Modelo equipo="sonda" abierto={false} lado={1.2} />
         <div className="absolute inset-y-0 left-[120px] flex w-[1250px] flex-col justify-center">
           <Sube><Rotulo>Rumen TAC · Trazabilidad Apta Crédito</Rotulo></Sube>
-          <Sube d={1}><h2 className="mt-10 whitespace-nowrap text-[128px] font-bold leading-[0.9]" style={{ ...titulo, letterSpacing: "-0.06em" }}>El campo crece<br /><span style={{ color: MENTA }}>sin vender lo propio.</span></h2></Sube>
-          <Sube d={2}><p className="mt-16 text-[36px] text-white/70">Santiago Martínez Burgos · Jorge Ochipinti · Santiago Rodríguez Gramajo</p></Sube>
-          <Sube d={3}><p className="mt-6 font-mono text-[26px] uppercase tracking-[0.16em]" style={{ color: MENTA }}>tac.rumen360.com · github.com/jorgeochipinti97/rumen-hackaton</p></Sube>
+          <Sube d={1}><h2 className="mt-7 whitespace-nowrap text-[112px] font-bold leading-[0.9]" style={{ ...titulo, letterSpacing: "-0.06em" }}>El campo crece<br /><span style={{ color: MENTA }}>sin vender lo propio.</span></h2></Sube>
+          <Sube d={2}><p className="mt-8 text-[30px] text-white/70">Santiago Martínez Burgos · Jorge Ochipinti · Santiago Rodríguez Gramajo</p></Sube>
+          <ul className="mt-12 flex gap-9">
+            {[
+              { src: "/logos/qr-app.svg", n: "La app", u: "tac.rumen360.com/app" },
+              { src: "/logos/qr-landing.svg", n: "La landing", u: "tac.rumen360.com" },
+              { src: "/logos/qr-rumen360.svg", n: "Rumen360", u: "rumen360.com" },
+            ].map((q, i) => (
+              <motion.li key={q.n} initial={{ opacity: 0, scale: 0.6, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.5 + i * 0.14 }}>
+                <span className="relative block h-[210px] w-[210px] overflow-hidden rounded-[22px] bg-white"><Image unoptimized src={q.src} alt={`QR a ${q.u}`} fill className="object-contain p-3" /></span>
+                <p className="mt-4 text-[30px] font-bold leading-none" style={titulo}>{q.n}</p>
+                <p className="mt-2 font-mono text-[17px] tracking-[0.06em]" style={{ color: MENTA }}>{q.u}</p>
+              </motion.li>
+            ))}
+          </ul>
         </div>
       </>
     ),
@@ -686,7 +700,8 @@ const EQUIPOS: { equipo: Equipo; para: string; nombre: string; titular: string; 
 
 BASE.push({
   pasos: 2,
-  ritmo: 3000,
+  ritmo: [3200, 6500],
+  ciclo: true,
   ver: (paso) => (
     <>
       <div aria-hidden="true" className="absolute left-1/2 top-[130px] h-[780px] w-px bg-white/10" />
@@ -728,11 +743,177 @@ BASE.push({
   ),
 });
 
-const LAMINAS = [0, 2, 1, 12, 7, 9, 3, 4, 8, 11].map((i) => BASE[i]);
+const UNO = [
+  {
+    de: "1 % de Rumen360",
+    base: "147.621 cabezas en 433 campos",
+    antes: "USD ",
+    cifra: 116718,
+    decimales: 0,
+    despues: "",
+    filas: [
+      ["Cabezas con caravana", "1.476"],
+      ["Campos (a 341 cabezas cada uno)", "5"],
+      ["Costo de fábrica", "USD 74.550 a 90.060"],
+      ["Margen bruto", "USD 16.658 a 39.168", "ya restado el molde"],
+    ],
+  },
+  {
+    de: "1 % de la Argentina",
+    base: "50.920.790 cabezas",
+    antes: "USD ",
+    cifra: 40.2,
+    decimales: 1,
+    despues: " millones",
+    filas: [
+      ["Cabezas con caravana", "509.208"],
+      ["Campos (a 341 cabezas cada uno)", "1.493"],
+      ["Costo de fábrica", "USD 25,7 a 31,0 millones"],
+      ["Margen bruto", "USD 9,2 a 14,5 millones"],
+    ],
+  },
+];
+
+BASE.push({
+  pasos: 1,
+  ver: () => (
+    <div className="absolute inset-0 px-[120px] pt-[116px]">
+      <Sube><Rotulo>El tamaño</Rotulo></Sube>
+      <Sube d={1}>
+        <div className="mt-4 flex items-end justify-between gap-10">
+          <h2 className="text-[104px] font-bold leading-[0.92]" style={titulo}>Cuánto es <span style={{ color: MENTA }}>el 1 %.</span></h2>
+          <p className="pb-3 text-right font-mono text-[17px] uppercase leading-[1.7] tracking-[0.14em] text-white/50">Caravana USD 78 · Antena USD 318<br />Una antena por campo · 341 cabezas por campo</p>
+        </div>
+      </Sube>
+      <div className="mt-10 grid grid-cols-2 gap-10">
+        {UNO.map((u, i) => (
+          <motion.div
+            key={u.de}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: EASE, delay: 0.25 + i * 0.35 }}
+            className={`h-[600px] rounded-[30px] border px-11 py-9 ${i === 1 ? "border-[#4ee3a2]/60 bg-[#4ee3a2]/[0.07]" : "border-white/12 bg-white/[0.03]"}`}
+          >
+            <Sube d={3 + i * 4}>
+              <p className="font-mono text-[20px] uppercase tracking-[0.18em]" style={{ color: MENTA }}>{u.de}</p>
+              <p className="mt-2 text-[25px] text-white/60">{u.base}</p>
+            </Sube>
+            <Sube d={4 + i * 4}>
+              <p className="mt-6 font-mono text-[16px] uppercase tracking-[0.18em] text-white/45">Facturación</p>
+              <p className="mt-1 whitespace-nowrap text-[104px] font-bold leading-[0.95]" style={{ ...titulo, color: i === 1 ? MENTA : undefined }}>
+                {u.antes}<Cuenta hasta={u.cifra} decimales={u.decimales} /><span className="text-[58px]">{u.despues}</span>
+              </p>
+            </Sube>
+            <dl className="mt-7">
+              {u.filas.map(([rotulo, valor, nota], k) => (
+                <Sube key={rotulo} d={5 + i * 4 + k}>
+                  <div className="flex items-baseline justify-between gap-6 border-t border-white/10 py-[13px]">
+                    <dt className="text-[24px] text-white/60">{rotulo}</dt>
+                    <dd className="text-right text-[28px] font-semibold">{valor}{nota ? <span className="ml-3 font-mono text-[14px] font-normal uppercase tracking-[0.1em] text-white/40">{nota}</span> : null}</dd>
+                  </div>
+                </Sube>
+              ))}
+            </dl>
+          </motion.div>
+        ))}
+      </div>
+      <Sube d={12}>
+        <p className="mt-6 flex items-start justify-between gap-12 text-[20px] leading-[1.35] text-white/60">
+          <span><b className="font-semibold text-white">El margen es de fábrica:</b> no resta importación, envío, sueldos ni soporte. <b className="font-semibold text-white">El 1 % de la Argentina es tamaño de mercado</b>, no un plan.</span>
+          <span className="shrink-0 text-right font-mono text-[14px] uppercase leading-[1.6] tracking-[0.1em] text-white/40">Rumen360, 28/11/2026<br />Existencias bovinas al 31/12/2025 · SENASA</span>
+        </p>
+      </Sube>
+    </div>
+  ),
+});
+
+const MADRES = 1340;
+const CRECE = simular({ madres: MADRES, destete: 78 });
+const miles = (x: number) => Math.round(x).toLocaleString("es-AR");
+const millones = (pesos: number) => `$ ${(pesos / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} M`;
+const TOPE = Math.max(...CRECE.anios.map((a) => Math.max(a.quedaCon, a.quedaSin)));
+
+BASE.push({
+  pasos: 1,
+  ver: () => (
+    <div className="absolute inset-0 px-[110px] pt-[112px]">
+      <Sube><Rotulo>El escalado</Rotulo></Sube>
+      <Sube d={1}><h2 className="mt-4 text-[84px] font-bold leading-[0.94]" style={titulo}>Cuánto crece un productor <span style={{ color: MENTA }}>con el crédito.</span></h2></Sube>
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE, delay: 0.25 }} className="mt-7 grid h-[610px] grid-cols-[590px_1fr] gap-14 rounded-[30px] border border-[#4ee3a2]/60 bg-[#4ee3a2]/[0.06] px-11 py-9">
+        <div>
+          <Sube d={3}><p className="font-mono text-[18px] uppercase tracking-[0.18em]" style={{ color: MENTA }}>Comprar vientres · La Cara Negra</p></Sube>
+          <Sube d={4}>
+            <p className="mt-6 font-mono text-[15px] uppercase tracking-[0.18em] text-white/45">Madres</p>
+            <p className="mt-1 whitespace-nowrap text-[90px] font-bold leading-[0.9]" style={titulo}>{miles(MADRES)} <span className="text-white/40">→</span> <span style={{ color: MENTA }}><Cuenta hasta={MADRES + CRECE.vacas} /></span></p>
+          </Sube>
+          <dl className="mt-8">
+            {[
+              ["El banco le presta", millones(CRECE.pesos)],
+              ["Compra", `${miles(CRECE.vacas)} vacas preñadas, con su caravana`],
+              ["Suma", `${miles(CRECE.ternerosMas)} terneros por año`],
+              ["Paga por mes", `${miles(CRECE.cuotaPlena)} kg de novillo`],
+            ].map(([r, v], k) => (
+              <Sube key={r} d={5 + k}>
+                <div className="flex items-baseline justify-between gap-6 border-t border-white/10 py-[13px]">
+                  <dt className="shrink-0 text-[23px] text-white/60">{r}</dt>
+                  <dd className="text-right text-[26px] font-semibold">{v}</dd>
+                </div>
+              </Sube>
+            ))}
+          </dl>
+        </div>
+        <div className="flex flex-col">
+          <Sube d={5}>
+            <div className="flex items-center justify-between gap-6">
+              <p className="text-[27px] font-bold" style={{ ...titulo, letterSpacing: "-0.03em" }}>Lo que le queda cada año</p>
+              <p className="flex gap-6 text-[18px] text-white/65"><span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full" style={{ background: MENTA }} />Con crédito</span><span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-white/25" />Sin crédito</span></p>
+            </div>
+          </Sube>
+          <ol className="mt-4 grid h-[300px] grid-cols-7 gap-6">
+            {CRECE.anios.map((a, i) => (
+              <li key={a.anio} className="flex flex-col items-center gap-2">
+                <span className="font-mono text-[18px] font-semibold tabular-nums">{miles(a.quedaCon / 1000)}</span>
+                <div className="flex w-full flex-1 items-end justify-center gap-2">
+                  <motion.div className="w-12 origin-bottom rounded-t-[8px]" style={{ height: `${(a.quedaCon / TOPE) * 100}%`, background: MENTA }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.8, ease: EASE, delay: 0.9 + i * 0.1 }} />
+                  <motion.div className="w-12 origin-bottom rounded-t-[8px] bg-white/25" style={{ height: `${(a.quedaSin / TOPE) * 100}%` }} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.8, ease: EASE, delay: 0.95 + i * 0.1 }} />
+                </div>
+                <span className="whitespace-nowrap text-[19px] font-semibold text-white/70">{a.anio === 0 ? "Hoy" : a.anio === REGLAS.anios ? `Año ${a.anio}+` : `Año ${a.anio}`}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-[16px] text-white/45">Miles de kilos de novillo por año, después de gastos y de la cuota. Campo propio.</p>
+          <div className="mt-auto grid grid-cols-2 gap-5">
+            <Sube d={10}>
+              <div className="rounded-[20px] border border-white/12 bg-white/[0.04] px-6 py-4">
+                <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-white/50">Mientras paga · 5 años</p>
+                <p className="mt-1 text-[46px] font-bold leading-none" style={titulo}>{Math.round(CRECE.mientrasPaga * 100)} % <span className="text-[22px] font-semibold text-white/60">por año</span></p>
+              </div>
+            </Sube>
+            <Sube d={11}>
+              <div className="rounded-[20px] px-6 py-4 text-[#06201a]" style={{ background: MENTA }}>
+                <p className="font-mono text-[14px] uppercase tracking-[0.16em]">Cuando termina</p>
+                <p className="mt-1 text-[46px] font-bold leading-none" style={titulo}>+{Math.round(CRECE.despues * 100)} % <span className="text-[22px] font-semibold">por año, para siempre</span></p>
+              </div>
+            </Sube>
+          </div>
+        </div>
+      </motion.div>
+      <Sube d={12}><p className="mt-5 text-[22px] text-white/65"><b className="font-semibold text-white">En grano es el mismo camino:</b> guardar la silobolsa nueve meses cuesta 6 %, y el productor no malvende en cosecha.</p></Sube>
+      <Sube d={13}><p className="mt-3 font-mono text-[13px] uppercase leading-[1.6] tracking-[0.08em] text-white/40">Ejemplo, no una oferta de crédito · Línea en kilos de novillo del BICE: hasta el 30 % de las madres, 5 años con 6 meses de gracia · Novillo $ 4.061 (Cañuelas, 27/11) · Vaca preñada $ 2,04 M (Pampa Húmeda, 25/11) · 122 kg por madre con 78 % de destete (modelo oficial de cría) · Madres: La Cara Negra en Rumen360</p></Sube>
+    </div>
+  ),
+});
+
+const LAMINAS = [0, 2, 1, 12, 7, 9, 13, 3, 14, 11].map((i) => BASE[i]);
 const EN_VIVO = 4;
 
 export function Deck() {
   const [pos, setPos] = useState({ lamina: 0, paso: 0 });
+  const [app, setApp] = useState("");
+  useEffect(() => {
+    const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    queueMicrotask(() => setApp(process.env.NEXT_PUBLIC_TAC_APP || (local ? "http://localhost:6969" : "/app")));
+  }, []);
   const [escala, setEscala] = useState(1);
 
   const mover = useCallback((dir: 1 | -1) => {
@@ -745,7 +926,7 @@ export function Deck() {
   useEffect(() => {
     const l = LAMINAS[pos.lamina];
     if (l.pasos < 2 || (!l.ciclo && pos.paso >= l.pasos - 1)) return;
-    const t = setTimeout(() => setPos((p) => (p.lamina === pos.lamina ? { lamina: p.lamina, paso: (p.paso + 1) % l.pasos } : p)), l.ritmo ?? 1500);
+    const t = setTimeout(() => setPos((p) => (p.lamina === pos.lamina ? { lamina: p.lamina, paso: (p.paso + 1) % l.pasos } : p)), (Array.isArray(l.ritmo) ? l.ritmo[pos.paso] : l.ritmo) ?? 1500);
     return () => clearTimeout(t);
   }, [pos]);
 
@@ -789,10 +970,10 @@ export function Deck() {
           {LAMINAS[pos.lamina].ver(pos.paso)}
         </motion.div>
 
-        {pos.lamina >= EN_VIVO - 3 && pos.lamina <= EN_VIVO + 1 && (
+        {app && pos.lamina >= EN_VIVO - 3 && pos.lamina <= EN_VIVO + 1 && (
           <iframe
-            src={`${APP}/presta/vivo?id=5`}
-            title="Rumen TAC en vivo: la garantía que ve quien presta"
+            src={`${app}/presta`}
+            title="Rumen TAC: la cartera de quien presta"
             allow="fullscreen"
             tabIndex={pos.lamina === EN_VIVO ? 0 : -1}
             className={`absolute inset-0 h-full w-full border-0 bg-[#07110c] transition-opacity duration-700 ${pos.lamina === EN_VIVO ? "opacity-100" : "pointer-events-none opacity-0"}`}
