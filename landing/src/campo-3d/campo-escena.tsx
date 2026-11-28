@@ -487,7 +487,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
       ) : null}
 
       {/* El 3D se queda con el dedo (mueve la cámara): éste es el camino para seguir bajando. */}
-      <a id="bajar" href="#equipos">Ver los equipos que miden esto ↓</a>
+      <a id="bajar" className="vidrio3d" href="#equipos">Equipos <span aria-hidden="true">↓</span></a>
 
       {sinGraficos ? (
         <p role="alert" className="vidrio3d aviso3d">No se pudo mostrar el campo en 3D en este navegador. Probá con otro navegador o desde otro equipo.</p>

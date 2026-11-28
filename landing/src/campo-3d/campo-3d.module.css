@@ -425,12 +425,12 @@
 /* «Reservar» en paja: se distingue del verde de las solapas y es lo único de ese color. */
 .raiz :global(#salir) { background: #e0a84a; color: #1c1a12; box-shadow: 0 6px 18px -8px rgba(224, 168, 74, .9); }
 .raiz :global(#salir):hover { background: #eab55c; }
-/* Bajar a los equipos: encima del «Ocultar», y se va cuando hay una ficha abierta en el teléfono. */
-.raiz :global(#bajar) { position: fixed; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 3; white-space: nowrap; min-height: 46px; display: inline-flex; align-items: center; padding: 0 var(--s5); border-radius: 999px; background: #1f6b3e; color: #fff !important; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .6); }
-@media (max-width: 720px) {
-  .raiz :global(#bajar) { bottom: calc(env(safe-area-inset-bottom) + 252px); }
-  .raiz:global(.con-hoja) :global(#bajar) { display: none; }
-}
+/* Bajar a los equipos: cápsula chica al lado de «Ocultar», sin tapar el campo. */
+.raiz :global(#bajar) { position: fixed; left: calc(50% + 62px); bottom: calc(var(--s5) + env(safe-area-inset-bottom)); z-index: 3; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--s4); border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--ink) !important; }
+.raiz :global(#bajar) span { color: var(--accent); }
+.raiz:global(.con-hoja) :global(#bajar) { display: none; }
+/* En el teléfono no entra al lado: lo de abajo asoma debajo del 3D y se baja deslizando ahí. */
+@media (max-width: 720px) { .raiz :global(#bajar) { display: none; } }
 /* La navbar de la landing va arriba de todo: la barra del 3D baja debajo de ella
    (el resto de las hojas se acomoda solo porque mide `--barra`). «Quiero info»
    ya está en la navbar. */
