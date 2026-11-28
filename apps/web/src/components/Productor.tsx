@@ -17,7 +17,7 @@ const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
 const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
-const COLUMNAS = "56px minmax(0, 1.7fr) 0.8fr 1.2fr 0.9fr 0.9fr minmax(0, 1.1fr) 250px";
+const COLUMNAS = "56px minmax(0, 1.6fr) 0.9fr 1.1fr 1fr 0.8fr minmax(0, 1fr) 250px";
 const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -103,11 +103,11 @@ export function Inicio() {
                     </div>
                     <div>
                       <div className="text-lg font-semibold tabular-nums">{nf(o.cuotaKg)} kg</div>
-                      <div className="text-sm text-suave">{vence(p, 1)}</div>
+                      <div className="whitespace-nowrap text-sm text-suave">{vence(p, 1)}</div>
                     </div>
                     <div>
-                      <div className="text-lg font-semibold">{vence(p, o.cuotas)}</div>
-                      <div className="text-sm text-suave">{o.plazoTexto} · {o.tasa} % anual</div>
+                      <div className="whitespace-nowrap text-lg font-semibold capitalize">{vence(p, o.cuotas).replace(" de ", " ").replace(/^(\p{L}{3})\p{L}*/u, "$1")}</div>
+                      <div className="whitespace-nowrap text-sm text-suave">{o.plazoTexto} · {o.tasa} %</div>
                     </div>
                     <div className="min-w-0">
                       <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
