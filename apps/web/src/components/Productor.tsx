@@ -8,7 +8,7 @@ import { hora, nf, useAccion, useGarantia, usePedidos, usePerfil } from "@/lib/a
 import { Garantia, Vivo3D } from "./Garantia";
 import { Conexiones } from "./Sistema";
 import { Sellos, Verificaciones } from "./Verificaciones";
-import { Segmento } from "./ds";
+import { Desplegable, Segmento } from "./ds";
 import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
@@ -102,15 +102,8 @@ export function Inicio() {
           <div className="flex flex-wrap items-center gap-3">
             <Segmento opciones={[["todos", "Todos"], ["tramite", "Solicitados"], ["vigente", "Vigentes"], ["terminado", "Terminados"]]} valor={estado} onCambio={setEstado} />
             <Segmento opciones={[["todos", "Todo destino"], ["hacienda", "Hacienda"], ["grano", "Grano"]]} valor={tipo} onCambio={setTipo} />
-            <select value={campo} onChange={(e) => setCampo(e.target.value)} aria-label="Campo" className={`${filtro} selector`}>
-              <option value="" className="bg-fondo">Todos los campos</option>
-              {campos.map((x) => <option key={x} value={x} className="bg-fondo">{x}</option>)}
-            </select>
-            <select value={orden} onChange={(e) => setOrden(e.target.value)} aria-label="Orden" className={`${filtro} selector`}>
-              <option value="vence" className="bg-fondo">Vence primero</option>
-              <option value="monto" className="bg-fondo">Mayor monto</option>
-              <option value="nuevo" className="bg-fondo">Más reciente</option>
-            </select>
+            <Desplegable rotulo="Campo" className="w-[230px] max-md:flex-1" valor={campo} onCambio={setCampo} opciones={[["", "Todos los campos"], ...campos.map((x) => [x, x] as [string, string])]} />
+            <Desplegable rotulo="Orden" className="w-[190px] max-md:flex-1" valor={orden} onCambio={setOrden} opciones={[["vence", "Vence primero"], ["monto", "Mayor monto"], ["nuevo", "Más reciente"]]} />
             <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar" aria-label="Buscar" className={`${filtro} w-[170px] placeholder:text-suave`} />
             <span className="ml-auto whitespace-nowrap font-mono text-xs uppercase tracking-wider text-suave">{visibles.length} de {todos.length}</span>
           </div>
@@ -196,7 +189,6 @@ export function Creditos() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo" || fin(p));
-  const [detalle, setDetalle] = useState(false);
   const [elegido, setElegido] = useState<number | null>(() => (typeof location === "undefined" ? null : Number(new URLSearchParams(location.search).get("id")) || null));
   if (isLoading) return <><Hueco alto="h-32" /><Hueco alto="h-[560px]" /></>;
   if (!activos.length)
@@ -210,9 +202,7 @@ export function Creditos() {
   const p = activos.find((x) => x.id === elegido) ?? activos[0];
   const o = p.oferta!, c = p.cotizacion!;
   const selector = activos.length > 1 && (
-    <select value={p.id} onChange={(e) => { setElegido(Number(e.target.value)); setDetalle(false); }} aria-label="Elegir préstamo" className="selector h-11 max-w-[58vw] truncate rounded-full border border-white/20 bg-[#0c241a]/85 pl-4 text-[15px] font-medium outline-none backdrop-blur-xl">
-      {activos.map((x) => <option key={x.id} value={x.id} className="bg-fondo">N.° {x.id} · {x.titulo}{fin(x) ? " · terminado" : ""}</option>)}
-    </select>
+    <Desplegable oscuro rotulo="Elegir préstamo" className="w-[min(340px,62vw)]" valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} opciones={activos.map((x) => [String(x.id), `N.° ${x.id} · ${x.titulo}`, fin(x) ? "terminado" : undefined] as [string, string, string?])} />
   );
   const volver = <Link href="/productor" aria-label="Todos los préstamos" className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0c241a]/85 px-4 text-[15px] font-medium backdrop-blur-xl transition hover:bg-[#0c241a]">← <span className="max-md:hidden">Préstamos</span></Link>;
   const cuerpo = (
@@ -286,29 +276,8 @@ export function Creditos() {
     <Flotante>
       <div className="fixed inset-0 z-10 bg-fondo">
         <Vivo3D key={p.id} pedidoId={p.id} />
-        <div className="pointer-events-none absolute inset-x-0 top-[84px] flex items-start justify-between gap-2 px-3 max-md:top-[108px] md:px-8">
-          <div className="pointer-events-auto flex items-center gap-2">{volver}{selector}</div>
-          <div className="pointer-events-auto flex h-11 items-center gap-2.5 rounded-full border border-white/20 bg-[#0c241a]/85 px-4 font-mono text-xs uppercase tracking-wider text-verde backdrop-blur-xl max-md:hidden">
-            <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-verde opacity-70" /><span className="relative inline-flex size-2.5 rounded-full bg-verde" /></span>
-            En vivo · {p.campo}
-          </div>
-        </div>
-        <Muelle p={p} abrir={() => setDetalle(true)} />
-        {detalle && (
-          <div className="entra absolute inset-0 z-20 overflow-y-auto bg-fondo/88 backdrop-blur-2xl">
-            <div className="mx-auto max-w-[1180px] space-y-5 px-4 pb-12 pt-[96px] max-md:pt-[120px] md:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <Rotulo>Crédito vigente · {p.campo}</Rotulo>
-                  <h1 className="mt-1 text-3xl font-semibold tracking-tighter md:text-4xl">{p.titulo}</h1>
-                  <p className="mt-1 text-suave">Préstamo N.° {p.id} · otorgado el {desde(p).toLocaleDateString("es-AR")}</p>
-                </div>
-                <button onClick={() => setDetalle(false)} className="h-11 rounded-full bg-verde px-5 font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">Volver al campo</button>
-              </div>
-              {cuerpo}
-            </div>
-          </div>
-        )}
+        <div className="absolute left-3 top-[84px] flex items-center gap-2 max-md:top-[108px] md:left-6">{volver}{selector}</div>
+        <PanelVivo key={`p${p.id}`} p={p} />
       </div>
     </Flotante>
   );
@@ -320,56 +289,134 @@ function Flotante({ children }: { children: React.ReactNode }) {
   return listo ? createPortal(children, document.body) : null;
 }
 
-function Muelle({ p, abrir }: { p: Pedido; abrir: () => void }) {
+const Ficha2 = ({ r, v, n, rojo = false }: { r: string; v: React.ReactNode; n?: React.ReactNode; rojo?: boolean }) => (
+  <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-3.5">
+    <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">{r}</div>
+    <div className={`mt-0.5 text-xl font-semibold tabular-nums ${rojo ? "text-rojo" : ""}`}>{v}</div>
+    {n && <div className="text-xs text-white/60">{n}</div>}
+  </div>
+);
+
+function PanelVivo({ p }: { p: Pedido }) {
   const { data } = useGarantia(p.id);
+  const [vista, setVista] = useState("garantia");
+  const [alto, setAlto] = useState(false);
   const o = p.oferta!, c = p.cotizacion!;
   const a = data?.animales[0], b = data?.bolsas[0], avisos = data?.avisos ?? [];
   const coma = (n: number | null | undefined) => (n == null ? "—" : String(n).replace(".", ","));
-  const celda = "min-w-[78vw] shrink-0 snap-start px-5 py-4 md:min-w-0";
-  const mini = "font-mono text-[10px] uppercase tracking-wider text-suave";
+  const sub = "mb-2 mt-5 font-mono text-[11px] uppercase tracking-wider text-verde";
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 md:p-6">
-      <div className="pointer-events-auto mx-auto flex max-w-[1240px] snap-x overflow-x-auto rounded-[26px] border border-white/20 bg-[#0c241a]/88 shadow-[0_24px_60px_rgba(0,0,0,.5)] backdrop-blur-2xl md:grid md:divide-x md:divide-white/10" style={{ gridTemplateColumns: "1.35fr 1.25fr 1fr auto" }}>
-        <div className={celda}>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-verde"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-verde opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-verde" /></span>{b ? "Silobolsa en garantía" : "Animal en garantía"}</div>
-          {a && (
-            <>
-              <div className="mt-1 truncate text-xl font-semibold tracking-tight tabular-nums">{a.numero}</div>
-              <div className="mt-2 grid grid-cols-3 gap-3">
-                <div><div className={mini}>Temperatura</div><div className={`text-lg font-semibold ${a.temp_c >= 39.5 ? "text-rojo" : ""}`}>{coma(a.temp_c)} °C</div></div>
-                <div><div className={mini}>Estado</div><div className="text-lg font-semibold capitalize">{a.estado}</div></div>
-                <div><div className={mini}>Lectura</div><div className="text-lg font-semibold">{hora(a.ts)}</div></div>
-              </div>
-            </>
-          )}
-          {!a && b && (
-            <>
-              <div className="mt-1 truncate text-xl font-semibold tracking-tight">{b.lote} · {p.campo}</div>
-              <div className="mt-2 grid grid-cols-3 gap-3">
-                <div><div className={mini}>CO2</div><div className="text-lg font-semibold">{b.senal ? `${coma(b.co2)} %` : "—"}</div></div>
-                <div><div className={mini}>Estado</div><div className="text-lg font-semibold capitalize">{b.senal ? b.estado : "Sin señal"}</div></div>
-                <div><div className={mini}>Lectura</div><div className="text-lg font-semibold">{b.senal ? hora(b.ts) : "—"}</div></div>
-              </div>
-            </>
-          )}
-          {!a && !b && <div className="mt-2 text-suave">Esperando la primera lectura del equipo…</div>}
-        </div>
-        <div className={celda}>
-          <div className="font-mono text-[11px] uppercase tracking-wider text-verde">{p.titulo}</div>
-          <div className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{nf(c.total.kg)} kg <span className="text-sm font-normal text-suave">· {o.tasa} % · {o.plazoTexto}</span></div>
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
-          <div className="mt-2 flex justify-between gap-4 text-sm text-suave"><span>Devolviste {nf(o.cuotaKg * pagadas(p))} de {nf(o.totalKg)} kg</span><span className="whitespace-nowrap text-tinta">Próximo: {nf(o.cuotaKg)} kg · {vence(p, 1)}</span></div>
-        </div>
-        <div className={celda}>
-          <div className={`font-mono text-[11px] uppercase tracking-wider ${avisos.length ? "text-rojo" : "text-verde"}`}>Avisos</div>
-          {avisos.length === 0 ? <div className="mt-1 text-lg font-semibold">Sin avisos</div> : <div className="mt-1 text-lg font-semibold leading-tight text-rojo">{avisos[0].texto}</div>}
-          <div className="mt-1 text-sm text-suave">{avisos.length ? `${avisos[0].numero} · ${hora(avisos[0].ts)}` : "La garantía está en su lugar."}</div>
-        </div>
-        <div className="flex shrink-0 snap-start items-center px-5 py-4">
-          <button onClick={abrir} className="h-12 whitespace-nowrap rounded-full bg-verde px-6 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28)] transition hover:brightness-110 active:scale-[0.97]">Ver el crédito</button>
-        </div>
+    <aside className={`vidrio-campo angosto absolute flex flex-col overflow-hidden rounded-[28px] transition-[height] duration-300 max-md:inset-x-2 max-md:bottom-2 md:bottom-6 md:right-6 md:top-[84px] md:w-[430px] ${alto ? "max-md:h-[76dvh]" : "max-md:h-[42dvh]"}`}>
+      <button onClick={() => setAlto(!alto)} aria-label={alto ? "Achicar el panel" : "Agrandar el panel"} className="flex w-full justify-center pb-1 pt-2.5 md:hidden"><span className="h-1.5 w-12 rounded-full bg-white/45" /></button>
+      <div className="px-5 pt-2 md:pt-5">
+        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-verde"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-verde opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-verde" /></span>En vivo · {p.campo}</div>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{p.titulo}</h1>
+        <p className="text-sm text-white/65">Préstamo N.° {p.id} · otorgado el {desde(p).toLocaleDateString("es-AR")}</p>
       </div>
-    </div>
+      <div className="px-4 pt-3"><Segmento opciones={[["garantia", "Garantía"], ["credito", "Crédito"], ["pagos", "Pagos"], ["verificado", "Verificado"]]} valor={vista} onCambio={setVista} /></div>
+      <div className="sin-barra flex-1 overflow-y-auto px-5 pb-5 pt-4">
+        {vista === "garantia" && (
+          <>
+            {avisos.length > 0 && <div className="mb-3 rounded-2xl border border-rojo/50 bg-rojo/15 p-3.5"><div className="text-lg font-semibold leading-tight text-rojo">{avisos[0].texto}</div><div className="font-mono text-xs text-white/65">{avisos[0].numero} · {hora(avisos[0].ts)}</div></div>}
+            {a && (
+              <>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Número oficial del animal</div>
+                <div className="text-2xl font-semibold tracking-tight tabular-nums">{a.numero}</div>
+                {a.rumen && <div className="text-sm text-white/65">{[a.rumen.categoria, a.rumen.raza, a.rumen.potrero && `potrero ${a.rumen.potrero}`].filter(Boolean).join(" · ")}</div>}
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <Ficha2 r="Temperatura" v={`${coma(a.temp_c)} °C`} rojo={a.temp_c >= 39.5} />
+                  <Ficha2 r="Estado" v={<span className="capitalize">{a.estado}</span>} />
+                  <Ficha2 r="Última lectura" v={hora(a.ts)} n={`caravana ${a.equipo.slice(-4)}`} />
+                  <Ficha2 r="Firma" v={a.firma ? "Válida" : "Local"} n={a.fuente === "simulador" ? "lectura firmada" : "lectura local"} />
+                </div>
+                {a.rumen && a.rumen.eventos.length > 0 && (
+                  <>
+                    <div className={sub}>Trazabilidad en Rumen360 · {a.rumen.eventos.length} registros</div>
+                    <ol>
+                      {[...a.rumen.eventos].reverse().map((e, k) => (
+                        <li key={k} className="flex gap-3 border-l border-white/20 pb-3 pl-4 last:pb-0">
+                          <span className="-ml-[21px] mt-1.5 size-2.5 shrink-0 rounded-full bg-verde" />
+                          <div className="flex flex-1 items-baseline justify-between gap-3">
+                            <span className="text-[15px] font-medium">{e.tipo}{e.detalle ? <span className="font-normal text-white/65"> · {e.detalle}</span> : null}</span>
+                            <span className="font-mono text-xs text-white/60">{new Date(e.fecha).toLocaleDateString("es-AR", { timeZone: "UTC" })}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+              </>
+            )}
+            {!a && b && (
+              <>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Silobolsa en garantía</div>
+                <div className="text-2xl font-semibold tracking-tight">{b.lote}</div>
+                <div className="text-sm text-white/65">{b.senal ? `Sonda ${b.equipo.slice(-4)}` : "Sonda sin señal"}</div>
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <Ficha2 r="CO2" v={b.senal ? `${coma(b.co2)} %` : "—"} />
+                  <Ficha2 r="Estado" v={<span className="capitalize">{b.senal ? b.estado : "Sin señal"}</span>} rojo={b.senal && b.estado === "insegura"} />
+                  <Ficha2 r="Humedad" v={b.senal ? `${coma(b.humedad)} %` : "—"} />
+                  <Ficha2 r="Última lectura" v={b.senal ? hora(b.ts) : "—"} />
+                </div>
+                <div className={sub}>Ubicación</div>
+                <div className="text-[15px]">{p.campo}</div>
+                <div className="font-mono text-xs text-white/60">{b.lat.toFixed(5)}, {b.lon.toFixed(5)}</div>
+              </>
+            )}
+            {!a && !b && <div className="text-white/70">Esperando la primera lectura del equipo…</div>}
+            {avisos.length === 0 && (a || b) && <div className="mt-4 flex items-center gap-2 text-sm text-white/70"><span className="size-1.5 rounded-full bg-verde" />Sin avisos: la garantía está en su lugar.</div>}
+          </>
+        )}
+        {vista === "credito" && (
+          <>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Te prestaron</div>
+            <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-lg font-medium text-white/65">de novillo</span></div>
+            <div className="mt-1 text-[15px] text-white/70"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo · dólar $ {nf(c.dolar)}</div>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <Ficha2 r="Tasa" v={`${o.tasa} % anual`} n="en kilos de novillo" />
+              <Ficha2 r="Plazo" v={o.plazoTexto} n={`termina en ${vence(p, o.cuotas)}`} />
+              <Ficha2 r={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} v={`${nf(o.cuotaKg)} kg`} n={`$ ${nf(o.cuotaKg * c.novillo)} hoy`} />
+              <Ficha2 r="Devolvés en total" v={`${nf(o.totalKg)} kg`} n={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
+            </div>
+            <div className={sub}>En qué se usa</div>
+            <ul className="space-y-1.5 text-[15px]">
+              <li className="flex justify-between gap-4"><span className="text-white/70">{p.titulo}</span><span className="whitespace-nowrap font-medium tabular-nums">{nf(c.hacienda.kg)} kg · $ {nf(c.hacienda.pesos)}</span></li>
+              <li className="flex justify-between gap-4"><span className="text-white/70">Kit de equipos</span><span className="whitespace-nowrap font-medium tabular-nums">{c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)}` : "No incluido"}</span></li>
+              <li className="flex justify-between gap-4"><span className="text-white/70">Garantía</span><span className="text-right font-medium">{c.garantia.que}</span></li>
+            </ul>
+          </>
+        )}
+        {vista === "pagos" && (
+          <>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Devolviste</div>
+            <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(o.cuotaKg * pagadas(p))} <span className="text-lg font-medium text-white/65">de {nf(o.totalKg)} kg</span></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
+            <div className="mt-2 text-sm text-white/70">{pagadas(p)} de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"} · termina en {vence(p, o.cuotas)}</div>
+            <div className={sub}>Plan de pagos · en kilos de novillo</div>
+            <ul className="divide-y divide-white/10 border-y border-white/10">
+              {Array.from({ length: o.cuotas }, (_, k) => (
+                <li key={k} className="flex items-center justify-between gap-3 py-2.5">
+                  <div>
+                    <div className="text-[15px] font-medium capitalize">{vence(p, k + 1)}</div>
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">{o.cuotas > 1 ? `Cuota ${k + 1} de ${o.cuotas}` : "Pago único"}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[15px] font-semibold tabular-nums">{nf(o.cuotaKg)} kg</div>
+                    <div className={`font-mono text-[10px] uppercase tracking-wider ${k < pagadas(p) ? "text-verde" : k === pagadas(p) ? "text-ambar" : "text-white/60"}`}>{k < pagadas(p) ? "Pagada" : k === pagadas(p) ? "Próxima" : "Pendiente"}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {vista === "verificado" && (
+          <>
+            <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-white/60">Consultado el {new Date(c.fecha).toLocaleDateString("es-AR")}</div>
+            <Sellos c={c} />
+          </>
+        )}
+      </div>
+    </aside>
   );
 }
 

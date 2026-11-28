@@ -160,3 +160,37 @@ export function Pasos({ pasos, actual }: { pasos: string[]; actual: number }) {
     </ol>
   );
 }
+
+export function Desplegable<T extends string>({ opciones, valor, onCambio, rotulo, oscuro = false, className = "" }: { opciones: [T, string, string?][]; valor: T; onCambio: (v: T) => void; rotulo: string; oscuro?: boolean; className?: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", tecla);
+    return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", tecla); };
+  }, [abierto]);
+  const actual = opciones.find((o) => o[0] === valor) ?? opciones[0];
+  return (
+    <div ref={caja} className={`relative ${className}`}>
+      <button type="button" aria-haspopup="listbox" aria-expanded={abierto} aria-label={rotulo} onClick={() => setAbierto(!abierto)} className={`flex h-11 w-full items-center justify-between gap-3 rounded-full pl-4 pr-3.5 text-[15px] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-verde/70 ${oscuro ? "border border-white/20 bg-[#0c241a]/85 backdrop-blur-xl hover:bg-[#0c241a]" : "vidrio hover:bg-white/15"}`}>
+        <span className="truncate">{actual?.[1]}</span>
+        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 text-suave transition duration-300 ${abierto ? "rotate-180" : ""}`} aria-hidden="true"><path d="M1 1.5l5 5 5-5" /></svg>
+      </button>
+      {abierto && (
+        <ul role="listbox" aria-label={rotulo} className="vidrio-campo entra sin-barra absolute left-0 top-[52px] z-40 max-h-[60dvh] min-w-full overflow-y-auto rounded-3xl p-1.5">
+          {opciones.map(([v, texto, nota]) => (
+            <li key={v} role="option" aria-selected={v === valor}>
+              <button type="button" onClick={() => { onCambio(v); setAbierto(false); }} className={`flex w-full items-center justify-between gap-6 whitespace-nowrap rounded-2xl px-3.5 py-2.5 text-left text-[15px] transition ${v === valor ? "bg-white/15 font-medium text-tinta" : "text-white/80 hover:bg-white/10 hover:text-tinta"}`}>
+                <span>{texto}{nota && <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-white/55">{nota}</span>}</span>
+                {v === valor && <span className="size-2 shrink-0 rounded-full bg-verde" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
