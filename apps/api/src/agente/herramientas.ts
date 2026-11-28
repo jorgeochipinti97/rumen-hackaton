@@ -45,12 +45,20 @@ export class Herramientas {
     return { p, g };
   }
 
+  private proximo(p: { paso: string; oferta: unknown; plazoUnidad: string; creado: Date }) {
+    const o = p.oferta as { desde?: string; plazo: number; cuotaKg: number } | null;
+    if (p.paso !== 'activo' || !o) return null;
+    const d = new Date(o.desde ?? p.creado);
+    const cuando = p.plazoUnidad === 'años' ? new Date(d.getFullYear() + 1, d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth() + o.plazo, 1);
+    return { mes: cuando.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }), kg: o.cuotaKg };
+  }
+
   async ejecutar(nombre: string, entrada: Record<string, unknown> = {}): Promise<unknown> {
     const id = typeof entrada.credito === 'number' ? entrada.credito : undefined;
     const yo = perfil();
     switch (nombre) {
       case 'listar_creditos':
-        return (await this.db.pedido.findMany({ orderBy: { id: 'asc' } })).map((p) => ({ credito: p.id, destino: p.titulo, campo: p.campo, estado: p.paso, categoria: reglaDe(p.destino).categoria, se_mide_en: `kilos de ${reglaDe(p.destino).especie}`, monto_kg: (p.cotizacion as any)?.total?.kg ?? null, monto_pesos: (p.cotizacion as any)?.total?.pesos ?? p.cantidad * p.precio, plazo: p.plazoTexto, oferta: p.oferta }));
+        return (await this.db.pedido.findMany({ orderBy: { id: 'asc' } })).map((p) => ({ credito: p.id, destino: p.titulo, campo: p.campo, estado: p.paso, categoria: reglaDe(p.destino).categoria, se_mide_en: `kilos de ${reglaDe(p.destino).especie}`, monto_kg: (p.cotizacion as any)?.total?.kg ?? null, monto_pesos: (p.cotizacion as any)?.total?.pesos ?? p.cantidad * p.precio, plazo: p.plazoTexto, oferta: p.oferta, otorgado: (p.oferta as any)?.desde ?? null, proximo_pago: this.proximo(p), }));
       case 'leer_caravana': {
         const { p, g } = await this.equipos(id, 'hacienda');
         if (g.tipo !== 'hacienda') return { credito: p.id, mensaje: 'Este crédito no tiene caravanas: su garantía no es hacienda.' };
