@@ -125,7 +125,7 @@ function Decision({ p }: { p: Pedido }) {
   return (
     <>
       <div className="flex flex-wrap items-end gap-4">
-        <label className="text-sm text-suave">Tasa anual, en kg de novillo (%)<br /><input className={entrada} type="number" min={0} step={0.5} value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
+        <label className="text-sm text-suave">Tasa anual, en kg de novillo (%)<br /><input className={entrada} type="number" min={0} step="any" value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
         <label className="text-sm text-suave">Plazo ({p.plazoUnidad})<br /><input className={entrada} type="number" min={1} max={24} value={plazo} onChange={(e) => setPlazo(+e.target.value)} /></label>
         <div className="ml-auto flex gap-2">
           <Boton tono="rojo" onClick={() => resolver.mutate(false)} disabled={resolver.isPending}>Rechazar</Boton>

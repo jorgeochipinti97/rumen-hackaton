@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Campo, Pedido } from "@/lib/api";
-import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
+import { nf, useAccion, useGarantia, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
 import { Conexiones } from "./Sistema";
 import { Sellos, Verificaciones } from "./Verificaciones";
@@ -16,8 +16,15 @@ const NOVILLO = 4061, DOLAR = 1625;
 const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py-2.5 text-lg outline-none transition focus:border-verde focus:shadow-[0_0_0_4px_rgba(78,227,162,.14)]";
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
-const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
-const COLUMNAS = "56px minmax(0, 1.6fr) 0.9fr 1.1fr 1fr 0.8fr minmax(0, 1fr) 250px";
+const desde = (p: Pedido) => (p.oferta?.desde ? new Date(p.oferta.desde) : hoy);
+const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(desde(p).getFullYear() + k, desde(p).getMonth(), 1) : new Date(desde(p).getFullYear(), desde(p).getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
+const fin = (p: Pedido) => p.paso === "terminado";
+const pagadas = (p: Pedido) => (fin(p) ? p.oferta!.cuotas : 0);
+const otorgado = (p: Pedido) => p.paso === "activo" || fin(p);
+const COLOR: Record<string, string> = { verde: "bg-verde", ambar: "bg-ambar", rojo: "bg-rojo", gris: "bg-white/40" };
+const entero = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+const COLUMNAS = "56px minmax(0, 2fr) 0.85fr 1.1fr 0.95fr 0.8fr minmax(0, 0.9fr) 240px";
+const filtro = "vidrio h-11 rounded-full px-4 text-[15px] font-medium outline-none transition focus:border-verde";
 const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -43,14 +50,28 @@ function Reportando({ id }: { id: number }) {
 export function Inicio() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
-  const { data: enCurso = null } = usePedido();
   const aceptar = useAccion<number>((id) => `/pedidos/${id}/aceptar`);
   const [ver, setVer] = useState<number | null | undefined>(undefined);
+  const [tipo, setTipo] = useState("todos");
+  const [estado, setEstado] = useState("todos");
+  const [campo, setCampo] = useState("");
+  const [orden, setOrden] = useState("vence");
+  const [texto, setTexto] = useState("");
   if (isLoading || !yo) return <><Hueco alto="h-[340px]" /><Hueco alto="h-40" /></>;
 
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
-  const verId = ver === undefined ? activos[0]?.id ?? null : ver;
-  const abierta = enCurso && ["pedido", "cotizado", "enviado", "aprobado"].includes(enCurso.paso) ? enCurso : null;
+  const todos = pedidos ?? [];
+  const esGrano = (p: Pedido) => ["grano", "sembrar"].includes(p.destino);
+  const meses = (p: Pedido) => (p.oferta?.plazo ?? p.plazo) * (p.plazoUnidad === "años" ? 12 : 1);
+  const rango = (p: Pedido) => (fin(p) ? 2 : p.paso === "activo" ? 1 : 0);
+  const campos = [...new Set(todos.map((p) => p.campo ?? ""))].filter(Boolean);
+  const visibles = todos
+    .filter((p) => estado === "todos" || estado === ["tramite", "vigente", "terminado"][rango(p)])
+    .filter((p) => tipo === "todos" || (tipo === "grano") === esGrano(p))
+    .filter((p) => !campo || p.campo === campo)
+    .filter((p) => !texto || `${p.titulo} ${p.campo} ${p.id}`.toLowerCase().includes(texto.toLowerCase()))
+    .sort((a, b) => (orden === "vence" ? rango(a) - rango(b) || desde(a).getTime() + meses(a) * 2.63e9 - desde(b).getTime() - meses(b) * 2.63e9 : orden === "monto" ? b.cantidad * b.precio - a.cantidad * a.precio : b.id - a.id));
+  const verId = ver === undefined ? (todos.find((p) => !otorgado(p) && p.paso !== "rechazado") ?? activos[0])?.id ?? null : ver;
 
   return (
     <>
@@ -62,19 +83,35 @@ export function Inicio() {
         <Link href="/productor/solicitar" className="vidrio rounded-full px-5 py-2.5 font-medium transition hover:bg-white/15 active:scale-[0.97]">Solicitar otro crédito</Link>
       </div>
 
-      {activos.length === 0 && (
+      {todos.length === 0 && (
         <Foto src={yo.campos[0]?.foto} alto="h-72">
           <h2 className="text-4xl font-semibold tracking-tighter">Todavía no tenés un préstamo.</h2>
           <Link href="/productor/solicitar" className="mt-4 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a]">Solicitar crédito</Link>
         </Foto>
       )}
 
-      {activos.length > 0 && (
+      {todos.length > 0 && (
         <>
           <div className="vidrio grid grid-cols-3 divide-x divide-white/10 rounded-[26px]">
             <div className="p-6"><Dato rotulo="Préstamos vigentes" valor={activos.length} nota={`en ${new Set(activos.map((p) => p.campo)).size} campos`} /></div>
             <div className="p-6"><Dato rotulo="Te prestaron" valor={`${nf(activos.reduce((s, p) => s + p.cotizacion!.total.kg, 0))} kg`} nota={`$ ${nf(activos.reduce((s, p) => s + p.cotizacion!.total.pesos, 0))} · en kilos de novillo`} /></div>
-            <div className="p-6"><Dato rotulo="Falta devolver" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg * p.oferta!.cuotas, 0))} kg`} nota={`devolviste 0 kg · próximo pago: ${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} /></div>
+            <div className="p-6"><Dato rotulo="Falta devolver" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg * p.oferta!.cuotas, 0))} kg`} nota={`próximo pago: ${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} /></div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmento opciones={[["todos", "Todos"], ["tramite", "Solicitados"], ["vigente", "Vigentes"], ["terminado", "Terminados"]]} valor={estado} onCambio={setEstado} />
+            <Segmento opciones={[["todos", "Todo destino"], ["hacienda", "Hacienda"], ["grano", "Grano"]]} valor={tipo} onCambio={setTipo} />
+            <select value={campo} onChange={(e) => setCampo(e.target.value)} aria-label="Campo" className={`${filtro} selector`}>
+              <option value="" className="bg-fondo">Todos los campos</option>
+              {campos.map((x) => <option key={x} value={x} className="bg-fondo">{x}</option>)}
+            </select>
+            <select value={orden} onChange={(e) => setOrden(e.target.value)} aria-label="Orden" className={`${filtro} selector`}>
+              <option value="vence" className="bg-fondo">Vence primero</option>
+              <option value="monto" className="bg-fondo">Mayor monto</option>
+              <option value="nuevo" className="bg-fondo">Más reciente</option>
+            </select>
+            <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar" aria-label="Buscar" className={`${filtro} w-[170px] placeholder:text-suave`} />
+            <span className="ml-auto whitespace-nowrap font-mono text-xs uppercase tracking-wider text-suave">{visibles.length} de {todos.length}</span>
           </div>
 
           <div className="vidrio overflow-hidden rounded-[26px]">
@@ -82,48 +119,66 @@ export function Inicio() {
               <span /><span>Préstamo</span><span>Monto</span><span>Devuelto</span><span>Próximo pago</span><span>Vence</span><span>Garantía</span><span />
             </div>
             <div className="divide-y divide-white/10">
-              {activos.map((p) => {
-                const c = p.cotizacion!, o = p.oferta!;
+              {visibles.length === 0 && <div className="px-5 py-8 text-center text-suave">Ningún préstamo coincide con esos filtros.</div>}
+              {visibles.map((p) => {
+                const c = p.cotizacion, o = p.oferta, dado = otorgado(p) && !!c && !!o;
+                const kg = c ? c.total.kg : Math.round((p.cantidad * p.precio) / NOVILLO);
                 return (
                   <div key={p.id}>
-                  <div className="grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: COLUMNAS }}>
-                    <img src={campoDe(p, yo.campos)?.foto} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
-                    <div className="min-w-0">
-                      <div className="truncate text-lg font-semibold tracking-tight">{p.titulo}</div>
-                      <div className="truncate text-sm text-suave">N.° {p.id} · {p.campo}</div>
+                    <div className="grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: COLUMNAS }}>
+                      <img src={campoDe(p, yo.campos)?.foto} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
+                      <div className="min-w-0">
+                        <div className="truncate text-lg font-semibold tracking-tight">{p.titulo}</div>
+                        <div className="flex items-center gap-2 truncate text-sm text-suave"><span className={`size-1.5 shrink-0 rounded-full ${COLOR[ESTADO[p.paso][1]]}`} /><span className={otorgado(p) ? "" : "font-medium text-tinta"}>{ESTADO[p.paso][0]}</span> · N.° {p.id} · {p.campo}</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-semibold tabular-nums">{nf(kg)} kg</div>
+                        <div className="text-sm tabular-nums text-suave">$ {nf(c ? c.total.pesos : p.cantidad * p.precio)}</div>
+                      </div>
+                      {dado ? (
+                        <div>
+                          <div className="whitespace-nowrap text-lg font-semibold tabular-nums">{nf(o.cuotaKg * pagadas(p))} <span className="text-sm font-normal text-suave">de {nf(o.cuotaKg * o.cuotas)} kg</span></div>
+                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
+                          <div className="mt-1 text-sm text-suave">{pagadas(p)} de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"}</div>
+                        </div>
+                      ) : (
+                        <div><div className="text-lg font-semibold text-suave">—</div><div className="text-sm text-suave">Todavía no otorgado</div></div>
+                      )}
+                      <div>
+                        <div className="text-lg font-semibold tabular-nums">{o && !fin(p) ? `${nf(o.cuotaKg)} kg` : "—"}</div>
+                        <div className="whitespace-nowrap text-sm text-suave">{fin(p) ? "Nada pendiente" : dado ? vence(p, 1) : o ? "según la oferta" : "falta la oferta"}</div>
+                      </div>
+                      <div>
+                        <div className={`whitespace-nowrap text-lg font-semibold ${dado ? "capitalize" : ""}`}>{dado ? vence(p, o.cuotas).replace(" de ", " ").replace(/^(\p{L}{3})\p{L}*/u, "$1") : `${o?.plazo ?? p.plazo} ${p.plazoUnidad}`}</div>
+                        <div className="whitespace-nowrap text-sm text-suave">{fin(p) && o?.pagado ? `Pagado el ${new Date(o.pagado).toLocaleDateString("es-AR")}` : dado ? `${o.plazoTexto} · ${o.tasa} %` : o ? `oferta al ${o.tasa} %` : "plazo pedido"}</div>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
+                        <div className="truncate text-sm text-suave">{fin(p) ? "Garantía liberada" : p.paso === "activo" ? <Reportando id={p.id} /> : "a comprometer"}</div>
+                      </div>
+                      <div className="flex items-center gap-2 justify-self-end">
+                        <button onClick={() => setVer(verId === p.id ? null : p.id)} aria-expanded={verId === p.id} className={`whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium transition active:scale-[0.97] ${verId === p.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>{dado ? "Verificaciones" : "Ver estado"} <span className={`inline-block transition ${verId === p.id ? "rotate-180" : ""}`}>⌄</span></button>
+                        {dado && <Link href={`/productor/creditos?id=${p.id}`} className="whitespace-nowrap rounded-full bg-verde px-4 py-2 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">{fin(p) ? "Detalle →" : "En vivo →"}</Link>}
+                        {p.paso === "aprobado" && <Boton onClick={() => aceptar.mutate(p.id)} disabled={aceptar.isPending}>Aceptar oferta</Boton>}
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-lg font-semibold tabular-nums">{nf(c.total.kg)} kg</div>
-                      <div className="text-sm tabular-nums text-suave">$ {nf(c.total.pesos)}</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-semibold tabular-nums">0 <span className="text-sm font-normal text-suave">de {nf(o.cuotaKg * o.cuotas)} kg</span></div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: "0%" }} /></div>
-                      <div className="mt-1 text-sm text-suave">0 de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"}</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-semibold tabular-nums">{nf(o.cuotaKg)} kg</div>
-                      <div className="whitespace-nowrap text-sm text-suave">{vence(p, 1)}</div>
-                    </div>
-                    <div>
-                      <div className="whitespace-nowrap text-lg font-semibold capitalize">{vence(p, o.cuotas).replace(" de ", " ").replace(/^(\p{L}{3})\p{L}*/u, "$1")}</div>
-                      <div className="whitespace-nowrap text-sm text-suave">{o.plazoTexto} · {o.tasa} %</div>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
-                      <div className="truncate text-sm text-suave"><Reportando id={p.id} /></div>
-                    </div>
-                    <div className="flex items-center gap-2 justify-self-end">
-                      <button onClick={() => setVer(verId === p.id ? null : p.id)} aria-expanded={verId === p.id} className={`whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium transition active:scale-[0.97] ${verId === p.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>Verificaciones <span className={`inline-block transition ${verId === p.id ? "rotate-180" : ""}`}>⌄</span></button>
-                      <Link href={`/productor/creditos?id=${p.id}`} className="whitespace-nowrap rounded-full bg-verde px-4 py-2 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">En vivo →</Link>
-                    </div>
-                  </div>
-                  {verId === p.id && (
-                    <div className="entra border-t border-white/10 bg-black/20 px-5 pb-5 pt-4">
-                      <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Lo que se consultó para darte este préstamo · {new Date(c.fecha).toLocaleDateString("es-AR")}</div>
-                      <Sellos c={c} />
-                    </div>
-                  )}
+                    {verId === p.id && (
+                      <div className="entra space-y-5 border-t border-white/10 bg-black/20 px-5 pb-5 pt-4">
+                        {!dado && (
+                          <div>
+                            <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Cómo viene tu solicitud</div>
+                            {p.paso === "aprobado" && o && <p className="mb-3 text-lg">Te ofrecen pagar <b className="font-semibold">{nf(o.cuotaKg)} kg de novillo</b> {o.cuotas > 1 ? "por año" : "al final"}, a {o.plazoTexto}, al {o.tasa} % anual.</p>}
+                            <Linea pedido={p} />
+                          </div>
+                        )}
+                        {c && (
+                          <div>
+                            <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Lo que se consultó · {new Date(c.fecha).toLocaleDateString("es-AR")}</div>
+                            <Sellos c={c} />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -131,22 +186,7 @@ export function Inicio() {
           </div>
         </>
       )}
-
-      {abierta && (
-        <Tarjeta realce={abierta.paso === "aprobado"}>
-          <div className="mb-4 flex items-center justify-between">
-            <Rotulo>Solicitud en curso · {abierta.titulo} · {abierta.campo}</Rotulo>
-            {abierta.paso === "aprobado" && abierta.oferta && (
-              <div className="flex items-center gap-4">
-                <span className="text-lg">Te ofrecen pagar {nf(abierta.oferta.cuotaKg)} kg de novillo {abierta.oferta.cuotas > 1 ? "por año" : "al final"}, a {abierta.oferta.plazoTexto} ({abierta.oferta.tasa} %).</span>
-                <Boton onClick={() => aceptar.mutate(abierta.id)} disabled={aceptar.isPending}>Aceptar la oferta</Boton>
-              </div>
-            )}
-          </div>
-          <Linea pedido={abierta} />
-          <Fallo error={aceptar.error} />
-        </Tarjeta>
-      )}
+      <Fallo error={aceptar.error} />
     </>
   );
 }
@@ -154,7 +194,7 @@ export function Inicio() {
 export function Creditos() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
-  const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
+  const activos = (pedidos ?? []).filter((p) => p.paso === "activo" || fin(p));
   const [elegido, setElegido] = useState<number | null>(() => (typeof location === "undefined" ? null : Number(new URLSearchParams(location.search).get("id")) || null));
   if (isLoading) return <><Hueco alto="h-32" /><Hueco alto="h-[560px]" /></>;
   if (!activos.length)
@@ -172,15 +212,15 @@ export function Creditos() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <Rotulo>Créditos vigentes · {p.campo}</Rotulo>
+          <Rotulo>{fin(p) ? "Crédito terminado" : "Crédito vigente"} · {p.campo}</Rotulo>
           <h1 className="mt-1 text-4xl font-semibold tracking-tighter">{p.titulo}</h1>
-          <p className="mt-1 text-lg text-suave">Préstamo N.° {p.id} · otorgado el {new Date(c.fecha).toLocaleDateString("es-AR")}</p>
+          <p className="mt-1 text-lg text-suave">Préstamo N.° {p.id} · otorgado el {desde(p).toLocaleDateString("es-AR")}{fin(p) && o.pagado ? ` · pagado el ${new Date(o.pagado).toLocaleDateString("es-AR")}` : ""}</p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/productor" className="vidrio rounded-full px-4 py-2 text-[15px] font-medium text-suave transition hover:text-tinta">← Todos los préstamos</Link>
           {activos.length > 1 && activos.length <= 3 && <Segmento opciones={activos.map((x) => [String(x.id), `Préstamo ${x.id} · ${x.unidad}`] as [string, string])} valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} />}
           {activos.length > 3 && (
-            <select value={p.id} onChange={(e) => setElegido(Number(e.target.value))} className="vidrio rounded-full px-4 py-2 text-[15px] font-medium outline-none">
+            <select value={p.id} onChange={(e) => setElegido(Number(e.target.value))} className="vidrio selector rounded-full px-4 py-2 text-[15px] font-medium outline-none">
               {activos.map((x) => <option key={x.id} value={x.id} className="bg-fondo">Préstamo {x.id} · {x.titulo}</option>)}
             </select>
           )}
@@ -196,7 +236,7 @@ export function Creditos() {
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-5">
             <Dato rotulo="Tasa" valor={`${o.tasa} % anual`} nota="en kilos de novillo" />
-            <Dato rotulo="Plazo" valor={o.plazoTexto} nota={`termina en ${vence(p, o.cuotas)}`} />
+            <Dato rotulo="Plazo" valor={o.plazoTexto} nota={`${fin(p) ? "terminó" : "termina"} en ${vence(p, o.cuotas)}`} />
             <Dato rotulo={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={`$ ${nf(o.cuotaKg * c.novillo)} al novillo de hoy`} />
             <Dato rotulo="Devolvés en total" valor={`${nf(o.totalKg)} kg`} nota={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
           </div>
@@ -208,24 +248,24 @@ export function Creditos() {
         </div>
       </Tarjeta>
 
-      <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
+      {!fin(p) && <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />}
 
       <Tarjeta>
         <div className="flex items-end justify-between gap-6">
           <div>
             <Rotulo>Plan de pagos · en kilos de novillo</Rotulo>
-            <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">Devolviste 0 de {nf(o.cuotaKg * o.cuotas)} kg</div>
+            <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">Devolviste {nf(o.cuotaKg * pagadas(p))} de {nf(o.cuotaKg * o.cuotas)} kg</div>
           </div>
-          <div className="text-right text-suave">Termina en <b className="font-medium text-tinta">{vence(p, o.cuotas)}</b> · {o.plazoTexto} al {o.tasa} % anual</div>
+          <div className="text-right text-suave">{fin(p) ? "Terminó en" : "Termina en"} <b className="font-medium text-tinta">{vence(p, o.cuotas)}</b> · {o.plazoTexto} al {o.tasa} % anual</div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: "0%" }} /></div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
         <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
           {Array.from({ length: o.cuotas }, (_, k) => (
             <div key={k} className="grid items-center gap-x-6 py-3" style={{ gridTemplateColumns: "140px 1fr 1fr auto" }}>
               <span className="font-mono text-xs uppercase tracking-wider text-suave">{o.cuotas > 1 ? `Cuota ${k + 1} de ${o.cuotas}` : "Pago único"}</span>
               <span className="text-[15px] font-medium">{vence(p, k + 1)}</span>
               <span className="text-[15px] font-medium tabular-nums">{nf(o.cuotaKg)} kg <span className="font-normal text-suave">· $ {nf(o.cuotaKg * NOVILLO)} al novillo de hoy</span></span>
-              <span className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider ${k === 0 ? "text-ambar" : "text-suave"}`}><span className={`size-1.5 rounded-full ${k === 0 ? "bg-ambar" : "bg-white/30"}`} />{k === 0 ? "Próxima" : "Pendiente"}</span>
+              <span className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider ${k < pagadas(p) ? "text-verde" : k === pagadas(p) ? "text-ambar" : "text-suave"}`}><span className={`size-1.5 rounded-full ${k < pagadas(p) ? "bg-verde" : k === pagadas(p) ? "bg-ambar" : "bg-white/30"}`} />{k < pagadas(p) ? "Pagada" : k === pagadas(p) ? "Próxima" : "Pendiente"}</span>
             </div>
           ))}
         </div>
@@ -284,7 +324,7 @@ export function Solicitar() {
         <h1 className="text-4xl font-semibold tracking-tighter">{d.nombre}</h1>
         <Boton tono="borde" onClick={() => setId(null)}>Cambiar el destino</Boton>
       </div>
-      <form className="grid grid-cols-[1.5fr_1fr] gap-5" onSubmit={(e) => { e.preventDefault(); crear.mutate({ ...f, campoId, destino: d.id, kit: conKit }, { onSuccess: () => router.push("/productor") }); }}>
+      <form noValidate className="grid grid-cols-[1.5fr_1fr] gap-5" onSubmit={(e) => { e.preventDefault(); crear.mutate({ ...f, campoId, destino: d.id, kit: conKit }, { onSuccess: () => router.push("/productor") }); }}>
         <div className="space-y-5">
           <Tarjeta>
             <Rotulo>¿En qué campo?</Rotulo>
@@ -304,9 +344,9 @@ export function Solicitar() {
           <Tarjeta>
             <Rotulo>¿Cuánto necesitás?</Rotulo>
             <div className="mt-4 grid grid-cols-3 gap-4">
-              <label className="text-sm text-suave">{d.cuantos}<input className={entrada} type="number" min={1} max={5000} value={f.cantidad} onChange={(e) => setF({ ...f, cantidad: +e.target.value })} /></label>
-              <label className="text-sm text-suave">{d.porUnidad}<input className={entrada} type="number" min={1} step={10000} value={f.precio} onChange={(e) => setF({ ...f, precio: +e.target.value })} /></label>
-              <label className="text-sm text-suave">Plazo ({d.plazoUnidad})<input className={entrada} type="number" min={1} max={24} value={f.plazo} onChange={(e) => setF({ ...f, plazo: +e.target.value })} /></label>
+              <label className="text-sm text-suave">{d.cuantos}<input className={entrada} type="text" inputMode="numeric" value={nf(f.cantidad)} onChange={(e) => setF({ ...f, cantidad: Math.min(entero(e.target.value), 5000) })} /></label>
+              <label className="text-sm text-suave">{d.porUnidad}<input className={entrada} type="text" inputMode="numeric" value={nf(f.precio)} onChange={(e) => setF({ ...f, precio: entero(e.target.value) })} /></label>
+              <label className="text-sm text-suave">Plazo ({d.plazoUnidad})<input className={entrada} type="text" inputMode="numeric" value={f.plazo || ""} onChange={(e) => setF({ ...f, plazo: Math.min(entero(e.target.value), 24) })} /></label>
             </div>
             {d.kit && (
               <label className="vidrio mt-5 flex cursor-pointer items-center gap-4 rounded-2xl p-3">

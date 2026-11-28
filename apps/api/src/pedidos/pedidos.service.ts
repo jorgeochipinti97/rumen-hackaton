@@ -18,8 +18,8 @@ export class PedidosService implements OnApplicationBootstrap {
   constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService, private nasa: NasaService, private sentinel: SentinelService, private arca: ArcaService) {}
 
   async onApplicationBootstrap() {
-    if (await this.db.pedido.count()) return;
     try {
+      if (!(await this.db.pedido.count())) {
       const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 1, precio: 2500000, plazo: 5, kit: true });
       await this.cotizar(id);
       await this.enviar(id);
@@ -31,6 +31,18 @@ export class PedidosService implements OnApplicationBootstrap {
       await this.enviar(grano.id);
       await this.resolver(grano.id, { aprobado: true, tasa: 8, plazo: 9 });
       await this.aceptar(grano.id);
+      }
+      if (await this.db.pedido.count({ where: { paso: 'terminado' } })) return;
+      const campoViejo = perfil().campos[1] ?? perfil().campos[0];
+      const viejo = await this.crear({ campoId: campoViejo.id, destino: 'grano', cantidad: 1, precio: 15000000, plazo: 9, kit: true });
+      await this.cotizar(viejo.id);
+      await this.enviar(viejo.id);
+      await this.resolver(viejo.id, { aprobado: true, tasa: 8, plazo: 9 });
+      await this.aceptar(viejo.id);
+      const fin = await this.pasar(viejo.id, 'terminado', 'Prestamista', 'Recibió el pago final. Crédito terminado y garantía liberada');
+      const fechas = ['2026-02-17T13:10:00Z', '2026-02-17T13:11:00Z', '2026-02-18T14:02:00Z', '2026-02-19T15:40:00Z', '2026-02-20T12:25:00Z', '2026-11-20T14:05:00Z'];
+      await Promise.all(fin.eventos.map((e, i) => this.db.evento.update({ where: { id: e.id }, data: { ts: new Date(fechas[Math.min(i, fechas.length - 1)]) } })));
+      await this.db.pedido.update({ where: { id: viejo.id }, data: { creado: new Date(fechas[0]), oferta: { ...(fin.oferta as object), desde: fechas[4], pagado: fechas[5] } } });
     } catch (e) {
       new Logger('Pedidos').warn(`No se pudo cargar el crédito inicial: ${(e as Error).message}`);
     }
@@ -153,7 +165,8 @@ export class PedidosService implements OnApplicationBootstrap {
 
   async aceptar(id: number) {
     await this.en(id, 'aprobado');
-    return this.pasar(id, 'activo', 'Productor', 'Aceptó la oferta. Crédito activo');
+    const p = await this.db.pedido.findUnique({ where: { id } });
+    return this.pasar(id, 'activo', 'Productor', 'Aceptó la oferta. Crédito activo', { oferta: { ...(p!.oferta as object), desde: new Date().toISOString() } });
   }
 
   private async en(id: number, paso: string) {

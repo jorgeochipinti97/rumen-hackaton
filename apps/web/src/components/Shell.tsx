@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { hora, usePedidos } from "@/lib/api";
 
 export function Fondo() {
   return (
@@ -10,6 +11,45 @@ export function Fondo() {
       <div className="aurora left-[4%] top-[-6%] size-[520px] bg-verde/25" />
       <div className="aurora right-[2%] top-[28%] size-[560px] bg-[#2a9d8f]/22" style={{ animationDelay: "-6s" }} />
       <div className="aurora bottom-[-12%] left-[36%] size-[460px] bg-[#f2b84b]/10" style={{ animationDelay: "-10s" }} />
+    </div>
+  );
+}
+
+function Novedades() {
+  const { data: pedidos = [] } = usePedidos();
+  const [abierto, setAbierto] = useState(false);
+  const [visto, setVisto] = useState(0);
+  useLayoutEffect(() => {
+    try { setVisto(Number(localStorage.getItem("tac-visto")) || 0); } catch {}
+  }, []);
+  const eventos = pedidos.flatMap((p) => p.eventos.map((e) => ({ ...e, titulo: p.titulo, numero: p.id }))).sort((a, b) => +new Date(b.ts) - +new Date(a.ts)).slice(0, 12);
+  const nuevas = eventos.filter((e) => +new Date(e.ts) > visto).length;
+  const abrir = () => {
+    setAbierto(!abierto);
+    const ahora = Date.now();
+    setVisto(ahora);
+    try { localStorage.setItem("tac-visto", String(ahora)); } catch {}
+  };
+  return (
+    <div className="relative">
+      <button onClick={abrir} aria-expanded={abierto} className="vidrio relative rounded-full px-3.5 py-1.5 font-medium text-tinta transition hover:bg-white/15">
+        Novedades
+        {nuevas > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-verde px-1 text-[11px] font-semibold text-[#06201a]">{nuevas}</span>}
+      </button>
+      {abierto && (
+        <div className="entra absolute right-0 top-11 z-30 w-[400px] overflow-hidden rounded-3xl border border-white/15 bg-[#0c241a]/95 shadow-[0_24px_60px_rgba(0,0,0,.55)] backdrop-blur-xl">
+          <div className="border-b border-white/10 px-5 py-3 font-mono text-xs uppercase tracking-wider text-verde">Novedades de los créditos</div>
+          <ul className="max-h-[420px] divide-y divide-white/10 overflow-y-auto">
+            {eventos.length === 0 && <li className="px-5 py-6 text-suave">Todavía no pasó nada.</li>}
+            {eventos.map((e) => (
+              <li key={e.id} className="px-5 py-3">
+                <div className="text-[15px] font-medium leading-snug text-tinta">{e.texto}</div>
+                <div className="mt-0.5 text-xs text-suave">{e.quien} · N.° {e.numero} · {e.titulo} · {new Date(e.ts).toLocaleDateString("es-AR")} {hora(e.ts)}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -43,6 +83,7 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
             )}
           </div>
           <div className="flex items-center gap-2 text-sm">
+            <Novedades />
             {extra("/sistema", "Sistema")}
             {extra("/kit", "Diseño")}
             <span className="ml-2 text-suave">Entraste como <b className="font-medium text-tinta">{rol}</b></span>

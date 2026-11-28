@@ -6,6 +6,7 @@ export const ESTADO: Record<string, [string, Tono]> = {
   enviado: ["En evaluación", "ambar"],
   aprobado: ["Aprobado · falta aceptar", "ambar"],
   activo: ["Vigente", "verde"],
+  terminado: ["Terminado", "gris"],
   rechazado: ["Rechazado", "rojo"],
 };
 

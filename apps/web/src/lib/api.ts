@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
-export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo";
+export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo" | "terminado";
 export type Cotizacion = {
   cuit: string; productor: string; razonSocial: string | null; campo: string | null; destino: string;
   hacienda: { pesos: number; kg: number }; kit: { usd: number; pesos: number; kg: number };
@@ -15,7 +15,7 @@ export type Cotizacion = {
 };
 export type Pedido = {
   id: number; cuit: string; productor: string; campo: string | null; destino: string; titulo: string; unidad: string; plazoUnidad: string; plazoTexto: string; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
-  cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; plazoTexto: string; cuotas: number; cuotaKg: number; totalKg: number } | null;
+  cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; plazoTexto: string; cuotas: number; cuotaKg: number; totalKg: number; desde?: string; pagado?: string } | null;
   eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
 };
 export type Rumen = { numero: string; visual: string | null; raza: string; categoria: string; nacimiento: string | null; peso: number | null; potrero: string | null; eventos: { tipo: string; fecha: string; detalle: string }[] };
