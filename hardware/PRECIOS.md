@@ -40,7 +40,7 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Sonda | USD 280 por bolsa | [Wiagro](https://www.wiagro.com/es/smart-silobag/): no publica precio. En 2020 hablaban de [USD 1 por tonelada](https://www.a24.com/agro/actualidad-agro/como-smart-silobag-herramienta-permite-monitorear-silobolsas-alertas-tiempo-real-14072020_lSZPEHD3v), unos USD 200 en una bolsa de 200 t |
 | | | [Collar universitario de Tailandia](https://www.researchgate.net/publication/388217067_Low-Cost_LoRa-Based_System_for_Continuous_GHGs_Monitoring_in_Cattle_Enhancing_Agricultural_Sustainability): 3.838 baht, unos USD 110 |
 
-- **50 animales a 3 años:** Ceres Tag, USD 11.000; una antena nuestra con 50 caravanas, USD 6.900 a 8.000.
+- **50 animales a 3 años:** Ceres Tag, USD 11.000; una antena nuestra con 50 caravanas, USD 7.450.
 - **Caravana:** más barata que Ceres Tag en el total, más cara de entrada. mOOvement queda por debajo.
 
 ## Detalle: caravana
