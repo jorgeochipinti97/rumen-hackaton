@@ -1,4 +1,4 @@
-// Común a la sonda y a la caravana (ESP32-C3, Arduino): WiFi + hora, firma ECDSA P-256, base64, uplink.
+// Común a la sonda y a la caravana (ESP32-C3 en la placa, ESP32 en Velxio; Arduino): WiFi + hora, firma ECDSA P-256, base64, uplink.
 // En la placa: firmar() pasa a ser atcab_sign() del ATECC608B y enviar() un uplink LoRaWAN AU915;
 // el frame (../payload.md) y la firma no cambian.
 #pragma once
@@ -14,6 +14,19 @@
 #include "psa/crypto.h"
 #endif
 #include "device_key.h"  // DEV_EUI + DEV_KEY: lo genera el servidor al descargar el proyecto
+
+// Pines: ESP32-C3 (placa de la sonda/caravana) o ESP32 DevKit (Velxio, cuyo WiFi del C3 falla).
+#if CONFIG_IDF_TARGET_ESP32C3
+#define PIN_SDA 8
+#define PIN_SCL 9
+#define PIN_GNSS_RX 18
+#define PIN_GNSS_TX 19
+#else
+#define PIN_SDA 21
+#define PIN_SCL 22
+#define PIN_GNSS_RX 16
+#define PIN_GNSS_TX 17
+#endif
 
 // WiFi del simulador y hora por NTP. seq = hora unix: no se repite aunque el equipo se reinicie
 // (en la placa: DeviceTimeReq de LoRaWAN).
@@ -95,10 +108,13 @@ inline int enviar(const char *url, const uint8_t *frame, size_t n) {
   base64(frame, n, b64);
   char json[300];
   snprintf(json, sizeof json, "{\"deviceInfo\":{\"devEui\":\"%s\"},\"fPort\":1,\"data\":\"%s\"}", DEV_EUI, b64);
+  // La confianza está en la firma del frame, no en el canal: HTTP plano sirve igual.
+  // (El TLS desde el QEMU de Velxio se corta en el handshake; en el simulador se usa la red interna.)
+  WiFiClient plano;
   WiFiClientSecure tls;
-  tls.setInsecure();  // ponytail: sin validar el certificado; la confianza está en la firma del frame, no en el canal
+  tls.setInsecure();  // ponytail: sin validar el certificado, por lo mismo
   HTTPClient http;
-  http.begin(tls, url);
+  if (strncmp(url, "https://", 8) == 0) http.begin(tls, url); else http.begin(plano, url);
   http.addHeader("Content-Type", "application/json");
   int code = http.POST((uint8_t *)json, strlen(json));
   http.end();

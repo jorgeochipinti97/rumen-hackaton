@@ -1,5 +1,5 @@
 /*
-  Sonda de silobolsa: ESP32-C3 + STC31-C (CO2) + SHT45 (humedad/temperatura) por I2C.
+  Sonda de silobolsa: ESP32-C3 (en Velxio, ESP32 DevKit) + STC31-C (CO2) + SHT45 (humedad/temperatura) por I2C.
 
   Cada lectura: frame binario (../payload.md, tipo 1) firmado con ECDSA P-256 -> servidor,
   que verifica la firma antes de mostrarla a quien presta (firma.h).
@@ -7,13 +7,13 @@
   Velxio: los dos sensores son chips a medida (stc31c.chip.c, sht45.chip.c). Con la simulación
   corriendo, clic en el chip y mover CO2 / humedad.
 
-  Conexiones: SDA -> GPIO8, SCL -> GPIO9 (los dos sensores en el mismo bus).
+  Conexiones: SDA/SCL -> GPIO8/9 en el C3, GPIO21/22 en el ESP32 (los dos sensores en el mismo bus).
 */
 #include <Wire.h>
 #include "firma.h"
 
 const char *WIFI_SSID = "Velxio-GUEST";  // en la placa: LoRaWAN, sin WiFi
-const char *UPLINK = "https://silobolsa.rodriguezgramajo.com.ar/uplink";
+const char *UPLINK = "http://server:4269/uplink";  // red interna del simulador; afuera: https://silobolsa.rodriguezgramajo.com.ar/uplink
 const uint32_t ENVIO_MS = 10000;  // demo: 10 s. Campo: 15 min con deep sleep.
 
 // Calibración: los sensores reales leen corrido. Ajustar contra un patrón.
@@ -85,7 +85,7 @@ uint32_t ultimoSeq = 0;
 
 void setup() {
   Serial.begin(115200);
-  Wire.begin(8, 9);
+  Wire.begin(PIN_SDA, PIN_SCL);
   cmd(STC31, 0x3615, true, 0x0011);  // gas binario: CO2 en aire, 0-100 % vol
   conectar(WIFI_SSID);
 }

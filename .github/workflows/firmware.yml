@@ -51,7 +51,7 @@ jobs:
           for d in sonda caravana-velxio; do
             mkdir -p /tmp/$d && cp hardware/firmware/$d/sketch.ino /tmp/$d/$d.ino && cp hardware/firmware/firma.h /tmp/$d/
             printf '#pragma once\n#define DEV_EUI "0000000000000000"\nstatic const uint8_t DEV_KEY[32] = {1};\n' > /tmp/$d/device_key.h
-            arduino-cli compile --fqbn esp32:esp32:esp32c3 /tmp/$d
+            for b in esp32c3 esp32; do arduino-cli compile --fqbn esp32:esp32:$b /tmp/$d; done  # placa / Velxio
           done
 
   chips:

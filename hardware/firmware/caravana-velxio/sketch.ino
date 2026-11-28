@@ -1,18 +1,18 @@
 /*
-  Caravana inteligente sobre ESP32-C3 (versión Velxio de la caravana nRF52840 en ../caravana).
+  Caravana inteligente sobre ESP32 (versión Velxio de la caravana nRF52840 en ../caravana).
 
   LIS2DW12 (movimiento) y TMP117 (temperatura) por I2C, GNSS MAX-M10S por UART (NMEA).
   Manda una lectura firmada cada 60 s, o antes si el animal se mueve (frame tipo 2, ../payload.md).
 
   Velxio: clic en el LIS2DW12 y subir "ax" = la vaca se mueve. Clic en el TMP117 y subir "temp" = fiebre.
 
-  Conexiones: SDA -> GPIO8, SCL -> GPIO9; GNSS TX -> GPIO18, GNSS RX -> GPIO19.
+  Conexiones (ESP32 DevKit): SDA -> GPIO21, SCL -> GPIO22; GNSS TX -> GPIO16, GNSS RX -> GPIO17.
 */
 #include <Wire.h>
 #include "firma.h"
 
 const char *WIFI_SSID = "Velxio-GUEST";  // en la placa: LoRaWAN, sin WiFi
-const char *UPLINK = "https://caravana.rodriguezgramajo.com.ar/uplink";
+const char *UPLINK = "http://server:4270/uplink";  // red interna del simulador; afuera: https://caravana.rodriguezgramajo.com.ar/uplink
 const uint32_t INTERVALO_S = 60;   // campo: 1800
 const uint16_t MOVIMIENTO_MG = 500;  // desvío de 1 g que cuenta como evento
 const uint32_t ENTRE_EVENTOS_S = 30;
@@ -92,8 +92,8 @@ uint16_t pico = 0;
 
 void setup() {
   Serial.begin(115200);
-  Serial1.begin(9600, SERIAL_8N1, 18, 19);
-  Wire.begin(8, 9);
+  Serial1.begin(9600, SERIAL_8N1, PIN_GNSS_RX, PIN_GNSS_TX);
+  Wire.begin(PIN_SDA, PIN_SCL);
   escribir(LIS2DW12, 0x20, 0x54);  // CTRL1: 100 Hz, alto rendimiento
   escribir(LIS2DW12, 0x21, 0x0C);  // CTRL2: BDU + auto-incremento
   escribir(LIS2DW12, 0x25, 0x00);  // CTRL6: ±2 g
