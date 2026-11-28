@@ -15,4 +15,3 @@
 
 html, body { background: var(--color-fondo); color: var(--color-tinta); }
 body { -webkit-font-smoothing: antialiased; }
-.leaflet-container { background: #0c1f18; font-family: inherit; }

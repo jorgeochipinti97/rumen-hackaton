@@ -19,9 +19,10 @@ export type Pedido = {
   eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
 };
 export type Animal = { numero: string; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
-export type Campo = { id: number; nombre: string; localidad: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
+export type Campo = { id: number; nombre: string; localidad: string; foto: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
 export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
-export type Garantia = { animales: Animal[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
+export type Bolsa = { equipo: string; ts: string; co2: number; humedad: number; temp_c: number; estado: string };
+export type Garantia = { centro: { lat: number; lon: number }; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   const r = await fetch(`${API}${ruta}`, cuerpo === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -31,8 +32,11 @@ async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   return j as T;
 }
 
+export const usePedidos = () => useQuery({ queryKey: ["pedidos"], queryFn: () => pedir<Pedido[]>("/pedidos"), refetchInterval: 2000 });
 export const usePedido = () => useQuery({ queryKey: ["pedido"], queryFn: () => pedir<Pedido | null>("/pedidos/actual"), refetchInterval: 2000 });
 export const useGarantia = () => useQuery({ queryKey: ["garantia"], queryFn: () => pedir<Garantia>("/garantia"), refetchInterval: 3000 });
+export const API_URL = API;
+export const useCampo3d = () => useQuery({ queryKey: ["campo3d"], queryFn: () => pedir<{ disponible: boolean }>("/campo3d/estado"), staleTime: Infinity });
 export const usePerfil = () => useQuery({ queryKey: ["perfil"], queryFn: () => pedir<Perfil>("/pedidos/productor"), staleTime: Infinity });
 
 /** Una acción sobre el pedido: manda el POST y refresca el estado. */

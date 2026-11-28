@@ -1,34 +1,57 @@
 "use client";
 import dynamic from "next/dynamic";
-import { hora, useAccion, useGarantia } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import type { Garantia as Datos } from "@/lib/api";
+import { API_URL, hora, useAccion, useCampo3d, useGarantia } from "@/lib/api";
 import { Boton, Pastilla, Rotulo, Tarjeta } from "./ui";
 
-const Mapa = dynamic(() => import("./Mapa"), { ssr: false });
+const Escena3D = dynamic(() => import("./Escena3D"), { ssr: false });
+const coma = (n: number) => String(n).replace(".", ",");
 
-/** La garantía en vivo: solo los animales que tienen una caravana reportando. */
+/** El Campo 3D de Rumen360, con las caravanas marcadas en vivo. */
+function Campo3D({ datos }: { datos: Datos | undefined }) {
+  const marco = useRef<HTMLIFrameElement>(null);
+  const [listo, setListo] = useState(false);
+  useEffect(() => {
+    const oir = (e: MessageEvent) => e.data?.campo3d === "listo" && setListo(true);
+    addEventListener("message", oir);
+    return () => removeEventListener("message", oir);
+  }, []);
+  useEffect(() => {
+    if (listo && datos) marco.current?.contentWindow?.postMessage({ animales: datos.animales }, "*");
+  }, [listo, datos]);
+  return (
+    <div className="relative h-[560px] w-full overflow-hidden rounded-xl bg-[#cfdde2]">
+      <iframe ref={marco} src={`${API_URL}/campo3d/index.html`} title="Campo 3D" className="absolute inset-0 size-full border-0" />
+      {!listo && <div className="absolute inset-0 flex items-center justify-center bg-panel text-suave">Cargando el campo…</div>}
+    </div>
+  );
+}
+
+/** La garantía en vivo y en 3D: solo los animales y las bolsas que tienen un equipo reportando. */
 export function Garantia({ comprometidos, campo, conControles = false }: { comprometidos: number; campo: string | null; conControles?: boolean }) {
   const { data } = useGarantia();
+  const { data: campo3d } = useCampo3d();
   const simular = useAccion<string>(() => "/garantia/simular", (accion) => ({ accion }));
-  const animales = data?.animales ?? [];
-  const avisos = data?.avisos ?? [];
+  const animales = data?.animales ?? [], bolsas = data?.bolsas ?? [], avisos = data?.avisos ?? [];
 
   return (
-    <div className="grid grid-cols-[1.35fr_1fr] gap-5">
-      <Tarjeta>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Rotulo>La garantía, a la vista</Rotulo>
-            <p className="mt-1 text-suave">{campo ?? "Campo del productor"}</p>
+    <div className="grid grid-cols-[1.7fr_1fr] gap-5">
+      <Tarjeta className="!p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-3 pt-2">
+          <div className="flex items-center gap-3">
+            <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-verde opacity-70" /><span className="relative inline-flex size-2.5 rounded-full bg-verde" /></span>
+            <Rotulo>En vivo · {campo ?? "Campo del productor"}</Rotulo>
           </div>
           {conControles && (
             <div className="flex gap-2">
-              <Boton tono="borde" onClick={() => simular.mutate("mover")}>Mover la vaca</Boton>
-              <Boton tono="rojo" onClick={() => simular.mutate("fiebre")}>Subir temperatura</Boton>
-              <Boton tono="borde" onClick={() => simular.mutate("normal")}>Normalizar</Boton>
+              <Boton tono="borde" className="!py-1.5 !text-sm" onClick={() => simular.mutate("mover")}>Mover la vaca</Boton>
+              <Boton tono="rojo" className="!py-1.5 !text-sm" onClick={() => simular.mutate("fiebre")}>Subir temperatura</Boton>
+              <Boton tono="borde" className="!py-1.5 !text-sm" onClick={() => simular.mutate("normal")}>Normalizar</Boton>
             </div>
           )}
         </div>
-        <Mapa animales={animales} />
+        {campo3d?.disponible ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
       </Tarjeta>
 
       <div className="space-y-5">
@@ -39,9 +62,9 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
           ) : (
             <ul className="mt-3 space-y-2">
               {avisos.map((a) => (
-                <li key={a.numero} className="flex items-center justify-between gap-3">
-                  <span className="text-2xl font-semibold tracking-tight text-rojo">{a.texto}</span>
-                  <span className="font-mono text-sm text-suave">{a.numero} · {hora(a.ts)}</span>
+                <li key={a.numero + a.texto}>
+                  <div className="text-2xl font-semibold tracking-tight text-rojo">{a.texto}</div>
+                  <div className="font-mono text-sm text-suave">{a.numero} · {hora(a.ts)}</div>
                 </li>
               ))}
             </ul>
@@ -56,7 +79,7 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div className="h-full rounded-full bg-verde" style={{ width: `${Math.min(100, (animales.length / comprometidos) * 100)}%` }} />
           </div>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-4 space-y-3">
             {animales.map((a) => (
               <li key={a.equipo} className="rounded-xl border border-linea p-4">
                 <div className="flex items-center justify-between">
@@ -64,16 +87,36 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
                   <Pastilla tono={a.fuente === "simulador" ? "verde" : "ambar"}>{a.fuente === "simulador" ? "Firma válida" : "Lectura local"}</Pastilla>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
-                  <div><div className="text-suave">Temperatura</div><div className={`text-xl font-semibold ${a.temp_c >= 39.5 ? "text-rojo" : ""}`}>{String(a.temp_c).replace(".", ",")} °C</div></div>
+                  <div><div className="text-suave">Temperatura</div><div className={`text-xl font-semibold ${a.temp_c >= 39.5 ? "text-rojo" : ""}`}>{coma(a.temp_c)} °C</div></div>
                   <div><div className="text-suave">Estado</div><div className="text-xl font-semibold capitalize">{a.estado}</div></div>
-                  <div><div className="text-suave">Última lectura</div><div className="text-xl font-semibold">{hora(a.ts)}</div></div>
+                  <div><div className="text-suave">Lectura</div><div className="text-xl font-semibold">{hora(a.ts)}</div></div>
                 </div>
-                <div className="mt-2 font-mono text-xs text-suave">Caravana {a.equipo.slice(-4)}</div>
               </li>
             ))}
             {animales.length === 0 && <li className="text-suave">Todavía no reporta ninguna caravana.</li>}
           </ul>
         </Tarjeta>
+
+        {bolsas.length > 0 && (
+          <Tarjeta>
+            <Rotulo>Silobolsas con sonda</Rotulo>
+            <ul className="mt-4 space-y-3">
+              {bolsas.map((b) => (
+                <li key={b.equipo} className="rounded-xl border border-linea p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[15px]">Sonda {b.equipo.slice(-4)}</span>
+                    <Pastilla tono={b.estado === "segura" ? "verde" : b.estado === "riesgosa" ? "ambar" : "rojo"}>{b.estado}</Pastilla>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
+                    <div><div className="text-suave">CO2</div><div className="text-xl font-semibold">{coma(b.co2)} %</div></div>
+                    <div><div className="text-suave">Humedad</div><div className="text-xl font-semibold">{coma(b.humedad)} %</div></div>
+                    <div><div className="text-suave">Lectura</div><div className="text-xl font-semibold">{hora(b.ts)}</div></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Tarjeta>
+        )}
       </div>
     </div>
   );

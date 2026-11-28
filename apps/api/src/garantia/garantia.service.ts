@@ -11,6 +11,7 @@ const ORIGEN = { lat: -29.2359, lon: -56.9371 };
 @Injectable()
 export class GarantiaService {
   private url = process.env.CARAVANA_URL ?? 'https://caravana.rodriguezgramajo.com.ar';
+  private urlSonda = process.env.SONDA_URL ?? 'https://silobolsa.rodriguezgramajo.com.ar';
   private orden: { accion: string; ts: number } | null = null;
 
   /** La última lectura con firma válida de cada equipo. */
@@ -20,6 +21,18 @@ export class GarantiaService {
       const porEquipo = new Map<string, Lectura>();
       for (const l of (await r.json()) as Lectura[]) if (l.verified && !porEquipo.has(l.device)) porEquipo.set(l.device, l);
       return [...porEquipo.values()].sort((a, b) => a.device.localeCompare(b.device));
+    } catch {
+      return [];
+    }
+  }
+
+  /** La última lectura con firma válida de cada sonda de silobolsa. */
+  private async bolsas() {
+    try {
+      const r = await fetch(`${this.urlSonda}/api/latest?n=200&k=sonda`, { signal: AbortSignal.timeout(4000) });
+      const porEquipo = new Map<string, any>();
+      for (const l of (await r.json()) as any[]) if (l.verified && !porEquipo.has(l.device)) porEquipo.set(l.device, l);
+      return [...porEquipo.values()].map((l) => ({ equipo: l.device as string, ts: l.ts as string, co2: l.data.co2_pct as number, humedad: l.data.rh_pct as number, temp_c: l.data.temp_c as number, estado: l.data.estado as string }));
     } catch {
       return [];
     }
@@ -44,6 +57,8 @@ export class GarantiaService {
       return { numero: `AR 032 ${String(410077 + k).padStart(6, '0')}`, equipo: l.device, ...a, lat: c.lat + (l.data.lat - ORIGEN.lat), lon: c.lon + (l.data.lon - ORIGEN.lon) };
     });
     const avisos = animales.filter((x) => x.estado === 'fiebre' || x.temp_c >= 39.5).map((x) => ({ numero: x.numero, texto: `Fiebre: ${String(x.temp_c).replace('.', ',')} °C`, ts: x.ts, fuente: x.fuente }));
-    return { animales, avisos };
+    const bolsas = await this.bolsas();
+    for (const b of bolsas) if (b.estado !== 'segura') avisos.push({ numero: `Sonda ${b.equipo.slice(-4)}`, texto: `Bolsa ${b.estado}: CO2 ${String(b.co2).replace('.', ',')} %`, ts: b.ts, fuente: 'simulador' });
+    return { centro: c, animales, bolsas, avisos };
   }
 }

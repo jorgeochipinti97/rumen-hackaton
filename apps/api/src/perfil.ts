@@ -18,3 +18,10 @@ export function perfil(): Perfil {
   const ruta = join(process.cwd(), 'perfil.local.json');
   return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, 'utf8')) as Perfil) : EJEMPLO;
 }
+
+/** La imagen satelital de un campo, encuadrada según su superficie. */
+export function fotoSatelital(c: { lat: number; lon: number; hectareas: number }, ancho = 1200, alto = 700) {
+  const medio = Math.max(600, Math.min(3500, Math.sqrt((c.hectareas || 300) * 10000) * 0.55));
+  const dLat = medio / 110540, dLon = (medio * (ancho / alto)) / (111320 * Math.cos((c.lat * Math.PI) / 180));
+  return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${c.lon - dLon},${c.lat - dLat},${c.lon + dLon},${c.lat + dLat}&bboxSR=4326&imageSR=3857&size=${ancho},${alto}&format=jpg&f=image`;
+}

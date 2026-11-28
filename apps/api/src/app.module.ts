@@ -4,11 +4,12 @@ import { PedidosController } from './pedidos/pedidos.controller';
 import { PedidosService } from './pedidos/pedidos.service';
 import { GarantiaController } from './garantia/garantia.controller';
 import { GarantiaService } from './garantia/garantia.service';
+import { Campo3dController } from './garantia/campo3d.controller';
 import { BcraService } from './integraciones/bcra.service';
 import { BfaService } from './integraciones/bfa.service';
 
 @Module({
-  controllers: [PedidosController, GarantiaController],
+  controllers: [PedidosController, GarantiaController, Campo3dController],
   providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService],
 })
 export class AppModule {}

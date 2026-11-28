@@ -17,7 +17,7 @@ export const Dato = ({ rotulo, valor, nota }: { rotulo: string; valor: ReactNode
 export const Boton = ({ tono = "verde", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tono?: "verde" | "borde" | "rojo" }) => (
   <button
     {...p}
-    className={`whitespace-nowrap rounded-full px-5 py-2.5 text-[15px] font-medium transition disabled:opacity-40 ${
+    className={`whitespace-nowrap rounded-full px-5 py-2.5 text-[15px] font-medium transition active:scale-[0.98] disabled:opacity-40 ${
       tono === "verde" ? "bg-verde text-[#06201a] hover:brightness-110" : tono === "rojo" ? "border border-rojo/60 text-rojo hover:bg-rojo/10" : "border border-linea text-tinta hover:bg-white/5"
     } ${className}`}
   />

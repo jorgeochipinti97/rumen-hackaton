@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { BcraService } from '../integraciones/bcra.service';
@@ -10,12 +10,31 @@ import { perfil } from '../perfil';
 const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
 
 @Injectable()
-export class PedidosService {
+export class PedidosService implements OnApplicationBootstrap {
   constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService) {}
 
-  /** El pedido en curso: el último que se cargó. */
-  actual() {
-    return this.db.pedido.findFirst({ orderBy: { id: 'desc' }, include: conEventos });
+  /** La demo arranca con un crédito ya activo, hecho con el mismo recorrido que uno nuevo. */
+  async onApplicationBootstrap() {
+    if (await this.db.pedido.count()) return;
+    try {
+      const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 10, precio: 2500000, plazo: 5, kit: true });
+      await this.cotizar(id);
+      await this.enviar(id);
+      await this.resolver(id, { aprobado: true, tasa: 8, plazo: 5 });
+      await this.aceptar(id);
+    } catch (e) {
+      new Logger('Pedidos').warn(`No se pudo cargar el crédito inicial: ${(e as Error).message}`);
+    }
+  }
+
+  /** La solicitud en curso: la última que todavía no se cerró. Si no hay, la última cargada. */
+  async actual() {
+    const abierta = await this.db.pedido.findFirst({ where: { paso: { in: ['pedido', 'cotizado', 'enviado', 'aprobado'] } }, orderBy: { id: 'desc' }, include: conEventos });
+    return abierta ?? this.db.pedido.findFirst({ orderBy: { id: 'desc' }, include: conEventos });
+  }
+
+  todos() {
+    return this.db.pedido.findMany({ orderBy: { id: 'desc' }, include: conEventos });
   }
 
   async crear(dto: CrearPedidoDto) {
