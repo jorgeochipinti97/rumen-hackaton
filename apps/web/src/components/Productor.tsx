@@ -188,7 +188,7 @@ export function Inicio() {
   );
 }
 
-export function Creditos() {
+export function Creditos({ base = "/productor", volverA = "Préstamos" }: { base?: string; volverA?: string }) {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
   const [elegido, setElegido] = useState<number | null>(() => (typeof location === "undefined" ? null : Number(new URLSearchParams(location.search).get("id")) || null));
@@ -208,7 +208,7 @@ export function Creditos() {
   const selector = !terminado && activos.length > 1 && (
     <Desplegable oscuro rotulo="Elegir préstamo" className="w-[min(340px,62vw)]" valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} opciones={activos.map((x) => [String(x.id), `N.° ${x.id} · ${x.titulo}`, fin(x) ? "terminado" : undefined] as [string, string, string?])} />
   );
-  const volver = <Link href="/productor" aria-label="Todos los préstamos" className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0c241a]/85 px-4 text-[15px] font-medium backdrop-blur-xl transition hover:bg-[#0c241a]">← <span className="max-md:hidden">Préstamos</span></Link>;
+  const volver = <Link href={base} aria-label={`Volver a ${volverA.toLowerCase()}`} className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0c241a]/85 px-4 text-[15px] font-medium backdrop-blur-xl transition hover:bg-[#0c241a]">← <span className="max-md:hidden">{volverA}</span></Link>;
   const cuerpo = (
     <>
       <Tarjeta realce>
@@ -281,7 +281,7 @@ export function Creditos() {
       <div className="fixed inset-0 z-10 bg-fondo">
         <Vivo3D key={p.id} pedidoId={p.id} />
         <div className="absolute left-3 top-[84px] flex items-center gap-2 max-md:top-[108px] md:left-6">{volver}{selector}</div>
-        <PanelVivo key={`p${p.id}`} p={p} />
+        <PanelVivo key={`p${p.id}`} p={p} ajeno={base !== "/productor"} />
       </div>
     </Flotante>
   );
@@ -301,7 +301,7 @@ const Ficha2 = ({ r, v, n, rojo = false }: { r: string; v: React.ReactNode; n?: 
   </div>
 );
 
-function PanelVivo({ p }: { p: Pedido }) {
+function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
   const { data } = useGarantia(p.id);
   const [vista, setVista] = useState("garantia");
   const [alto, setAlto] = useState(false);
@@ -329,7 +329,7 @@ function PanelVivo({ p }: { p: Pedido }) {
           <>
             {cosas.length > 0 && (
               <div className="mb-4">
-                <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/60"><span>{animales.length ? "Animal que estás siguiendo" : "Silobolsa que estás siguiendo"}</span><span>{Math.min(sel, cosas.length - 1) + 1} de {cosas.length}</span></div>
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/60"><span>{animales.length ? "Animal en seguimiento" : "Silobolsa en seguimiento"}</span><span>{Math.min(sel, cosas.length - 1) + 1} de {cosas.length}</span></div>
                 <Desplegable rotulo="Elegir qué seguir" valor={String(Math.min(sel, cosas.length - 1))} onCambio={elegir} opciones={cosas} />
               </div>
             )}
@@ -385,7 +385,7 @@ function PanelVivo({ p }: { p: Pedido }) {
         )}
         {vista === "credito" && (
           <>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Te prestaron</div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">{ajeno ? `Prestado a ${p.productor}` : "Te prestaron"}</div>
             <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-lg font-medium text-white/65">de {esp(c)}</span></div>
             <div className="mt-1 text-[15px] text-white/70"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo</div>
             <div className="text-xs text-white/60">{c.mercado ?? "Novillo en Cañuelas"}</div>
@@ -393,7 +393,7 @@ function PanelVivo({ p }: { p: Pedido }) {
               <Ficha2 r="Tasa" v={`${o.tasa} % anual`} n={`en kilos de ${esp(c)}`} />
               <Ficha2 r="Plazo" v={o.plazoTexto} n={`termina en ${vence(p, o.cuotas)}`} />
               <Ficha2 r={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} v={`${nf(o.cuotaKg)} kg`} n={`$ ${nf(o.cuotaKg * c.novillo)} hoy`} />
-              <Ficha2 r="Devolvés en total" v={`${nf(o.totalKg)} kg`} n={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
+              <Ficha2 r={ajeno ? "Devuelve en total" : "Devolvés en total"} v={`${nf(o.totalKg)} kg`} n={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
             </div>
             <div className={sub}>En qué se usa</div>
             <ul className="space-y-1.5 text-[15px]">
@@ -405,7 +405,7 @@ function PanelVivo({ p }: { p: Pedido }) {
         )}
         {vista === "pagos" && (
           <>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Devolviste</div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">{ajeno ? "Devuelto" : "Devolviste"}</div>
             <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(o.cuotaKg * pagadas(p))} <span className="text-lg font-medium text-white/65">de {nf(o.totalKg)} kg</span></div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
             <div className="mt-2 text-sm text-white/70">{pagadas(p)} de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"} · termina en {vence(p, o.cuotas)}</div>

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { ESTADO } from "@/lib/estados";
 import type { Pedido } from "@/lib/api";
@@ -131,6 +132,7 @@ export function Tac() {
                       <div className="flex items-center gap-2 justify-self-end max-md:flex-wrap">
                         <button onClick={() => setAbierto(abiertoId === x.id ? null : x.id)} aria-expanded={abiertoId === x.id} className={`h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition active:scale-[0.97] ${abiertoId === x.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>Legajo <span className={`inline-block transition ${abiertoId === x.id ? "rotate-180" : ""}`}>⌄</span></button>
                         {accion(x)}
+                        {x.paso === "activo" && <Link href={`/tac/vivo?id=${x.id}`} className="flex h-10 items-center whitespace-nowrap rounded-full bg-verde px-4 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">En vivo →</Link>}
                       </div>
                     </div>
                     {abiertoId === x.id && (
@@ -233,9 +235,12 @@ export function Presta() {
 
           {p && (
             <section ref={detalle} className="scroll-mt-24 space-y-5 border-t border-linea pt-7">
-              <div>
-                <Rotulo>{p.paso === "activo" ? "Crédito" : "Detalle · solicitud"} n.º {p.id}</Rotulo>
-                <h2 className="mt-1 text-3xl font-semibold tracking-tight">{p.productor} · {destinoDe(p)}</h2>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <Rotulo>{p.paso === "activo" ? "Crédito" : "Detalle · solicitud"} n.º {p.id}</Rotulo>
+                  <h2 className="mt-1 text-3xl font-semibold tracking-tight">{p.productor} · {destinoDe(p)}</h2>
+                </div>
+                {p.paso === "activo" && <Link href={`/presta/vivo?id=${p.id}`} className="flex h-10 items-center whitespace-nowrap rounded-full bg-verde px-4 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo →</Link>}
               </div>
               <Linea pedido={p} />
               {p.paso === "activo" && <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />}
