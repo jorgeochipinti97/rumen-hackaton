@@ -179,9 +179,12 @@ def gnss_feed(lat: float, lon: float):
         try:
             while True:
                 k = time.time() / 600  # slow ~200 m loop: a cow grazing
-                s.sendall(fix_sentences(lat + 0.0009 * math.sin(k), lon + 0.0009 * math.cos(k),
-                                        datetime.now(timezone.utc)).encode())
-                time.sleep(1)
+                burst = fix_sentences(lat + 0.0009 * math.sin(k), lon + 0.0009 * math.cos(k),
+                                      datetime.now(timezone.utc)).encode()
+                for i in range(0, len(burst), 8):  # ~9600 baud pacing, like the real module; a raw dump overruns the UART
+                    s.sendall(burst[i:i + 8])
+                    time.sleep(0.008)
+                time.sleep(max(0.0, 1 - len(burst) / 1000))
         except OSError:
             s.close()
 
