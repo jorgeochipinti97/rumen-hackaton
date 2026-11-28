@@ -63,6 +63,7 @@
   .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
   @media (max-width: 860px) { .c3, .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; } }
   [data-only]:not([data-only~="{{KIND}}"]) { display: none !important; }
+  {{TRY_CSS}}
 </style>
 </head>
 <body>
@@ -105,7 +106,9 @@
       <svg id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
     </div>
     <div class="card c5">
-      <div class="label">Probalo con tu propio equipo</div>
+      <div class="label try">Probalo con tu propio equipo</div>
+      <div class="label notry">Probalo</div>
+      <div class="try">
       <ol class="hint steps">
         <li>Descargá el proyecto: trae una clave nueva para <b>tu</b> equipo, registrada acá.</li>
         <li>Abrí Velxio, <b>Import</b> el .zip y dale <b>Run</b>.</li>
@@ -116,8 +119,9 @@
         <a class="btn" href="/proyecto" id="zip">Descargar proyecto</a>
         <a class="btn ghost" id="velxio" target="_blank" rel="noopener">Abrir Velxio</a>
       </div>
+      </div>
       <div data-only="caravana">
-        <p class="hint" style="margin-top:18px">O probá con la caravana que corre siempre (nRF52840 + Zephyr en Renode):</p>
+        <p class="hint" style="margin-top:18px"><span class="try">O probá con la caravana que corre siempre</span><span class="notry">La caravana que corre siempre</span> (nRF52840 + Zephyr en Renode):</p>
         <div class="row">
           <button data-cmd="mover">Mover la vaca</button>
           <button class="ghost" data-cmd="fiebre">Subir temperatura</button>

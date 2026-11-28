@@ -9,7 +9,7 @@
 
 Caravana link: Renode uart0 (tcp 3456) lines "UP <eui> <hex>" are uplinks; uart1 (tcp 3457) gets 1 Hz NMEA.
 
-env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, VELXIO_URL
+env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, VELXIO_URL, HIDE_TRY=1 (hide the Velxio download block)
      python server.py selftest
 """
 import base64
@@ -338,7 +338,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         path, q = urlparse(self.path).path, parse_qs(urlparse(self.path).query)
         if path == "/":
-            page = PAGE.replace("{{KIND}}", kind_of(self)).replace("{{VELXIO_URL}}", os.environ.get("VELXIO_URL", ""))
+            page = (PAGE.replace("{{KIND}}", kind_of(self)).replace("{{VELXIO_URL}}", os.environ.get("VELXIO_URL", ""))
+                    .replace("{{TRY_CSS}}", ".try { display: none !important; }" if os.environ.get("HIDE_TRY") else ".notry { display: none !important; }"))
             return self.send(200, page, "text/html; charset=utf-8")
         if path == "/api/latest":
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
@@ -348,6 +349,8 @@ class H(BaseHTTPRequestHandler):
             age = time.time() - last_renode_uplink
             ok = not os.environ.get("RENODE") or age < 240
             return self.send(200 if ok else 503, {"renode_last_uplink_s": round(age)})
+        if path == "/proyecto" and os.environ.get("HIDE_TRY"):
+            return self.send(404, {"error": "not found"})
         if path == "/proyecto":  # no extension: CDNs cache *.zip by default, and every download must be a new key
             global last_zip
             if time.time() - last_zip < 3:  # each download is a new device row: keep it human-paced
