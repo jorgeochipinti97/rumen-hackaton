@@ -42,7 +42,7 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 .rvz{position:absolute;left:104px;right:104px;top:330px;height:150px;display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1.1fr;align-items:center;padding:0 40px;border-color:rgba(78,227,162,.55)!important;background:rgba(78,227,162,.08)!important}.rvz>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:36px}.rvz .num{font-size:62px;white-space:nowrap}.rvz .num.v{color:#4ee3a2}.rvz .num small{font-size:.42em;letter-spacing:-.02em;font-weight:500;color:rgba(237,243,238,.7);margin-right:.25em}.rvz p{font-size:20px;margin-top:10px;color:rgba(237,243,238,.8);white-space:nowrap}
 .rvb{position:absolute;left:104px;right:104px;top:286px;height:150px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 44px;border-color:rgba(78,227,162,.55);background:rgba(78,227,162,.08)}.rvb>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:44px}.rvb .num{font-size:66px;white-space:nowrap}.rvb .num.v{color:#4ee3a2}.rvb p{font-size:21px;margin-top:12px;color:rgba(237,243,238,.8);white-space:nowrap}
 .rvp{position:absolute;left:104px;right:104px;top:312px;height:618px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.rvp .g{padding:0;display:flex;flex-direction:column;overflow:hidden}.rvp .ph{position:relative;height:330px;background:#0c1f18 center/cover no-repeat;flex:none}.rvp .ph::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,26,20,.96) 0%,rgba(8,26,20,.55) 34%,rgba(8,26,20,0) 68%)}.rvp .ph em{position:absolute;right:14px;top:14px;z-index:1;font-style:normal;font-family:'Geist Mono',monospace;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.92);background:rgba(8,26,20,.72);border-radius:99px;padding:5px 12px}.rvp .hd{position:absolute;left:30px;right:20px;bottom:16px;z-index:1}.rvp h3{font-size:36px;white-space:nowrap}.rvp .et{margin-top:7px;font-size:15px}.rvp .bd{padding:10px 30px 28px;display:flex;flex-direction:column;flex:1}.rvp dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}.rvp dt,.rvp dd{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);margin:0}.rvp dt{font-size:20px;color:rgba(237,243,238,.62);white-space:nowrap}.rvp dd{font-size:24px;font-weight:600;color:#fff;letter-spacing:-.03em;text-align:right}.rvp .rsv{margin-top:auto;align-self:flex-start}
-.qi{position:absolute;left:104px;top:168px;width:720px;bottom:76px}.qi .lg0{height:58px;display:block}.qi h1{font-size:84px;margin-top:34px}.qi .sub{font-size:23px;margin-top:22px;white-space:nowrap}.qi .desde{margin-top:24px}.qi .n3{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:44px;margin-top:44px;padding-top:30px;border-top:1px solid rgba(255,255,255,.16)}.qi .n3 .num{font-size:68px}.qi .n3 .num.v{color:#4ee3a2}.qi .n3 p{font-size:21px;margin-top:10px;color:rgba(237,243,238,.72)}.qi .eq{position:absolute;left:0;bottom:0;display:grid;gap:6px}.qi .eq .et{margin-bottom:6px}.qi .eq b{font-size:25px;font-weight:600;color:#fff;letter-spacing:-.03em}
+.qi{position:absolute;left:104px;top:168px;width:720px;bottom:76px}.qi .lg0{height:58px;display:block}.qi h1{font-size:84px;margin-top:34px}.qi .sub{font-size:23px;margin-top:22px;white-space:nowrap}.qi .desde{margin-top:24px}.qi .n3{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:44px;margin-top:44px;padding-top:30px;border-top:1px solid rgba(255,255,255,.16)}.qi .n3 .num{font-size:64px}.qi .n3 .num.v{color:#4ee3a2}.qi .n3 p{font-size:21px;margin-top:10px;color:rgba(237,243,238,.72)}.qi .eq{position:absolute;left:0;bottom:0;display:grid;gap:6px}.qi .eq .et{margin-bottom:6px}.qi .qr0{position:absolute;right:0;bottom:0;text-align:center}.qi .qr0 img{display:block;width:150px;height:150px;border-radius:14px}.qi .qr0 span{display:block;margin-top:8px;font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.05em;color:#4ee3a2}.qi .eq b{font-size:25px;font-weight:600;color:#fff;letter-spacing:-.03em}
 .qd{position:absolute;left:880px;right:104px;top:168px;bottom:86px;display:flex;flex-direction:column;gap:18px}.qd .c3d{position:relative;flex:1;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:url(rumen/campo-3d.jpg) 50% 50%/cover;box-shadow:0 24px 60px rgba(0,0,0,.45)}.qd em{position:absolute;left:16px;top:16px;font-style:normal;font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.95);background:rgba(8,26,20,.78);border-radius:99px;padding:6px 14px}.qd .caps{display:grid;grid-template-columns:1fr 1fr;gap:18px}.qd .caps img{display:block;width:100%}.qd .caps span{display:block;text-align:center;margin-top:2px;font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.6)}
 .lgr{display:flex;gap:7px;zoom:.74}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
 .kv.ing{grid-template-columns:118px 1fr;padding:10px 0;gap:16px}.kv.ing span{font-size:13.5px}.kv.ing p{font-size:19px;line-height:1.36;color:rgba(237,243,238,.72)}.kv.ing b{color:#fff;font-weight:500}.pipe{display:flex;align-items:center;margin-top:16px}.pipe .nd{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.01em;color:rgba(237,243,238,.9);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 13px;white-space:nowrap;background:rgba(255,255,255,.03)}.pipe .nd.on{border-color:#4ee3a2;color:#06201a;background:#4ee3a2}.pipe i{flex:1;height:1px;background:rgba(255,255,255,.3);position:relative;min-width:14px}.pipe i::after{content:'';position:absolute;right:0;top:-4px;border-left:7px solid rgba(255,255,255,.5);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
@@ -87,19 +87,20 @@ SI = f'''<div class="s">{FONDO}
     <img class="lg0" src="logos/rumen360.png">
     <h1>Ya estamos<br><i>en el campo.</i></h1>
     <div class="sub">Gestión ganadera que se carga por WhatsApp: audio, foto o planilla.</div>
-    <div class="desde"><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>En producción desde marzo de 2026</span></div>
+    <div class="desde"><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>En el mercado hace dos meses</span></div>
     <div class="n3">
-      <div><div class="num">405</div><p>productores</p></div>
-      <div><div class="num">433</div><p>campos</p></div>
-      <div><div class="num v">147.622</div><p>cabezas</p></div>
+      <div><div class="num">1.488</div><p>registrados</p></div>
+      <div><div class="num">862</div><p>campos</p></div>
+      <div><div class="num v">147.621</div><p>cabezas</p></div>
     </div>
     <div class="eq"><div class="et">El equipo</div><b>Santiago Martínez Burgos</b><b>Jorge Ochipinti</b><b>Santiago Rodríguez Gramajo</b></div>
+    <div class="qr0"><img src="logos/qr-rumen360.svg"><span>rumen360.com</span></div>
   </div>
   <div class="qd">
-    <div class="c3d"><em>Campo 3D · cada animal en su potrero</em></div>
+    <div class="c3d"><em>Campo 3D · cada animal, en su potrero</em></div>
     <div class="caps"><div><img src="rumen/panel.png"><span>Panel del campo</span></div><div><img src="rumen/analisis.png"><span>Análisis del rodeo</span></div></div>
   </div>
-  <div class="f" style="position:absolute;right:104px;bottom:40px">Rumen360, 28/11/2026 · productores y campos con hacienda cargada</div>
+  <div class="f" style="position:absolute;right:104px;bottom:40px">Rumen360, 28/11/2026</div>
 </div></div>'''
 
 S2 = f'''<div class="s alt">{FONDO}
@@ -135,7 +136,7 @@ S2 = f'''<div class="s alt">{FONDO}
         <p class="sep">El ganadero recría sus hembras en vez de comprar vientres.</p>
         <p><i>El rodeo no escala.</i></p>
       </div>
-      <div class="fu">BICE, vía Bichos de Campo, 03/09/2026 · Entrevistas a productores de Rumen360, 147.622 cabezas</div>
+      <div class="fu">BICE, vía Bichos de Campo, 03/09/2026 · Entrevistas a productores de Rumen360, 147.621 cabezas</div>
     </div>
     <div class="ru fo" style="--f:url(stock/soja.jpg)">
       <div class="rb on">Agricultura</div>
