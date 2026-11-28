@@ -16,11 +16,12 @@ static const struct device *const accel = DEVICE_DT_GET(DT_NODELABEL(accel));
 static const struct device *const temp = DEVICE_DT_GET(DT_NODELABEL(body_temp));
 
 static K_MUTEX_DEFINE(fix_lock);
-static struct {
+struct gnss_fix {
 	int32_t lat, lon; /* 1e-7 deg */
 	int64_t unix;
 	bool valid;
-} fix;
+};
+static struct gnss_fix fix;
 
 static void on_gnss(const struct device *dev, const struct gnss_data *d)
 {
@@ -100,7 +101,7 @@ int main(void)
 		}
 
 		k_mutex_lock(&fix_lock, K_FOREVER);
-		typeof(fix) f = fix;
+		struct gnss_fix f = fix;
 		k_mutex_unlock(&fix_lock);
 		if (!f.valid) {
 			LOG_WRN("no GNSS fix yet, holding uplink"); /* seq is GNSS time: no fix, no seq */
