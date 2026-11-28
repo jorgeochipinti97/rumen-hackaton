@@ -1,8 +1,10 @@
 import postgres from "postgres";
 
-// Las reservas van a una Postgres (Neon desde el Marketplace de Vercel, o la
-// que sea) con DATABASE_URL. La tabla se crea sola la primera vez.
-const sql = process.env.DATABASE_URL ? postgres(process.env.DATABASE_URL, { max: 1, ssl: "require" }) : null;
+// Los formularios van a una Postgres con DATABASE_URL (la del docker-compose,
+// u otra). La tabla se crea sola la primera vez. SSL sólo si la URL lo pide
+// (`?sslmode=require`): la base del compose va por la red interna, sin SSL.
+const URL_DB = process.env.DATABASE_URL;
+const sql = URL_DB ? postgres(URL_DB, { max: 3, ssl: /sslmode=require/.test(URL_DB) ? "require" : false }) : null;
 let tablaLista = false;
 
 export async function POST(req: Request) {

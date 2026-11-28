@@ -1,0 +1,36 @@
+# Landing + Postgres para los formularios. Se levanta con:
+#   cp .env.docker.example .env && (completar) && docker compose up -d --build
+# La base queda en un volumen (`datos`): no se borra al reiniciar ni al volver a construir.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tac
+      POSTGRES_USER: tac
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tac -d tac"]
+      interval: 5s
+      retries: 10
+    # Sin `ports`: la base no queda expuesta a internet, sólo la ve la landing.
+
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_MAPBOX_TOKEN: ${NEXT_PUBLIC_MAPBOX_TOKEN}
+        NEXT_PUBLIC_WHATSAPP_DUDAS: ${NEXT_PUBLIC_WHATSAPP_DUDAS:-5491122984742}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://tac:${POSTGRES_PASSWORD}@db:5432/tac
+    ports:
+      - "6969:6969"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos:
