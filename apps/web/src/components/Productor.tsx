@@ -17,7 +17,7 @@ const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
 const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
-const COLUMNAS = "56px minmax(0, 2fr) 0.9fr 0.9fr 0.8fr minmax(0, 1.3fr) 250px";
+const COLUMNAS = "56px minmax(0, 1.7fr) 0.8fr 1.2fr 0.9fr 0.9fr minmax(0, 1.1fr) 250px";
 const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -74,12 +74,12 @@ export function Inicio() {
           <div className="vidrio grid grid-cols-3 divide-x divide-white/10 rounded-[26px]">
             <div className="p-6"><Dato rotulo="Préstamos vigentes" valor={activos.length} nota={`en ${new Set(activos.map((p) => p.campo)).size} campos`} /></div>
             <div className="p-6"><Dato rotulo="Te prestaron" valor={`${nf(activos.reduce((s, p) => s + p.cotizacion!.total.kg, 0))} kg`} nota={`$ ${nf(activos.reduce((s, p) => s + p.cotizacion!.total.pesos, 0))} · en kilos de novillo`} /></div>
-            <div className="p-6"><Dato rotulo="Próximos pagos" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} nota="sumando la próxima cuota de cada uno" /></div>
+            <div className="p-6"><Dato rotulo="Falta devolver" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg * p.oferta!.cuotas, 0))} kg`} nota={`devolviste 0 kg · próximo pago: ${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} /></div>
           </div>
 
           <div className="vidrio overflow-hidden rounded-[26px]">
             <div className="grid items-center gap-x-6 border-b border-white/10 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-suave" style={{ gridTemplateColumns: COLUMNAS }}>
-              <span /><span>Préstamo</span><span>Monto</span><span>Próximo pago</span><span>Plazo y tasa</span><span>Garantía</span><span />
+              <span /><span>Préstamo</span><span>Monto</span><span>Devuelto</span><span>Próximo pago</span><span>Vence</span><span>Garantía</span><span />
             </div>
             <div className="divide-y divide-white/10">
               {activos.map((p) => {
@@ -97,12 +97,17 @@ export function Inicio() {
                       <div className="text-sm tabular-nums text-suave">$ {nf(c.total.pesos)}</div>
                     </div>
                     <div>
+                      <div className="text-lg font-semibold tabular-nums">0 <span className="text-sm font-normal text-suave">de {nf(o.cuotaKg * o.cuotas)} kg</span></div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: "0%" }} /></div>
+                      <div className="mt-1 text-sm text-suave">0 de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"}</div>
+                    </div>
+                    <div>
                       <div className="text-lg font-semibold tabular-nums">{nf(o.cuotaKg)} kg</div>
                       <div className="text-sm text-suave">{vence(p, 1)}</div>
                     </div>
                     <div>
-                      <div className="text-lg font-semibold">{o.plazoTexto}</div>
-                      <div className="text-sm text-suave">{o.tasa} % anual</div>
+                      <div className="text-lg font-semibold">{vence(p, o.cuotas)}</div>
+                      <div className="text-sm text-suave">{o.plazoTexto} · {o.tasa} % anual</div>
                     </div>
                     <div className="min-w-0">
                       <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
@@ -183,6 +188,27 @@ export function Creditos() {
       </div>
 
       <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
+
+      <Tarjeta>
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <Rotulo>Plan de pagos · en kilos de novillo</Rotulo>
+            <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">Devolviste 0 de {nf(o.cuotaKg * o.cuotas)} kg</div>
+          </div>
+          <div className="text-right text-suave">Termina en <b className="font-medium text-tinta">{vence(p, o.cuotas)}</b> · {o.plazoTexto} al {o.tasa} % anual</div>
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-verde" style={{ width: "0%" }} /></div>
+        <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
+          {Array.from({ length: o.cuotas }, (_, k) => (
+            <div key={k} className="grid items-center gap-x-6 py-3" style={{ gridTemplateColumns: "140px 1fr 1fr auto" }}>
+              <span className="font-mono text-xs uppercase tracking-wider text-suave">{o.cuotas > 1 ? `Cuota ${k + 1} de ${o.cuotas}` : "Pago único"}</span>
+              <span className="text-[15px] font-medium">{vence(p, k + 1)}</span>
+              <span className="text-[15px] font-medium tabular-nums">{nf(o.cuotaKg)} kg <span className="font-normal text-suave">· $ {nf(o.cuotaKg * NOVILLO)} al novillo de hoy</span></span>
+              <span className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider ${k === 0 ? "text-ambar" : "text-suave"}`}><span className={`size-1.5 rounded-full ${k === 0 ? "bg-ambar" : "bg-white/30"}`} />{k === 0 ? "Próxima" : "Pendiente"}</span>
+            </div>
+          ))}
+        </div>
+      </Tarjeta>
 
       <Tarjeta>
         <Verificaciones c={c} />
