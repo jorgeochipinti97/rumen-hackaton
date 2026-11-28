@@ -3,9 +3,22 @@
   "name": "STC31-C",
   "author": "Ritmo del campo",
   "license": "MIT",
-  "description": "Sensirion STC31-C, CO2 0-100 % vol por I2C (0x29).",
-  "pins": ["VDD", "GND", "SDA", "SCL"],
+  "description": "Sensirion STC31-C, CO2 0-100 % vol por I2C (0x29). AIN: perilla (potenciómetro) para cambiar el valor en vivo.",
+  "pins": [
+    "VDD",
+    "GND",
+    "SDA",
+    "SCL",
+    "AIN"
+  ],
   "attributes": [
-    { "name": "co2", "type": "float", "default": 1.5, "min": 0, "max": 100, "step": 0.1 }
+    {
+      "name": "co2",
+      "type": "float",
+      "default": 1.5,
+      "min": 0,
+      "max": 100,
+      "step": 0.1
+    }
   ]
 }

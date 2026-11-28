@@ -3,18 +3,131 @@
   "author": "Ritmo del campo",
   "editor": "velxio",
   "parts": [
-    { "type": "board-velxio-esp32", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "chip-stc31c", "id": "co2", "top": -40, "left": 220, "attrs": { "co2": 1.5 } },
-    { "type": "chip-sht45", "id": "rh", "top": 110, "left": 220, "attrs": { "temp": 18, "rh": 65 } }
+    {
+      "type": "board-velxio-esp32",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "chip-stc31c",
+      "id": "co2",
+      "top": -40,
+      "left": 220,
+      "attrs": {
+        "co2": 1.5
+      }
+    },
+    {
+      "type": "chip-sht45",
+      "id": "rh",
+      "top": 110,
+      "left": 220,
+      "attrs": {
+        "temp": 18,
+        "rh": 65
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potCo2",
+      "top": -60,
+      "left": 400,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potRh",
+      "top": 110,
+      "left": 400,
+      "attrs": {}
+    }
   ],
   "connections": [
-    ["esp:21", "co2:SDA", "green", []],
-    ["esp:22", "co2:SCL", "blue", []],
-    ["esp:21", "rh:SDA", "green", []],
-    ["esp:22", "rh:SCL", "blue", []],
-    ["esp:3V3", "co2:VDD", "red", []],
-    ["esp:GND", "co2:GND", "black", []],
-    ["esp:3V3", "rh:VDD", "red", []],
-    ["esp:GND", "rh:GND", "black", []]
+    [
+      "esp:21",
+      "co2:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:22",
+      "co2:SCL",
+      "blue",
+      []
+    ],
+    [
+      "esp:21",
+      "rh:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:22",
+      "rh:SCL",
+      "blue",
+      []
+    ],
+    [
+      "esp:3V3",
+      "co2:VDD",
+      "red",
+      []
+    ],
+    [
+      "esp:GND",
+      "co2:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:3V3",
+      "rh:VDD",
+      "red",
+      []
+    ],
+    [
+      "esp:GND",
+      "rh:GND",
+      "black",
+      []
+    ],
+    [
+      "potCo2:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potCo2:GND",
+      "esp:GND",
+      "black",
+      []
+    ],
+    [
+      "potCo2:SIG",
+      "co2:AIN",
+      "orange",
+      []
+    ],
+    [
+      "potRh:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "potRh:GND",
+      "esp:GND",
+      "black",
+      []
+    ],
+    [
+      "potRh:SIG",
+      "rh:AIN",
+      "orange",
+      []
+    ]
   ]
 }
