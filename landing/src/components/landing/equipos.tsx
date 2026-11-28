@@ -29,7 +29,7 @@ const EQUIPOS = [
 
 export function Equipos() {
   return (
-    <section className="border-t border-[var(--border)] bg-[var(--surface)]">
+    <section id="equipos" className="scroll-mt-4 border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28">
         <Reveal>
           <SectionLabel index="02">Los equipos</SectionLabel>
