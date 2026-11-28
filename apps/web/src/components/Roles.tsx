@@ -189,89 +189,167 @@ function Decision({ p }: { p: Pedido }) {
   const [tasa, setTasa] = useState(8);
   const [plazo, setPlazo] = useState(p.plazo);
   const resolver = useAccion<boolean>(() => `/pedidos/${p.id}/resolver`, (aprobado) => ({ aprobado, tasa, plazo }));
+  const c = p.cotizacion!, anual = p.plazoUnidad === "años", i = tasa / 100, n = Math.max(plazo, 1);
+  const cuota = Math.round(anual ? (i ? (c.total.kg * i) / (1 - (1 + i) ** -n) : c.total.kg / n) : c.total.kg * (1 + (i * n) / 12));
+  const total = cuota * (anual ? n : 1), de = c.especie ?? "novillo";
   return (
-    <>
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="text-sm text-suave">Tasa anual, en kg de {p.cotizacion?.especie ?? "novillo"} (%)<br /><input className={entrada} type="number" min={0} step="any" value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
+    <div className="rounded-3xl border border-verde/35 bg-verde/[0.07] p-5">
+      <Rotulo>Tu decisión</Rotulo>
+      <div className="mt-3 flex flex-wrap items-end gap-4">
+        <label className="text-sm text-suave">Tasa anual, en kg de {de} (%)<br /><input className={entrada} type="number" min={0} step="any" value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
         <label className="text-sm text-suave">Plazo ({p.plazoUnidad})<br /><input className={entrada} type="number" min={1} max={24} value={plazo} onChange={(e) => setPlazo(+e.target.value)} /></label>
-        <div className="ml-auto flex gap-2">
-          <Boton tono="rojo" onClick={() => resolver.mutate(false)} disabled={resolver.isPending}>Rechazar</Boton>
-          <Boton onClick={() => resolver.mutate(true)} disabled={resolver.isPending}>{resolver.isPending ? "Guardando…" : "Aprobar"}</Boton>
+        <div className="min-w-[220px] flex-1">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-suave">Con esa oferta cobrás</div>
+          <div className="text-2xl font-semibold tracking-tight tabular-nums">{nf(cuota)} kg de {de} <span className="text-base font-normal text-suave">{anual ? "por año" : "al final"}</span></div>
+          <div className="text-sm text-suave">{nf(total)} kg en total · {nf(total - c.total.kg)} kg de ganancia · $ {nf(total * c.novillo)} a precio de hoy</div>
+        </div>
+        <div className="flex gap-2">
+          <Boton tono="borde" onClick={() => resolver.mutate(false)} disabled={resolver.isPending}>Rechazar</Boton>
+          <Boton onClick={() => resolver.mutate(true)} disabled={resolver.isPending}>{resolver.isPending ? "Guardando…" : "Aprobar y ofrecer"}</Boton>
         </div>
       </div>
       <Fallo error={resolver.error} />
-    </>
+    </div>
   );
 }
+
+const CARTERA = "56px minmax(0, 1.45fr) 0.95fr 1.3fr 1.25fr 1.1fr 230px";
+const GRUPO_P: Record<string, string> = { enviado: "decidir", aprobado: "esperando", activo: "vigentes", terminado: "cerrados", rechazado: "cerrados" };
+const hoy = new Date();
+const mes = (d: Date) => d.toLocaleDateString("es-AR", { month: "short", year: "numeric" });
+const cobro = (x: Pedido, k: number) => {
+  const d = x.oferta?.desde ? new Date(x.oferta.desde) : hoy;
+  return x.plazoUnidad === "años" ? new Date(d.getFullYear() + k, d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth() + (x.oferta?.plazo ?? x.plazo), 1);
+};
+const dato = (x: Pedido, fuente: string, rotulo: string) => x.cotizacion?.verificacion.find((v) => v.fuente === fuente)?.datos?.find((d) => d.rotulo.startsWith(rotulo))?.valor;
+
+function GarantiaViva({ id, base }: { id: number; base: string }) {
+  const { data } = useGarantia(id);
+  if (!data) return <span className="text-suave">leyendo equipos…</span>;
+  const n = data.animales.length + data.bolsas.filter((b) => b.senal).length, total = data.animales.length + data.bolsas.length;
+  if (data.avisos.length) return <span className="font-medium text-rojo">{data.avisos[0].texto}</span>;
+  return <span className={n === total && total ? "text-verde" : "text-ambar"}>{total ? `${n} de ${total} equipos reportando` : base}</span>;
+}
+
+const Cuadro = ({ r, v, n, tono = "" }: { r: string; v: React.ReactNode; n?: React.ReactNode; tono?: string }) => (
+  <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+    <div className="font-mono text-[10px] uppercase tracking-wider text-suave">{r}</div>
+    <div className={`mt-0.5 text-xl font-semibold tabular-nums ${tono}`}>{v}</div>
+    {n && <div className="text-sm text-suave">{n}</div>}
+  </div>
+);
 
 export function Presta() {
   const pedidos = usePedidos();
   const { data: yo } = usePerfil();
-  const { elegido, elegir, detalle } = useElegido();
+  const [grupo, setGrupo] = useState("todos");
+  const [abierto, setAbierto] = useState<number | null | undefined>(undefined);
 
   if (pedidos.isLoading) return <Esqueleto />;
   if (!pedidos.data) return <SinConexion onReintentar={() => pedidos.refetch()} />;
 
-  const todos = recientes(pedidos.data);
-  const decidir = todos.filter((p) => p.paso === "enviado");
-  const esperando = todos.filter((p) => p.paso === "aprobado");
-  const cartera = todos.filter((p) => p.paso === "activo");
-  const rechazados = todos.filter((p) => p.paso === "rechazado");
-  const mios = [...decidir, ...cartera, ...esperando, ...rechazados];
-  const p = mios.find((x) => x.id === elegido) ?? mios[0] ?? null;
-  const cuotaKg = suma(cartera, (x) => x.oferta?.cuotaKg ?? 0);
-  const cuotaPesos = suma(cartera, (x) => (x.oferta?.cuotaKg ?? 0) * (x.cotizacion?.novillo ?? 0));
-
-  const fila = (x: Pedido) => (
-    <Fila key={x.id} p={x} foto={fotoDe(x, yo?.campos)} estado={ESTADO[x.paso]} elegido={x.id === p?.id} onElegir={() => elegir(x.id)}
-      extra={x.oferta ? <>{x.oferta.tasa} % anual · {x.oferta.plazoTexto}<br />{x.oferta.cuotas > 1 ? `Cuota ${nf(x.oferta.cuotaKg)} kg por año` : `Un pago de ${nf(x.oferta.cuotaKg)} kg`}</> : x.cotizacion ? <>Pide a {x.plazoTexto}<br />Garantía {x.cotizacion.garantia.cobertura} %</> : null}>
-      {x.paso === "enviado" ? <Decision p={x} /> : null}
-    </Fila>
-  );
+  const mios = recientes(pedidos.data).filter((x) => GRUPO_P[x.paso]);
+  const de = (g: string) => mios.filter((x) => GRUPO_P[x.paso] === g);
+  const decidir = de("decidir"), cartera = de("vigentes");
+  const orden = ["decidir", "vigentes", "esperando", "cerrados"];
+  const visibles = mios.filter((x) => grupo === "todos" || GRUPO_P[x.paso] === grupo).sort((a, b) => orden.indexOf(GRUPO_P[a.paso]) - orden.indexOf(GRUPO_P[b.paso]));
+  const abiertoId = abierto === undefined ? decidir[0]?.id ?? null : abierto;
+  const capital = suma(cartera, (x) => x.cotizacion?.total.pesos ?? 0);
+  const proximo = suma(cartera, (x) => (x.oferta?.cuotaKg ?? 0) * (x.cotizacion?.novillo ?? 0));
+  const vuelve = suma(cartera, (x) => (x.oferta?.totalKg ?? 0) * (x.cotizacion?.novillo ?? 0));
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-5">
       <Titular rotulo="Prestamista" titulo="Mi cartera">
-        {decidir.length > 0 && <p className="text-lg text-ambar">{decidir.length === 1 ? "1 cotización espera tu decisión" : `${decidir.length} cotizaciones esperan tu decisión`}</p>}
+        <p className={`text-lg ${decidir.length ? "text-ambar" : "text-suave"}`}>{decidir.length ? (decidir.length === 1 ? "1 solicitud espera tu decisión" : `${decidir.length} solicitudes esperan tu decisión`) : "No tenés nada pendiente de decidir"}</p>
       </Titular>
 
       {mios.length === 0 ? (
-        <Portada foto="/img/ternero.jpg" titulo="Todavía no te llegó ninguna cotización." texto="Rumen TAC te manda cada pedido ya verificado en el Banco Central, cotizado en kilos de novillo y sellado. Acá lo aprobás con tu tasa y tu plazo." />
+        <Portada foto="/img/ternero.jpg" titulo="Todavía no te llegó ninguna solicitud." texto="Rumen TAC te manda cada pedido ya verificado, cotizado y sellado. Vos decidís tasa y plazo, y seguís la garantía en vivo." />
       ) : (
         <>
-          <Indicadores
-            foto="/img/ternero.jpg"
-            principal={{ rotulo: "Capital prestado", valor: `$ ${nf(suma(cartera, (x) => x.cotizacion?.total.pesos ?? 0))}`, nota: "hacienda en kilos de novillo · grano en kilos de soja" }}
-            resto={[
-              { rotulo: "Próximos cobros", valor: `$ ${nf(cuotaPesos)}`, nota: cuotaKg ? "al precio de cada cotización" : "Sin créditos vigentes" },
-              { rotulo: "Créditos vigentes", valor: cartera.length, nota: `${nf(suma(cartera, (x) => x.cantidad))} cabezas en garantía` },
-              { rotulo: "En evaluación", valor: decidir.length, nota: decidir.length ? `$ ${nf(suma(decidir, (x) => x.cotizacion?.total.pesos ?? 0))} pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
-            ]}
-          />
-
-          <div className="grid items-start gap-8 lg:grid-cols-2">
-            <div className="space-y-8">
-              <Seccion titulo="En evaluación" cuenta={decidir.length} nota="Cotizaciones verificadas y selladas" vacio="No tenés cotizaciones para decidir.">{decidir.map(fila)}</Seccion>
-              <Seccion titulo="Aprobados · falta aceptar" cuenta={esperando.length} nota="El productor todavía no aceptó" vacio="Ninguna oferta espera respuesta.">{esperando.map(fila)}</Seccion>
-              {rechazados.length > 0 && <Seccion titulo="Rechazados" cuenta={rechazados.length} vacio="">{rechazados.map(fila)}</Seccion>}
-            </div>
-            <Seccion titulo="Mi cartera" cuenta={cartera.length} nota="Créditos vigentes, con garantía en vivo" vacio="Todavía no tenés créditos vigentes.">{cartera.map(fila)}</Seccion>
+          <div className="vidrio grid grid-cols-2 divide-white/10 rounded-[26px] md:grid-cols-4 md:divide-x">
+            <div className="p-5 md:p-6"><div className="font-mono text-xs uppercase tracking-wider text-suave">Prestaste</div><div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">$ {nf(capital)}</div><div className="mt-1 text-sm text-suave">en {cartera.length} {cartera.length === 1 ? "crédito vigente" : "créditos vigentes"}</div></div>
+            <div className="p-5 md:p-6"><div className="font-mono text-xs uppercase tracking-wider text-suave">Te vuelve</div><div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-verde">$ {nf(vuelve)}</div><div className="mt-1 text-sm text-suave">a precio de hoy · se cobra en kilos</div></div>
+            <div className="p-5 md:p-6"><div className="font-mono text-xs uppercase tracking-wider text-suave">Próximos cobros</div><div className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">$ {nf(proximo)}</div><div className="mt-1 text-sm text-suave">{cartera.length ? `el primero en ${mes(cartera.map((x) => cobro(x, 1)).sort((a, b) => +a - +b)[0])}` : "sin créditos vigentes"}</div></div>
+            <button onClick={() => setGrupo(grupo === "decidir" ? "todos" : "decidir")} className={`p-5 text-left transition hover:bg-white/[0.05] md:p-6 ${grupo === "decidir" ? "bg-white/[0.07]" : ""}`}><div className="font-mono text-xs uppercase tracking-wider text-suave">Para decidir</div><div className={`mt-1 text-3xl font-semibold tracking-tight tabular-nums ${decidir.length ? "text-ambar" : ""}`}>{decidir.length}</div><div className="mt-1 text-sm text-suave">{decidir.length ? `$ ${nf(suma(decidir, (x) => x.cotizacion?.total.pesos ?? 0))} pedidos` : "nada pendiente"}</div></button>
           </div>
 
-          {p && (
-            <section ref={detalle} className="scroll-mt-24 space-y-5 border-t border-linea pt-7">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <Rotulo>{p.paso === "activo" ? "Crédito" : "Detalle · solicitud"} n.º {p.id}</Rotulo>
-                  <h2 className="mt-1 text-3xl font-semibold tracking-tight">{p.productor} · {destinoDe(p)}</h2>
-                </div>
-                {p.paso === "activo" && <Link href={`/presta/vivo?id=${p.id}`} className="flex h-10 items-center whitespace-nowrap rounded-full bg-verde px-4 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo →</Link>}
-              </div>
-              <Linea pedido={p} />
-              {p.paso === "activo" && <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />}
-              {p.cotizacion && <Ficha c={p.cotizacion} />}
-            </section>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmento opciones={[["todos", "Todos"], ["decidir", "Para decidir"], ["vigentes", "Vigentes"], ["esperando", "Esperando al productor"], ["cerrados", "Cerrados"]]} valor={grupo} onCambio={setGrupo} />
+            <span className="ml-auto whitespace-nowrap font-mono text-xs uppercase tracking-wider text-suave">{visibles.length} de {mios.length}</span>
+          </div>
+
+          <div className="vidrio overflow-hidden rounded-[26px]">
+            <div className="grid items-center gap-x-6 border-b border-white/10 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-suave max-md:hidden" style={{ gridTemplateColumns: CARTERA }}>
+              <span /><span>Crédito</span><span>Monto</span><span>Quién es</span><span>Garantía</span><span>Qué cobrás</span><span />
+            </div>
+            <div className="divide-y divide-white/10">
+              {visibles.length === 0 && <div className="px-5 py-8 text-center text-suave">No hay créditos en esta etapa.</div>}
+              {visibles.map((x) => {
+                const c = x.cotizacion!, o = x.oferta, bien = c.verificacion.filter((v) => v.estado === "ok").length, especie = c.especie ?? "novillo";
+                const situacion = dato(x, "Banco Central", "Situación"), vivo = x.paso === "activo";
+                return (
+                  <div key={x.id}>
+                    <div className="fila-m grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: CARTERA }}>
+                      <img src={fotoDe(x, yo?.campos)} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
+                      <div className="min-w-0">
+                        <div className="truncate text-lg font-semibold tracking-tight">{x.productor} <span className="font-normal text-suave">· N.° {x.id}</span></div>
+                        <div className="flex items-center gap-2 truncate text-sm text-suave"><span className={`size-1.5 shrink-0 rounded-full ${PUNTO[ESTADO[x.paso][1]]}`} /><span className="font-medium text-tinta">{x.paso === "enviado" ? "Para decidir" : ESTADO[x.paso][0]}</span> · {x.titulo}</div>
+                      </div>
+                      <div data-r="Monto">
+                        <div className="whitespace-nowrap text-lg font-semibold tabular-nums">$ {nf(c.total.pesos)}</div>
+                        <div className="whitespace-nowrap text-sm text-suave">{nf(c.total.kg)} kg de {especie}</div>
+                      </div>
+                      <div className="min-w-0" data-r="Quién es">
+                        <div className="truncate text-lg font-semibold">{situacion ? `Situación ${situacion}` : "Sin deudas informadas"}</div>
+                        <div className={`truncate text-sm ${bien === c.verificacion.length ? "text-suave" : "text-ambar"}`}>Banco Central · {bien} de {c.verificacion.length} fuentes en orden</div>
+                      </div>
+                      <div className="min-w-0" data-r="Garantía">
+                        <div className="truncate text-lg font-semibold">{nf(x.cantidad)} {x.unidad}</div>
+                        <div className="truncate text-sm">{vivo ? <GarantiaViva id={x.id} base={`cubre el ${c.garantia.cobertura} %`} /> : <span className="text-suave">{x.paso === "terminado" ? "liberada" : `cubre el ${c.garantia.cobertura} % del monto`}</span>}</div>
+                      </div>
+                      <div className="min-w-0" data-r="Qué cobrás">
+                        <div className="truncate text-lg font-semibold tabular-nums">{o ? (x.paso === "terminado" ? "Cobrado" : `${nf(o.cuotaKg)} kg`) : "A definir"}</div>
+                        <div className="truncate text-sm text-suave">{o ? (x.paso === "terminado" ? `${nf(o.totalKg)} kg de ${especie}` : `${vivo ? `${mes(cobro(x, 1))} · ` : ""}${o.tasa} % · ${o.plazoTexto}`) : `pide ${x.plazoTexto || `${x.plazo} ${x.plazoUnidad}`}`}</div>
+                      </div>
+                      <div className="flex items-center gap-2 justify-self-end max-md:flex-wrap">
+                        <button onClick={() => setAbierto(abiertoId === x.id ? null : x.id)} aria-expanded={abiertoId === x.id} className={`h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition active:scale-[0.97] ${x.paso === "enviado" && abiertoId !== x.id ? "bg-verde text-[#06201a] hover:brightness-110" : abiertoId === x.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>{x.paso === "enviado" ? "Decidir" : "Detalle"} <span className={`inline-block transition ${abiertoId === x.id ? "rotate-180" : ""}`}>⌄</span></button>
+                        {vivo && <Link href={`/presta/vivo?id=${x.id}`} className="flex h-10 items-center whitespace-nowrap rounded-full bg-verde px-4 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">En vivo →</Link>}
+                      </div>
+                    </div>
+                    {abiertoId === x.id && (
+                      <div className="entra space-y-5 border-t border-white/10 bg-black/20 px-5 pb-6 pt-5">
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                          <Cuadro r="Pide" v={`$ ${nf(c.total.pesos)}`} n={`${nf(c.total.kg)} kg de ${especie} · ${x.plazoTexto || `${x.plazo} ${x.plazoUnidad}`}`} />
+                          <Cuadro r="Garantía" v={`Cubre el ${c.garantia.cobertura} %`} n={c.garantia.que} tono={c.garantia.cobertura >= 100 ? "text-verde" : ""} />
+                          <Cuadro r="Banco Central" v={situacion ? `Situación ${situacion}` : "Sin deudas"} n={`${dato(x, "Banco Central", "Entidades") ?? "0"} entidades · ${dato(x, "ARCA", "Estado") ? `clave ${String(dato(x, "ARCA", "Estado")).toLowerCase()}` : "ARCA sin dato"}`} />
+                          <Cuadro r="Cotización" v={c.sello.ok ? "Sellada" : "Sin sello"} n={`${bien} de ${c.verificacion.length} fuentes · ${c.huella.slice(0, 10)}…`} />
+                        </div>
+                        {x.paso === "enviado" && <Decision p={x} />}
+                        {o && x.paso !== "enviado" && (
+                          <div>
+                            <Rotulo>Plan de cobros · en kilos de {especie}</Rotulo>
+                            <div className="mt-3 divide-y divide-white/10 border-y border-white/10">
+                              {Array.from({ length: o.cuotas }, (_, k) => (
+                                <div key={k} className="apila2 grid items-center gap-x-6 gap-y-1 py-2.5" style={{ gridTemplateColumns: "150px 1fr 1fr auto" }}>
+                                  <span className="font-mono text-xs uppercase tracking-wider text-suave">{o.cuotas > 1 ? `Cuota ${k + 1} de ${o.cuotas}` : "Pago único"}</span>
+                                  <span className="text-[15px] font-medium capitalize">{mes(cobro(x, k + 1))}</span>
+                                  <span className="text-[15px] font-medium tabular-nums">{nf(o.cuotaKg)} kg <span className="font-normal text-suave">· $ {nf(o.cuotaKg * c.novillo)}</span></span>
+                                  <span className={`font-mono text-[11px] uppercase tracking-wider ${x.paso === "terminado" ? "text-verde" : "text-suave"}`}>{x.paso === "terminado" ? "Cobrada" : x.paso === "aprobado" ? "Si acepta" : "Pendiente"}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <Ficha c={c} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </>
       )}
     </div>
