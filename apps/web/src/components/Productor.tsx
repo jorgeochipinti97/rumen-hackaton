@@ -6,6 +6,8 @@ import type { Campo, Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
 import { Conexiones } from "./Sistema";
+import { Sellos, Verificaciones } from "./Verificaciones";
+import { Segmento } from "./ds";
 import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
@@ -88,7 +90,10 @@ export function Inicio() {
                 <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
                 <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={<Reportando id={p.id} />} />
               </div>
-              <Link href={`/productor/creditos?id=${p.id}`} className="mt-6 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link>
+              <div className="mt-6 flex items-center justify-between gap-6">
+                <Link href={`/productor/creditos?id=${p.id}`} className="w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link>
+                <Sellos c={c} />
+              </div>
             </div>
           </article>
         );
@@ -132,20 +137,20 @@ export function Creditos() {
 
   return (
     <>
-      <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${Math.min(activos.length, 3)}, minmax(0, 1fr))` }}>
-        {activos.map((x) => (
-          <button key={x.id} onClick={() => setElegido(x.id)} className={`flex overflow-hidden rounded-2xl border text-left transition active:scale-[0.99] ${x.id === p.id ? "border-verde bg-verde/[0.07]" : "border-linea hover:border-white/30"}`}>
-            <img src={campoDe(x, yo?.campos)?.foto ?? "/img/ganado.jpg"} alt="" width={1200} height={700} className="h-32 w-44 shrink-0 object-cover" />
-            <div className="p-5">
-              <Rotulo>Crédito {x.id} · {x.cotizacion!.destino}</Rotulo>
-              <div className="mt-1 text-2xl font-semibold tracking-tight">{nf(x.cotizacion!.total.kg)} kg de novillo</div>
-              <p className="text-sm text-suave">{x.campo} · {x.oferta!.plazoTexto} al {x.oferta!.tasa} %</p>
-            </div>
-          </button>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <Rotulo>Créditos vigentes · {p.campo}</Rotulo>
+          <h1 className="mt-1 text-4xl font-semibold tracking-tighter">{p.titulo}</h1>
+          <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · {o.plazoTexto} al {o.tasa} % anual</p>
+        </div>
+        {activos.length > 1 && <Segmento opciones={activos.map((x) => [String(x.id), `Préstamo ${x.id} · ${x.unidad}`] as [string, string])} valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} />}
       </div>
 
       <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
+
+      <Tarjeta>
+        <Verificaciones c={c} />
+      </Tarjeta>
 
       <div className="grid grid-cols-[1fr_1.6fr] gap-5">
         <Tarjeta>

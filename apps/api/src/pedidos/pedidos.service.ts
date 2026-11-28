@@ -107,11 +107,22 @@ export class PedidosService implements OnApplicationBootstrap {
       dolar: DOLAR,
       fecha: new Date().toISOString(),
       verificacion: [
-        { fuente: 'Banco Central', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto },
-        ...(padron.configurado ? [{ fuente: 'ARCA', estado: padron.ok ? 'ok' : 'alerta', texto: padron.texto }] : []),
-        ...(renspa ? [{ fuente: 'SENASA', estado: 'ok', texto: `RENSPA ${renspa}, cargado en Rumen360` }] : []),
-        ...(imagen ? [{ fuente: 'Copernicus', estado: imagen.ok ? 'ok' : 'alerta', texto: imagen.texto }] : []),
-        ...(clima ? [{ fuente: 'NASA POWER', estado: clima.ok ? 'ok' : 'alerta', texto: clima.texto }] : []),
+        ...(padron.configurado
+          ? [{ fuente: 'ARCA', que: 'Padrón de contribuyentes', estado: padron.ok ? 'ok' : 'alerta', texto: padron.texto, datos: [{ rotulo: 'Razón social', valor: padron.nombre ?? '—' }, { rotulo: 'CUIT', valor: p.cuit }, { rotulo: 'Estado de la clave', valor: padron.estado ? padron.estado.charAt(0) + padron.estado.slice(1).toLowerCase() : '—' }] }]
+          : []),
+        {
+          fuente: 'Banco Central', que: 'Central de deudores', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto,
+          datos: deudas.entidades
+            ? [{ rotulo: 'Situación', valor: `${deudas.peorSituacion}${deudas.peorSituacion === 1 ? ' · normal' : ''}` }, { rotulo: 'Entidades', valor: String(deudas.entidades) }, { rotulo: 'Período', valor: deudas.periodo ? `${deudas.periodo.slice(4)}/${deudas.periodo.slice(0, 4)}` : '—' }]
+            : [{ rotulo: 'Resultado', valor: deudas.texto }],
+        },
+        ...(renspa ? [{ fuente: 'SENASA', que: 'Registro del establecimiento', estado: 'ok', texto: `RENSPA ${renspa}`, datos: [{ rotulo: 'RENSPA', valor: renspa }, { rotulo: 'Campo', valor: p.campo ?? '—' }, { rotulo: 'Origen del dato', valor: 'Rumen360' }] }] : []),
+        ...(imagen
+          ? [{ fuente: 'Copernicus', que: 'Sentinel-2 sobre el campo', estado: imagen.ok ? 'ok' : 'alerta', texto: imagen.texto, imagen: imagen.miniatura, datos: imagen.ok ? [{ rotulo: 'Última imagen clara', valor: imagen.fecha!.split('-').reverse().join('/') }, { rotulo: 'Nubosidad', valor: `${String(imagen.nubes).replace('.', ',')} %` }, { rotulo: 'Satélite', valor: String(imagen.satelite).replace('sentinel-', 'Sentinel-').toUpperCase().replace('SENTINEL', 'Sentinel') }] : [{ rotulo: 'Resultado', valor: imagen.texto }] }]
+          : []),
+        ...(clima
+          ? [{ fuente: 'NASA POWER', que: 'Clima del campo', estado: clima.ok ? 'ok' : 'alerta', texto: clima.texto, datos: clima.ok ? [{ rotulo: `Lluvia en ${clima.dias} días`, valor: `${clima.lluviaMm} mm` }, { rotulo: 'Temperatura media', valor: `${String(clima.tempMedia).replace('.', ',')} °C` }] : [{ rotulo: 'Resultado', valor: clima.texto }] }]
+          : []),
       ],
     };
     const huella = createHash('sha256').update(JSON.stringify(base)).digest('hex');

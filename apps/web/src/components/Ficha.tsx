@@ -1,6 +1,7 @@
 import type { Cotizacion } from "@/lib/api";
 import { nf } from "@/lib/api";
 import { Dato, Pastilla, Rotulo, Tarjeta } from "./ui";
+import { Verificaciones } from "./Verificaciones";
 
 export function Ficha({ c }: { c: Cotizacion }) {
   return (
@@ -28,22 +29,8 @@ export function Ficha({ c }: { c: Cotizacion }) {
         <Fila a="Dólar Banco Nación" b={`$ ${nf(c.dolar)}`} />
       </div>
 
-      <div className="mt-6 border-t border-linea pt-5">
-        <Rotulo>Verificación</Rotulo>
-        <ul className="mt-3 space-y-2">
-          {c.verificacion.map((v) => (
-            <li key={v.fuente} className="flex items-center gap-3 text-[15px]">
-              <Pastilla tono={v.estado === "ok" ? "verde" : "ambar"}>{v.estado === "ok" ? "Bien" : "Revisar"}</Pastilla>
-              <span className="w-36 text-suave">{v.fuente}</span>
-              <span>{v.texto}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-6 border-t border-linea pt-5">
-        <Rotulo>{c.sello.texto}</Rotulo>
-        <p className="mt-2 break-all font-mono text-xs text-suave">Huella SHA-256: {c.huella}</p>
+      <div className="mt-6 border-t border-linea pt-6">
+        <Verificaciones c={c} />
       </div>
     </Tarjeta>
   );

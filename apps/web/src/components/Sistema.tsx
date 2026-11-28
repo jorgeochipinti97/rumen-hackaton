@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { API_URL } from "@/lib/api";
 import { Pastilla, Rotulo, Tarjeta } from "./ui";
+import { LOGO, Logo } from "./Verificaciones";
 
 type Conexion = { nombre: string; tipo: string; para: string; estado: "ok" | "alerta" | "apagado"; detalle: string };
 const ESTADO = { ok: ["Conectado", "verde"], alerta: ["Revisar", "ambar"], apagado: ["Apagado", "gris"] } as const;
@@ -49,7 +50,7 @@ export function Conexiones() {
             <div className="font-mono text-xs uppercase tracking-wider text-suave">{c.tipo}</div>
             <Pastilla tono={ESTADO[c.estado][1]}>{ESTADO[c.estado][0]}</Pastilla>
           </div>
-          <div className="mt-2 text-2xl font-semibold tracking-tight">{c.nombre}</div>
+          <div className="mt-3 flex items-center gap-3">{LOGO[c.nombre] && <Logo fuente={c.nombre} medida="size-11" />}<div className="text-2xl font-semibold tracking-tight">{c.nombre}</div></div>
           <p className="mt-1 text-sm text-suave">{c.para}</p>
           <p className="mt-auto border-t border-white/10 pt-3 text-[15px] leading-snug">{c.detalle}</p>
         </article>

@@ -10,7 +10,7 @@ export type Cotizacion = {
   total: { pesos: number; usd: number; kg: number };
   garantia: { que: string; pesos: number; kg: number; cobertura: number };
   plazo: number; plazoTexto: string; pago: string; novillo: number; dolar: number; fecha: string;
-  verificacion: { fuente: string; estado: "ok" | "alerta"; texto: string }[];
+  verificacion: { fuente: string; que?: string; estado: "ok" | "alerta"; texto: string; imagen?: string; datos?: { rotulo: string; valor: string }[] }[];
   huella: string; sello: { ok: boolean; recibo: string | null; texto: string };
 };
 export type Pedido = {
