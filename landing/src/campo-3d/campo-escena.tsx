@@ -117,7 +117,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
   }, [datos]);
   const clima = useClimaDelCampo(centro, real);
   const [cielo, setCielo] = useState('');
-  const [sinMando, setSinMando] = useState(false);
+  const [sinMando, setSinMando] = useState(true);
   const [pista, setPista] = useState(true);
   const [sinGraficos, setSinGraficos] = useState(false);
 
@@ -244,7 +244,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
   // Los controles guardados se recuerdan; la ayuda se va sola.
   useEffect(() => {
     try {
-      if (localStorage.getItem(SIN_MANDO)) queueMicrotask(() => setSinMando(true));
+      if (localStorage.getItem(SIN_MANDO) === '') queueMicrotask(() => setSinMando(false));
     } catch {}
     const t = setTimeout(() => setPista(false), 6500);
     return () => clearTimeout(t);
