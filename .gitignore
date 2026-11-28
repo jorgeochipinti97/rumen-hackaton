@@ -18,3 +18,4 @@ next-env.d.ts
 arca-ticket.local.json
 .claude/
 *.local/
+.next-prod/

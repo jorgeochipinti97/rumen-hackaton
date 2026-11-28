@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+const API = process.env.NEXT_PUBLIC_API_URL ?? `${process.env.NEXT_PUBLIC_BASE ?? ""}/api`;
 
 export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo" | "terminado";
 export type Cotizacion = {

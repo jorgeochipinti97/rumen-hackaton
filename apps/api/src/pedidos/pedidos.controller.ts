@@ -12,7 +12,7 @@ export class PedidosController {
   @Get('productor') productor() {
     const yo = perfil();
     const { animales, ...cuenta } = yo;
-    return { ...cuenta, campos: yo.campos.map((c) => ({ ...c, foto: `/api/fotos/campo/${c.id}` })) };
+    return { ...cuenta, campos: yo.campos.map((c) => ({ ...c, foto: `${process.env.BASE_PUBLICA ?? ''}/api/fotos/campo/${c.id}` })) };
   }
   @Post() crear(@Body() dto: CrearPedidoDto) { return this.pedidos.crear(dto); }
   @Post(':id/cotizar') cotizar(@Param('id', ParseIntPipe) id: number) { return this.pedidos.cotizar(id); }
