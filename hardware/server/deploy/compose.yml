@@ -11,6 +11,12 @@ services:
     build: .
     image: aleph-demo
     restart: unless-stopped
+    # Renode's UART socket stays bound to a dead client when the server container is replaced:
+    # restart Renode with the server so the console/uplink link comes back.
+    depends_on:
+      server:
+        condition: service_started
+        restart: true
     working_dir: /app/firmware/caravana/renode
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
@@ -27,7 +33,6 @@ services:
   server:
     image: aleph-demo
     restart: unless-stopped
-    depends_on: [renode]
     working_dir: /app/server
     command: python -u server.py
     env_file: .env

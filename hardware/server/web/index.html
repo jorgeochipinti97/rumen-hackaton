@@ -146,7 +146,8 @@
 const KIND = "{{KIND}}", VELXIO = "{{VELXIO_URL}}";
 const $ = id => document.getElementById(id);
 const nf = (v, d = 1) => Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR");
+const TZ = { timeZone: "America/Argentina/Buenos_Aires", hour12: false };
+const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR", TZ);
 const TONE = { segura: "ok", tranquila: "ok", riesgosa: "warn", "en movimiento": "warn", insegura: "bad", fiebre: "bad", "falla de sensor": "bad" };
 let readings = [];   // newest first
 let lastGood = null;
@@ -192,7 +193,7 @@ function render() {
     $("sig").className = "sig " + (ok ? "ok" : "bad");
     $("sigmark").textContent = ok ? "✓" : "✗";
     $("sigtitle").textContent = ok ? "Firma verificada · ECDSA P-256" : "Firma inválida · lectura descartada como garantía";
-    $("sigdetail").textContent = `equipo ${last.device} · lectura ${last.seq} (${new Date(last.seq * 1000).toLocaleString("es-AR")}) · recibida ${hhmmss(last.ts)}`;
+    $("sigdetail").textContent = `equipo ${last.device} · lectura ${last.seq} (${new Date(last.seq * 1000).toLocaleString("es-AR", TZ)}) · recibida ${hhmmss(last.ts)}`;
   }
   $("rows").innerHTML = readings.slice(0, 15).map(r => {
     const d = r.data, cells = KIND === "sonda"
