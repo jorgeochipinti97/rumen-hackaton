@@ -90,10 +90,11 @@ export function Inicio() {
                 <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
                 <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={<Reportando id={p.id} />} />
               </div>
-              <div className="mt-6 flex items-center justify-between gap-6">
-                <Link href={`/productor/creditos?id=${p.id}`} className="w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link>
+              <div className="mt-6">
+                <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Lo que se verificó para darte este préstamo</div>
                 <Sellos c={c} />
               </div>
+              <div className="mt-6"><Link href={`/productor/creditos?id=${p.id}`} className="w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link></div>
             </div>
           </article>
         );
