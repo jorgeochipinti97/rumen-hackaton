@@ -227,7 +227,7 @@ def monitor_drain(s: socket.socket):
     try:
         while (d := s.recv(4096)):
             txt = ANSI.sub("", d.decode(errors="replace")).strip()
-            if txt:
+            if "rror" in txt or "xception" in txt:
                 print("[monitor]", txt.replace("\n", " | ")[:300], flush=True)
     except OSError:
         pass
@@ -247,7 +247,8 @@ def monitor_send(lines: list[str]):
                     mon_sock.sendall(b'mach set "caravana"\n')
                 mon_sock.sendall(("\n".join(lines) + "\n").encode())
                 return
-            except OSError:
+            except OSError as e:
+                print(f"[cmd] monitor reconnect ({e})", flush=True)
                 if mon_sock:
                     mon_sock.close()
                 mon_sock = None
@@ -260,6 +261,7 @@ def renode_cmd(action: str) -> bool:
         return False
     last_cmd = time.time()
     monitor_send(CMDS[action])
+    print(f"[cmd] {action}", flush=True)
     if action == "mover":  # a burst of movement, then the cow settles
         threading.Timer(4, renode_cmd_unthrottled, ("quieta",)).start()
     publish("console", {"line": f"[monitor] {action}"})
