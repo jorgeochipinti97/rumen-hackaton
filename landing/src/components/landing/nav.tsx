@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { IsoRumen } from "@/components/asesor/iso-rumen";
 
 // La isla de vidrio del home de rumen360 (components/landing/nav.tsx): misma
 // entrada (la cápsula se abre desde el centro y cada pieza hace foco), mismo
-// vidrio (`.cristal` en globals.css). Acá está siempre: arriba del 3D también.
+// vidrio (`.cristal` en globals.css). Como allá, aparece recién al bajar: arriba
+// manda la barra del Campo 3D, y dos barras apiladas no.
 const EASE = [0.16, 1, 0.3, 1] as const;
 const LINKS = [
   { href: "#campo", label: "El campo" },
@@ -26,6 +27,12 @@ function foco(orden: number) {
 export function LandingNav() {
   const [abierto, setAbierto] = useState(false);
   const [encima, setEncima] = useState<string | null>(null);
+  const { scrollY } = useScroll();
+  const [bajo, setBajo] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const tope = window.innerHeight * 0.75;
+    setBajo((antes) => (antes ? y > tope - 80 : y > tope));
+  });
 
   useEffect(() => {
     if (!abierto) return;
@@ -36,10 +43,13 @@ export function LandingNav() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <header className="pointer-events-none fixed inset-x-0 top-2 z-[80] px-2 sm:px-4">
+      <AnimatePresence>
+      {bajo && (
+      <motion.header key="isla" className="pointer-events-none fixed inset-x-0 top-2 z-[80] px-2 sm:px-4">
         <motion.div
           initial={{ clipPath: "inset(0% 44% 0% 44% round 999px)", opacity: 0, filter: "blur(12px)", scale: 0.96 }}
           animate={{ clipPath: "inset(0% 0% 0% 0% round 999px)", opacity: 1, filter: "blur(0px)", scale: 1 }}
+          exit={{ clipPath: "inset(0% 44% 0% 44% round 999px)", opacity: 0, scale: 0.96, transition: { duration: 0.5, ease: [0.65, 0, 0.35, 1], delay: 0.1 } }}
           transition={{ duration: 0.75, ease: EASE }}
           className="cristal cristal-verde pointer-events-auto relative isolate mx-auto grid h-14 max-w-[1180px] grid-cols-[1fr_auto_1fr] items-center overflow-hidden rounded-full px-2"
         >
@@ -71,7 +81,7 @@ export function LandingNav() {
             ))}
           </nav>
 
-          <a href="#campo" aria-label="Rumen TAC — inicio" className="col-start-2 flex items-center gap-2.5 justify-self-center rounded-full px-2 py-1 transition-opacity hover:opacity-80">
+          <a href="#campo" aria-label="Rumen360 — inicio" className="col-start-2 flex items-center gap-2.5 justify-self-center rounded-full px-2 py-1 transition-opacity hover:opacity-80">
             <motion.span
               className="block"
               initial={{ rotate: -90, scale: 0.5, opacity: 0, filter: "blur(6px)" }}
@@ -89,9 +99,6 @@ export function LandingNav() {
             >
               RUMEN
             </motion.span>
-            <motion.span {...foco(2)} className="rounded-md bg-[#e0a84a] px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.16em] text-[#1c1a12]">
-              TAC
-            </motion.span>
           </a>
 
           <div className="col-start-3 flex items-center gap-1 justify-self-end">
@@ -102,7 +109,7 @@ export function LandingNav() {
                 rel="noreferrer"
                 className="flex items-center gap-1 rounded-full px-3.5 py-2 text-sm text-[var(--text-2)] transition-colors hover:bg-[var(--surface-up)] hover:text-[var(--text)]"
               >
-                Ingresar a Rumen <ArrowUpRight className="h-3.5 w-3.5" />
+                Ingresar <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </motion.div>
             <motion.div {...foco(5)} className="hidden sm:block">
@@ -125,7 +132,9 @@ export function LandingNav() {
             </motion.div>
           </div>
         </motion.div>
-      </header>
+      </motion.header>
+      )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {abierto && (
