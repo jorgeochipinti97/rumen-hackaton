@@ -49,6 +49,9 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.chips span{font-family:'Geist Mono',monospace;font-size:14px;color:#4ee3a2;border:1px solid rgba(78,227,162,.45);border-radius:99px;padding:5px 12px;background:rgba(78,227,162,.06)}
 .prc{position:absolute;left:104px;right:104px;top:372px;height:540px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.prc .g{padding:0;display:flex;flex-direction:column;overflow:hidden}.prc .hp{height:270px;flex:none}.prc .bd{padding:28px 36px 30px;display:flex;flex-direction:column;flex:1}.prc .num{font-size:64px;white-space:nowrap}.prc .num small{font-size:.44em;letter-spacing:-.02em;font-weight:500;color:rgba(237,243,238,.6)}.prc h3{font-size:30px;margin-top:auto}.prc p{font-size:21px;margin-top:8px;color:rgba(237,243,238,.7)}.prc .gra{border-color:rgba(78,227,162,.55);background:rgba(78,227,162,.08)}.prc .gra .num{color:#4ee3a2}.prc .kn{margin-top:12px;font-size:27px;font-weight:600;letter-spacing:-.03em;color:#4ee3a2}
 .qrc{position:absolute;right:104px;top:226px;padding:34px 38px 34px;background:rgba(255,255,255,.04)}.qrc .qq{display:flex;gap:38px;margin-top:22px}.qrc .qq>div{width:214px}.qrc img{display:block;width:214px;height:214px;border-radius:16px}.qrc b{display:block;margin-top:18px;font-size:25px;font-weight:600;color:#fff;letter-spacing:-.025em}.qrc span{display:block;margin-top:6px;font-family:'Geist Mono',monospace;font-size:14px;color:rgba(237,243,238,.62);white-space:nowrap}
+.tapa{background:#0a1f17}.tapa::before{display:none}.tapa::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,26,20,.98) 0%,rgba(8,26,20,.93) 34%,rgba(8,26,20,.55) 62%,rgba(8,26,20,.18) 100%),linear-gradient(0deg,rgba(8,26,20,.96) 0%,rgba(8,26,20,.5) 26%,rgba(8,26,20,0) 52%),linear-gradient(180deg,rgba(8,26,20,.7) 0%,rgba(8,26,20,0) 26%),url(stock/ganado.jpg) 60% 70%/cover}.tapa .in{z-index:1}
+.tt1{margin-top:118px}.tt1 h1{font-size:236px;letter-spacing:-.07em;line-height:.9}.tt1 h1 span{color:#4ee3a2}.tt1 .sig{margin-top:30px;font-size:50px;font-weight:500;letter-spacing:-.04em;color:rgba(237,243,238,.92)}.tt1 .sig b{color:#4ee3a2;font-weight:600}.tt1 p{margin-top:28px;font-size:32px;line-height:1.35;color:#fff;font-weight:500;letter-spacing:-.025em}.tt1 p i{font-style:normal;font-weight:400;color:rgba(237,243,238,.72)}
+.pie1{position:absolute;left:104px;right:104px;bottom:72px;display:flex;align-items:flex-end;justify-content:space-between}.pie1 .de span{display:block;font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.6);margin-bottom:14px}.pie1 .de img{display:block;height:52px}.pie1 .eqs{display:flex;gap:18px}.pie1 .eqs .g{display:flex;align-items:center;gap:18px;padding:14px 28px 14px 14px;background:rgba(8,26,20,.62);border-color:rgba(255,255,255,.2)}.pie1 .eqs i{display:block;width:84px;height:84px;border-radius:12px;background:#777 center/170% no-repeat}.pie1 .eqs b{display:block;font-size:25px;font-weight:600;color:#fff;letter-spacing:-.03em}.pie1 .eqs span{display:block;margin-top:6px;font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:#4ee3a2}
 .lgr{display:flex;gap:7px;zoom:.74}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
 .kv.ing{grid-template-columns:118px 1fr;padding:10px 0;gap:16px}.kv.ing span{font-size:13.5px}.kv.ing p{font-size:19px;line-height:1.36;color:rgba(237,243,238,.72)}.kv.ing b{color:#fff;font-weight:500}.pipe{display:flex;align-items:center;margin-top:16px}.pipe .nd{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.01em;color:rgba(237,243,238,.9);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 13px;white-space:nowrap;background:rgba(255,255,255,.03)}.pipe .nd.on{border-color:#4ee3a2;color:#06201a;background:#4ee3a2}.pipe i{flex:1;height:1px;background:rgba(255,255,255,.3);position:relative;min-width:14px}.pipe i::after{content:'';position:absolute;right:0;top:-4px;border-left:7px solid rgba(255,255,255,.5);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:18px;padding:13px 0;border-top:1px solid rgba(255,255,255,.1);align-items:baseline}.kv span{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:rgba(237,243,238,.5)}.kv p{font-size:22px;line-height:1.34;color:rgba(237,243,238,.88)}.fl{position:relative}.fl::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:1px;background:rgba(255,255,255,.3)}.fl::after{content:'';position:absolute;right:6px;top:50%;margin-top:-5px;border-left:9px solid rgba(255,255,255,.5);border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -74,14 +77,20 @@ FONDO = '<div class="b b1"></div><div class="b b2"></div><div class="b b3"></div
 
 def top(n, t): return f'<div class="top"><span><b>{n}</b>&nbsp;&nbsp;{t}</span><span>Rumen TAC · Trazabilidad Apta Crédito</span></div>'
 
-S1 = f'''<div class="s portada">
-<div class="horizonte"></div><div class="horizonte h2"></div><div class="brillo"></div>
-<div class="in" style="display:flex;flex-direction:column">
+S1 = f'''<div class="s tapa">
+<div class="in">
   <div class="top"><span class="g pill"><span class="dot"></span>Aleph Hackathon Rosario · Track Finanzas</span><span>28 · 11 · 2026</span></div>
-  <div style="margin-top:120px">
-    <div class="et" style="font-size:20px">Trazabilidad Apta Crédito</div>
-    <h1 style="font-size:230px;letter-spacing:-.065em;line-height:.92;margin-top:24px">Rumen <span style="color:#4ee3a2">TAC</span></h1>
-    <div class="sub" style="margin-top:40px;font-size:40px;color:#fff;font-weight:500;letter-spacing:-.03em">Crédito al ritmo del campo.</div><div class="sub" style="margin-top:10px;font-size:30px;color:rgba(237,243,238,.7)">Hacienda y grano, a la vista de quien presta.</div>
+  <div class="tt1">
+    <h1>Rumen <span>TAC</span></h1>
+    <div class="sig"><b>T</b>razabilidad <b>A</b>pta <b>C</b>rédito</div>
+    <p>Crédito al ritmo del campo.<br><i>Hacienda y grano, a la vista de quien presta.</i></p>
+  </div>
+  <div class="pie1">
+    <div class="de"><span>Un producto de</span><img src="logos/rumen360.png"></div>
+    <div class="eqs">
+      <div class="g"><i style="background-image:url(renders/caravana.png)"></i><div><b>Caravana inteligente</b><span>Mide la hacienda</span></div></div>
+      <div class="g"><i style="background-image:url(renders/sonda-cabezal.png)"></i><div><b>Sonda de silobolsa</b><span>Mide el grano</span></div></div>
+    </div>
   </div>
 </div></div>'''
 
