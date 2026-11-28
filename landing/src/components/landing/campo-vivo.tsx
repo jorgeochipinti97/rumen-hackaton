@@ -51,7 +51,7 @@ export function CampoVivo() {
 
   return (
     // `transform` hace que los `fixed` de la escena queden adentro de esta sección.
-    <section ref={caja} id="campo" aria-label="Campo en 3D" className="relative isolate h-[88svh] min-h-[560px] sm:h-[100svh] sm:min-h-[600px] overflow-hidden bg-[#0f1813] [transform:translateZ(0)]">
+    <section ref={caja} id="campo" aria-label="Campo en 3D" className="relative isolate h-[88svh] min-h-[560px] sm:h-[100svh] sm:min-h-[520px] overflow-hidden bg-[#0f1813] [transform:translateZ(0)]">
       <QueryClientProvider client={cliente}>
         <CampoEscena
           datos={forma}
