@@ -4,7 +4,7 @@
   GET  /events        SSE: readings (+ caravana Zephyr console lines)
   GET  /api/latest    last readings from DB
   POST /cmd           caravana only: {"action": "mover"|"fiebre"|"normal"} -> Renode monitor
-  GET  /proyecto.zip  Velxio project for this kind, with a freshly provisioned device (new key, pubkey -> DB)
+  GET  /proyecto      Velxio project (.zip) for this kind, with a freshly provisioned device (new key, pubkey -> DB)
   GET  /              page; kind from Host (silobolsa.* / caravana.*) or ?k=sonda|caravana
 
 Caravana link: Renode uart0 (tcp 3456) lines "UP <eui> <hex>" are uplinks; uart1 (tcp 3457) gets 1 Hz NMEA.
@@ -307,7 +307,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
         if path == "/events":
             return self.sse()
-        if path == "/proyecto.zip":
+        if path == "/proyecto":  # no extension: CDNs cache *.zip by default, and every download must be a new key
             global last_zip
             if time.time() - last_zip < 3:  # each download is a new device row: keep it human-paced
                 return self.send(429, {"error": "esperá unos segundos"})
@@ -317,6 +317,7 @@ class H(BaseHTTPRequestHandler):
             print(f"provisioned {kind} {eui} (Velxio project)", flush=True)
             self.send_response(200)
             self.send_header("Content-Type", "application/zip")
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Disposition", f'attachment; filename="{kind}-{eui[-6:]}.zip"')
             self.send_header("Content-Length", str(len(z)))
             self.end_headers()
