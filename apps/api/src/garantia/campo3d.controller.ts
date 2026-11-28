@@ -5,7 +5,8 @@ import { join } from 'node:path';
 
 const CAPA = `
 ;(() => {
-  let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null;
+  let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null, meta = null, meta0 = 0;
+  const ir = (x, z, dx, dy, dz) => { meta = { t: new THREE.Vector3(x, 0, z), p: new THREE.Vector3(x + dx, dy, z + dz) }; };
   const estilo = document.createElement('style');
   estilo.textContent = 'body>*:not(canvas):not(script):not(.tac){display:none!important}.tac{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:500 12px ui-monospace,monospace;color:#fff;background:rgba(6,20,15,.88);border:1px solid #4ee3a2;border-radius:9px;padding:6px 11px;text-align:center;line-height:1.35}';
   document.head.appendChild(estilo);
@@ -50,7 +51,7 @@ const CAPA = `
   const limpiar = () => {
     marcas.forEach((m) => { scene.remove(m.aro, m.haz); m.rotulo.remove(); });
     bolsas.forEach((b) => { scene.remove(b.g); b.rotulo.remove(); });
-    marcas = []; bolsas = [];
+    marcas = []; bolsas = []; meta = null;
   };
   const aplicar = () => {
     if (!ultimo || !window.__listo) return;
@@ -61,11 +62,10 @@ const CAPA = `
     (ultimo.animales || []).forEach((a, k) => {
       const m = marcas[k] || (marcas[k] = nueva());
       const sitio = enCampo(a.lat, a.lon);
-      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.x = sitio.x; m.an.y = sitio.y; } volar(m.an.x, m.an.y, 30); }
+      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.x = sitio.x; m.an.y = sitio.y; } ir(m.an.x, -m.an.y, 16, 13, 24); }
       m.sitio = sitio;
       if (m.estado !== a.estado) {
         if (a.estado === 'en movimiento' && !sitio) { m.an.tx = m.an.x + 18; m.an.ty = m.an.y + 12; m.an.vel = Math.max(m.an.vel || 0, 1.1); }
-        if (m.estado) volar(m.an.x, m.an.y, 26);
         m.estado = a.estado;
       }
       const c = color(a); m.aro.material.color.set(c); m.haz.material.color.set(c); m.rotulo.style.borderColor = hex(c);
@@ -79,7 +79,7 @@ const CAPA = `
         const sitio = enCampo(x.lat, x.lon);
         if (sitio) bolsas[k].g.position.set(sitio.x, 0, -sitio.y - k * 9);
         const donde = bolsas[k].g.position;
-        if (k === 0) setTimeout(() => { vuelo = { desde: controls.target.clone(), hasta: new THREE.Vector3(donde.x, 0, donde.z), posDesde: camera.position.clone(), posHasta: new THREE.Vector3(donde.x + 52, 34, donde.z + 70), t: -0.25 }; }, 400);
+        if (k === 0) ir(donde.x, donde.z, 46, 30, 62);
       }
       const b = bolsas[k], c = x.senal ? color(x) : 0x9aa5a0;
       b.haz.material.color.set(c); b.rotulo.style.borderColor = hex(c);
@@ -100,18 +100,21 @@ const CAPA = `
     const n = $('nombres');
     if (n && n.checked) { n.checked = false; n.dispatchEvent(new Event('change')); }
     controls.enablePan = false; controls.minDistance = 10; controls.maxDistance = 150;
+    const dt = Math.min((t - (meta0 || t)) / 1000, 0.5); meta0 = t;
+    const f = 1 - Math.exp(-dt * 2.6), g = 1 - Math.exp(-dt * 5);
+    if (meta) { vuelo = null; controls.target.lerp(meta.t, f); camera.position.lerp(meta.p, f); if (camera.position.distanceTo(meta.p) < 0.8) meta = null; }
     const s = marcas[0] && marcas[0].an;
-    if (s && !vuelo) {
-      const dx = (s.x - controls.target.x) * 0.08, dz = (-s.y - controls.target.z) * 0.08;
+    if (s && !vuelo && !meta) {
+      const dx = (s.x - controls.target.x) * g, dz = (-s.y - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
-    if (!s && bolsas[0] && !vuelo) {
-      const dx = (bolsas[0].g.position.x - controls.target.x) * 0.08, dz = (bolsas[0].g.position.z - controls.target.z) * 0.08;
+    if (!s && bolsas[0] && !vuelo && !meta) {
+      const dx = (bolsas[0].g.position.x - controls.target.x) * g, dz = (bolsas[0].g.position.z - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
     for (const m of marcas) {
       if (!m.an) continue;
-      if (m.sitio) { m.an.tx = m.sitio.x; m.an.ty = m.sitio.y; m.an.x += (m.sitio.x - m.an.x) * 0.04; m.an.y += (m.sitio.y - m.an.y) * 0.04; }
+      if (m.sitio) { m.an.tx = m.sitio.x; m.an.ty = m.sitio.y; m.an.x += (m.sitio.x - m.an.x) * g * 0.5; m.an.y += (m.sitio.y - m.an.y) * g * 0.5; }
       m.aro.position.set(m.an.x, 0.15, -m.an.y); m.haz.position.set(m.an.x, 0, -m.an.y);
       m.aro.scale.setScalar(1 + Math.sin(t / (m.fiebre ? 110 : 330)) * (m.fiebre ? 0.25 : 0.08));
       ubicar(m.rotulo, m.an.x, 3.4, -m.an.y);
