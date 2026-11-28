@@ -8,7 +8,7 @@ const PROVINCIAS = [
   "Santiago del Estero", "Tierra del Fuego", "Tucumán", "Otro país",
 ];
 
-const campo = "min-h-12 w-full rounded-xl border border-borde bg-tarjeta px-4 text-base outline-none transition focus:border-acento";
+const campo = "min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-base outline-none transition focus:border-[var(--green)]";
 
 export function FormReserva() {
   const [estado, setEstado] = useState<"listo" | "enviando" | "ok" | "error">("listo");
@@ -36,15 +36,15 @@ export function FormReserva() {
 
   if (estado === "ok") {
     return (
-      <div className="rounded-2xl border border-acento bg-tarjeta p-6">
-        <p className="font-display text-2xl font-bold">Listo, quedaste en la lista.</p>
-        <p className="mt-2 text-suave">Te escribimos por WhatsApp antes de marzo para armar tu kit. Sin pagar nada ahora.</p>
+      <div className="rounded-2xl border border-[var(--green)] bg-[var(--surface)] p-6">
+        <p className="font-[family-name:var(--font-display)] text-2xl font-bold">Listo, quedaste en la lista.</p>
+        <p className="mt-2 text-[var(--text-2)]">Te escribimos por WhatsApp antes de marzo para armar tu kit. Sin pagar nada ahora.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={enviar} className="grid gap-4 rounded-2xl border border-borde bg-tarjeta p-5 sm:p-6">
+    <form onSubmit={enviar} className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
       <input type="text" name="web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <label className="grid gap-1.5">
         <span className="text-sm font-semibold">Nombre</span>
@@ -63,7 +63,7 @@ export function FormReserva() {
               type="button"
               onClick={() => setProduce(o)}
               aria-pressed={produce === o}
-              className={`min-h-12 rounded-xl border px-2 font-semibold transition active:scale-[0.98] ${produce === o ? "border-acento bg-acento text-acento-texto" : "border-borde"}`}
+              className={`min-h-12 rounded-xl border px-2 font-semibold transition active:scale-[0.98] ${produce === o ? "border-[var(--green)] bg-[var(--green)] text-white" : "border-[var(--border)]"}`}
             >
               {o}
             </button>
@@ -85,15 +85,15 @@ export function FormReserva() {
           </select>
         </label>
       </div>
-      {estado === "error" && <p className="rounded-xl bg-alerta/10 p-3 text-sm text-alerta">{error}</p>}
+      {estado === "error" && <p className="rounded-xl bg-[var(--red)]/10 p-3 text-sm text-[var(--red)]">{error}</p>}
       <button
         type="submit"
         disabled={estado === "enviando"}
-        className="min-h-12 rounded-full bg-acento px-6 font-display text-lg font-bold text-acento-texto transition active:scale-[0.98] disabled:opacity-60"
+        className="min-h-12 rounded-full bg-[var(--green)] px-6 font-[family-name:var(--font-display)] text-lg font-bold text-white transition active:scale-[0.98] disabled:opacity-60"
       >
         {estado === "enviando" ? "Guardando…" : "Reservar mi lugar"}
       </button>
-      <p className="text-center text-xs text-suave">No pagás nada ahora. Te contactamos por WhatsApp.</p>
+      <p className="text-center text-xs text-[var(--text-2)]">No pagás nada ahora. Te contactamos por WhatsApp.</p>
     </form>
   );
 }

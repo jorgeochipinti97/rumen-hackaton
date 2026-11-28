@@ -8,16 +8,16 @@ import type { Seleccion } from "./Campo3D";
 // three.js pesa: baja recién cuando el productor entra al campo.
 const Campo3D = dynamic(() => import("./Campo3D"), {
   ssr: false,
-  loading: () => <div className="grid h-full place-items-center font-mono text-sm text-suave">Cargando el campo…</div>,
+  loading: () => <div className="grid h-full place-items-center font-mono text-sm text-[var(--text-2)]">Cargando el campo…</div>,
 });
 
 const n = (v: number, d = 1) => v.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 function Dato({ label, valor, alerta }: { label: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-borde py-2 last:border-0">
-      <dt className="text-sm text-suave">{label}</dt>
-      <dd className={`font-mono text-sm font-semibold tabular-nums ${alerta ? "text-alerta" : ""}`}>{valor}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border)] py-2 last:border-0">
+      <dt className="text-sm text-[var(--text-2)]">{label}</dt>
+      <dd className={`font-mono text-sm font-semibold tabular-nums ${alerta ? "text-[var(--red)]" : ""}`}>{valor}</dd>
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function Simulacion() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-borde bg-[linear-gradient(180deg,#cfe0ea_0%,#e8efe4_60%)] sm:aspect-[16/10] dark:bg-[linear-gradient(180deg,#14303f_0%,#0f2419_70%)]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[var(--border)] bg-[linear-gradient(180deg,#cfe0ea_0%,#e8efe4_60%)] sm:aspect-[16/10] dark:bg-[linear-gradient(180deg,#14303f_0%,#0f2419_70%)]">
         {adentro ? (
           <Campo3D alerta={alerta} seleccion={seleccion} onSeleccion={setSeleccion} />
         ) : (
@@ -59,9 +59,9 @@ export function Simulacion() {
             className="group absolute inset-0 grid place-items-center p-6 text-center"
           >
             <span className="grid gap-3">
-              <span className="font-display text-2xl font-bold sm:text-3xl">Un campo de verdad, con datos en vivo</span>
-              <span className="mx-auto max-w-sm text-suave">4 potreros, 42 animales con caravana, 5 medidores de metano y 4 silobolsas con sonda.</span>
-              <span className="mx-auto mt-2 inline-flex min-h-11 items-center rounded-full bg-acento px-6 font-semibold text-acento-texto transition group-active:scale-[0.98]">
+              <span className="font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">Un campo de verdad, con datos en vivo</span>
+              <span className="mx-auto max-w-sm text-[var(--text-2)]">4 potreros, 42 animales con caravana, 5 medidores de metano y 4 silobolsas con sonda.</span>
+              <span className="mx-auto mt-2 inline-flex min-h-11 items-center rounded-full bg-[var(--green)] px-6 font-semibold text-white transition group-active:scale-[0.98]">
                 Entrar al campo
               </span>
             </span>
@@ -75,14 +75,14 @@ export function Simulacion() {
       </div>
 
       <aside className="grid content-start gap-4">
-        <div className="rounded-2xl border border-borde bg-tarjeta p-5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           {animal && (() => {
             const l = lecturaAnimal(animal, t, alerta);
             return (
               <>
-                <p className="font-mono text-xs uppercase tracking-wider text-suave">Caravana inteligente</p>
-                <h3 className="mt-1 font-display text-xl font-bold">{animal.caravana}</h3>
-                <p className="text-sm text-suave">
+                <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-2)]">Caravana inteligente</p>
+                <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold">{animal.caravana}</h3>
+                <p className="text-sm text-[var(--text-2)]">
                   {animal.categoria} · {animal.raza} · {animal.kg} kg
                 </p>
                 <dl className="mt-3">
@@ -100,9 +100,9 @@ export function Simulacion() {
             const l = lecturaBolsa(bolsa, t, alerta);
             return (
               <>
-                <p className="font-mono text-xs uppercase tracking-wider text-suave">Sonda de silobolsa</p>
-                <h3 className="mt-1 font-display text-xl font-bold">{bolsa.id}</h3>
-                <p className="text-sm text-suave">
+                <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-2)]">Sonda de silobolsa</p>
+                <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold">{bolsa.id}</h3>
+                <p className="text-sm text-[var(--text-2)]">
                   {bolsa.grano} · {bolsa.toneladas} t
                 </p>
                 <dl className="mt-3">
@@ -114,17 +114,17 @@ export function Simulacion() {
               </>
             );
           })()}
-          {!animal && !bolsa && <p className="text-suave">Tocá una vaca o una silobolsa para ver lo que mide.</p>}
+          {!animal && !bolsa && <p className="text-[var(--text-2)]">Tocá una vaca o una silobolsa para ver lo que mide.</p>}
         </div>
 
-        <div className="rounded-2xl border border-borde bg-fondo-2 p-5">
-          <p className="font-mono text-xs uppercase tracking-wider text-suave">Lo que ve quien presta</p>
-          <p className="mt-2 font-display text-lg font-bold leading-snug">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-up)] p-5">
+          <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-2)]">Lo que ve quien presta</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold leading-snug">
             {vivos} de {ANIMALES.length} animales vivos y en el campo · {bolsasOk} de {BOLSAS.length} bolsas sin riesgo
           </p>
-          <p className="mt-1 text-sm text-suave">Cada lectura va firmada por el equipo. Se actualiza solo, todos los días.</p>
+          <p className="mt-1 text-sm text-[var(--text-2)]">Cada lectura va firmada por el equipo. Se actualiza solo, todos los días.</p>
           {alerta && (
-            <p className="mt-3 rounded-xl bg-alerta/10 p-3 text-sm text-alerta">
+            <p className="mt-3 rounded-xl bg-[var(--red)]/10 p-3 text-sm text-[var(--red)]">
               Aviso por WhatsApp: «{BOLSA_ALERTA}: el CO2 subió a más de 6 %. Revisala hoy.» · «{VACA_ALERTA} está quieta hace 4 horas.»
             </p>
           )}
@@ -134,7 +134,7 @@ export function Simulacion() {
           type="button"
           onClick={simularAlerta}
           disabled={!adentro}
-          className="min-h-11 rounded-full border border-borde px-5 font-semibold transition hover:border-acento active:scale-[0.98] disabled:opacity-50"
+          className="min-h-11 rounded-full border border-[var(--border)] px-5 font-semibold transition hover:border-[var(--green)] active:scale-[0.98] disabled:opacity-50"
         >
           {alerta ? "Volver a la normalidad" : "Simular una alerta"}
         </button>

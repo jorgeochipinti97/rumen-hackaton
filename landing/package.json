@@ -11,10 +11,14 @@
   "dependencies": {
     "@react-three/drei": "10.7.6",
     "@react-three/fiber": "9.3.0",
+    "clsx": "2.1.1",
+    "framer-motion": "12.35.2",
+    "lucide-react": "0.400.0",
     "next": "15.5.4",
     "postgres": "3.4.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "tailwind-merge": "2.3.0",
     "three": "0.180.0"
   },
   "devDependencies": {

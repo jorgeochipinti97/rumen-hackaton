@@ -1,54 +1,167 @@
+/* Tokens, entradas y utilidades copiados de rumen360 (apps/web/src/app/globals.css).
+   Si cambian allá, se cambian acá: la landing tiene que verse Rumen. */
 @import "tailwindcss";
 
-/* Tokens: oscuro = el del pitch (verde campo + menta); claro = crema Rumen. */
-:root {
-  --fondo: #f4efe4;
-  --fondo-2: #ebe4d4;
-  --tarjeta: #fbf8f1;
-  --texto: #0f2a1d;
-  --suave: #4f5e52;
-  --borde: #d9d0bd;
-  --acento: #1f6b3e;
-  --acento-texto: #f4efe4;
-  --paja: #a86f1c;
-  --alerta: #b3401f;
-  --cielo: #dfe9e4;
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-up: var(--surface-up);
+  --color-border: var(--border);
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes lift-in {
+  from { transform: translateY(14px); }
+  to   { transform: none; }
+}
+
+@keyframes pulse-once {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+@layer base {
   :root {
-    --fondo: #0a1a12;
-    --fondo-2: #0f2419;
-    --tarjeta: #12291d;
-    --texto: #eef3ec;
-    --suave: #9fb3a5;
-    --borde: #1f3a2b;
-    --acento: #4fd88f;
-    --acento-texto: #0a1a12;
-    --paja: #e0a94a;
-    --alerta: #f08a63;
-    --cielo: #0f2419;
+    /* ── Rumen360 Design System — Light Mode (Campo) ─────────────── */
+    --bg:           #f5f2eb;
+    --surface:      #fdfbf7;
+    --surface-up:   #ece8df;
+    --border:       #d4cfc3;
+    --border-focus: #22c55e40;
+
+    --green:        #1a9a45;
+    --green-hover:  #15803d;
+    --green-dim:    #e8f0e5;
+    --green-muted:  #c2d4bc;
+
+    --text:         #2c2822;
+    --text-2:       #4a4538;
+    --text-3:       #7a7468;
+    --text-4:       #1a9a45;
+    --text-dim:     #b0aa9c;
+
+    --lime:         #5a8a0d;
+    --amber:        #c47d10;
+    --red:          #c43c3c;
+    --emerald:      #059669;
+
+    /* ── Banda oscura ("ink") ─────────────────────────────────────────
+       Existe en los DOS temas y siempre es oscura. No es un color más:
+       es lo que le da peso a la página en modo claro.
+
+       El home venía siendo una sucesión de secciones todas sobre `--bg`
+       crema — sin un solo corte de valor de arriba a abajo. Eso es lo
+       que se lee como "muy blanca, no me dice nada": no falta color,
+       falta CONTRASTE entre secciones.
+
+       Se declara como token propio y no como `--surface` oscura porque
+       en modo oscuro `--bg` ya es oscuro y la banda tiene que seguir
+       diferenciándose: por eso en `.dark` el ink es MÁS oscuro que el
+       fondo, no más claro.
+
+       Los textos sobre ink tienen su propia escala (`--on-ink-*`): los
+       `--text-*` del tema claro son casi negros y sobre ink no se leen.
+       Verificado a 4.5:1 — `--on-ink-dim` sobre `--ink` da 5.1:1. */
+    --ink:          #1c1f16;
+    --ink-2:        #262a1e;
+    --ink-border:   #3a3f2e;
+    --on-ink:       #f2efe4;
+    --on-ink-2:     #cfcdbe;
+    --on-ink-dim:   #8e9082;
+    /* El verde del tema claro (#1a9a45) sobre ink queda casi negro.
+       Sobre oscuro se usa el claro, igual que en el tema oscuro. */
+    --on-ink-green: #4ade80;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* ── Rumen360 Design System — Dark Mode (Campo nocturno) ──────── */
+    --bg:           #1a1c16;
+    --surface:      #22241e;
+    --surface-up:   #2c2e26;
+    --border:       #3a3c32;
+    --border-focus: #22c55e40;
+
+    --green:        #22c55e;
+    --green-hover:  #1ea34a;
+    --green-dim:    #1a2c18;
+    --green-muted:  #2a4226;
+
+    --text:         #f0ece4;
+    --text-2:       #d4cfc4;
+    --text-3:       #a8a296;
+    --text-4:       #4ade80;
+    --text-dim:     #4a4c42;
+
+    --lime:         #a3e635;
+    --amber:        #f0b429;
+    --red:          #f87171;
+    --emerald:      #34d399;
+
+    /* Acá el ink es MÁS oscuro que `--bg` (#1a1c16). Si fuera más claro
+       sería una "surface" y la banda dejaría de leerse como un corte:
+       en oscuro la profundidad se gana hundiendo, no elevando. */
+    --ink:          #101208;
+    --ink-2:        #1a1d13;
+    --ink-border:   #33372a;
+    --on-ink:       #f0ece4;
+    --on-ink-2:     #cbc7ba;
+    --on-ink-dim:   #8b8d7e;
+    --on-ink-green: #4ade80;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--green-muted);
+    color: var(--text);
   }
 }
-
-@theme inline {
-  --color-fondo: var(--fondo);
-  --color-fondo-2: var(--fondo-2);
-  --color-tarjeta: var(--tarjeta);
-  --color-texto: var(--texto);
-  --color-suave: var(--suave);
-  --color-borde: var(--borde);
-  --color-acento: var(--acento);
-  --color-acento-texto: var(--acento-texto);
-  --color-paja: var(--paja);
-  --color-alerta: var(--alerta);
-  --font-display: var(--font-jakarta);
-  --font-sans: var(--font-dm);
-  --font-mono: var(--font-mono-jb);
+/** Entrada estándar: sube y aparece. */
+@utility rise-in {
+  animation: rise-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-html { scroll-behavior: smooth; }
-body {
-  background: var(--fondo);
-  color: var(--texto);
-  font-family: var(--font-dm), system-ui, sans-serif;
+/**
+ * Entrada del titular: SÓLO se mueve, nunca arranca transparente.
+ *
+ * El h1 es el elemento más grande de la primera pantalla, o sea el candidato
+ * a LCP. Chrome no cuenta como pintado un elemento en `opacity: 0`, así que
+ * animarle la opacidad le suma a la métrica todo lo que dure la animación —
+ * se ve igual de lindo y mide medio segundo peor. Moviéndolo sin
+ * transparencia, el LCP se registra en el primer frame.
+ */
+@utility lift-in {
+  animation: lift-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Sin capa (`@layer`) a propósito: las reglas sin capa le ganan a las
+   utilidades de Tailwind, que sí están en una. Así esto pisa lo de arriba sin
+   pelear con especificidad. */
+@media (prefers-reduced-motion: reduce) {
+  /* No se apaga la entrada: se le saca el desplazamiento, que es lo que
+     marea. Un fundido no dispara sensibilidad vestibular. */
+  .rise-in { animation-name: fade-in; animation-duration: 0.4s; }
+  .lift-in { animation: none; }
 }

@@ -245,7 +245,7 @@ export default function Campo3D({ alerta, seleccion, onSeleccion }: Props) {
           </mesh>
           <Alambrado {...p} />
           <Html position={[p.x - p.ancho / 2 + 5, 0.2, p.z - p.largo / 2 + 2]} center distanceFactor={55} zIndexRange={[5, 0]}>
-            <span className="whitespace-nowrap font-display text-[13px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">
+            <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-[13px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,.6)]">
               {p.nombre} · {p.uso}
             </span>
           </Html>
