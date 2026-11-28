@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "author": "Ritmo del campo",
+  "editor": "wokwi",
+  "parts": [
+    { "id": "esp", "type": "board-esp32-devkit-c-v4", "left": 0, "top": 0, "attrs": {} },
+    { "id": "gas1", "type": "wokwi-gas-sensor", "left": -260, "top": 20, "attrs": { "ppm": "400" } },
+    { "id": "r1", "type": "wokwi-resistor", "left": 200, "top": 180, "attrs": { "value": "220" } },
+    { "id": "led1", "type": "wokwi-led", "left": 300, "top": 150, "attrs": { "color": "green", "label": "Eructo" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "gas1:VCC", "esp:5V", "red", [] ],
+    [ "gas1:GND", "esp:GND.1", "black", [] ],
+    [ "gas1:AOUT", "esp:34", "orange", [] ],
+    [ "esp:4", "r1:1", "green", [] ],
+    [ "r1:2", "led1:A", "green", [] ],
+    [ "led1:C", "esp:GND.1", "black", [] ]
+  ]
+}

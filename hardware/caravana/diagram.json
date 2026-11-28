@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "Ritmo del campo",
+  "editor": "wokwi",
+  "parts": [
+    { "id": "esp", "type": "board-esp32-devkit-c-v4", "left": 0, "top": 0, "attrs": {} },
+    { "id": "imu1", "type": "wokwi-mpu6050", "left": 220, "top": 20, "attrs": {} },
+    { "id": "r1", "type": "wokwi-resistor", "left": 200, "top": 180, "attrs": { "value": "220" } },
+    { "id": "led1", "type": "wokwi-led", "left": 300, "top": 150, "attrs": { "color": "yellow", "label": "Actividad" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "imu1:VCC", "esp:3V3", "red", [] ],
+    [ "imu1:GND", "esp:GND.1", "black", [] ],
+    [ "imu1:SDA", "esp:21", "blue", [] ],
+    [ "imu1:SCL", "esp:22", "orange", [] ],
+    [ "esp:4", "r1:1", "green", [] ],
+    [ "r1:2", "led1:A", "green", [] ],
+    [ "led1:C", "esp:GND.1", "black", [] ]
+  ]
+}

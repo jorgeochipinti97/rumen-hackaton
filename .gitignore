@@ -1,0 +1,12 @@
+.env
+.env.*
+*.local.md
+*.pem
+*.key
+*.crt
+*.p12
+node_modules/
+__pycache__/
+TASKS.md
+SESSION.md
+.DS_Store
