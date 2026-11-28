@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Campo, Pedido } from "@/lib/api";
-import { hora, nf, useAccion, useGarantia, usePedidos, usePerfil } from "@/lib/api";
+import { esp, hora, nf, useAccion, useGarantia, usePedidos, usePerfil, useReglas } from "@/lib/api";
 import { Garantia, Vivo3D } from "./Garantia";
 import { Conexiones } from "./Sistema";
 import { Sellos, Verificaciones } from "./Verificaciones";
@@ -52,6 +52,7 @@ export function Inicio() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
   const aceptar = useAccion<number>((id) => `/pedidos/${id}/aceptar`);
+  const { data: reglas } = useReglas();
   const [ver, setVer] = useState<number | null | undefined>(undefined);
   const [tipo, setTipo] = useState("todos");
   const [estado, setEstado] = useState("todos");
@@ -62,7 +63,8 @@ export function Inicio() {
 
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
   const todos = pedidos ?? [];
-  const esGrano = (p: Pedido) => ["grano", "sembrar"].includes(p.destino);
+  const regla = (p: Pedido) => reglas?.destinos[p.destino];
+  const esGrano = (p: Pedido) => regla(p)?.categoria === "grano";
   const meses = (p: Pedido) => (p.oferta?.plazo ?? p.plazo) * (p.plazoUnidad === "años" ? 12 : 1);
   const rango = (p: Pedido) => (fin(p) ? 2 : p.paso === "activo" ? 1 : 0);
   const campos = [...new Set(todos.map((p) => p.campo ?? ""))].filter(Boolean);
@@ -95,8 +97,8 @@ export function Inicio() {
         <>
           <div className="vidrio grid divide-white/10 rounded-[26px] max-md:divide-y md:grid-cols-3 md:divide-x">
             <div className="p-6"><Dato rotulo="Préstamos vigentes" valor={activos.length} nota={`en ${new Set(activos.map((p) => p.campo)).size} campos`} /></div>
-            <div className="p-6"><Dato rotulo="Te prestaron" valor={`${nf(activos.reduce((s, p) => s + p.cotizacion!.total.kg, 0))} kg`} nota={`$ ${nf(activos.reduce((s, p) => s + p.cotizacion!.total.pesos, 0))} · en kilos de novillo`} /></div>
-            <div className="p-6"><Dato rotulo="Falta devolver" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg * p.oferta!.cuotas, 0))} kg`} nota={`próximo pago: ${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} /></div>
+            <div className="p-6"><Dato rotulo="Te prestaron" valor={`$ ${nf(activos.reduce((s, p) => s + p.cotizacion!.total.pesos, 0))}`} nota="hacienda en kilos de novillo · grano en kilos de soja" /></div>
+            <div className="p-6"><Dato rotulo="Falta devolver" valor={`$ ${nf(activos.reduce((s, p) => s + p.oferta!.totalKg * p.cotizacion!.novillo, 0))}`} nota={`a precio de hoy · próximos pagos: $ ${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg * p.cotizacion!.novillo, 0))}`} /></div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -116,7 +118,8 @@ export function Inicio() {
               {visibles.length === 0 && <div className="px-5 py-8 text-center text-suave">Ningún préstamo coincide con esos filtros.</div>}
               {visibles.map((p) => {
                 const c = p.cotizacion, o = p.oferta, dado = otorgado(p) && !!c && !!o;
-                const kg = c ? c.total.kg : Math.round((p.cantidad * p.precio) / NOVILLO);
+                const kg = c ? c.total.kg : Math.round((p.cantidad * p.precio) / (regla(p)?.precio ?? NOVILLO));
+                const de = c ? esp(c) : regla(p)?.especie ?? "novillo";
                 return (
                   <div key={p.id}>
                     <div className="fila-m grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: COLUMNAS }}>
@@ -126,7 +129,7 @@ export function Inicio() {
                         <div className="flex items-center gap-2 truncate text-sm text-suave"><span className={`size-1.5 shrink-0 rounded-full ${COLOR[ESTADO[p.paso][1]]}`} /><span className={otorgado(p) ? "" : "font-medium text-tinta"}>{ESTADO[p.paso][0]}</span> · N.° {p.id} · {p.campo}</div>
                       </div>
                       <div data-r="Monto">
-                        <div className="text-lg font-semibold tabular-nums">{nf(kg)} kg</div>
+                        <div className="whitespace-nowrap text-lg font-semibold tabular-nums">{nf(kg)} kg <span className="text-sm font-normal text-suave">de {de}</span></div>
                         <div className="text-sm tabular-nums text-suave">$ {nf(c ? c.total.pesos : p.cantidad * p.precio)}</div>
                       </div>
                       {dado ? (
@@ -161,7 +164,7 @@ export function Inicio() {
                         {!dado && (
                           <div>
                             <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Cómo viene tu solicitud</div>
-                            {p.paso === "aprobado" && o && <p className="mb-3 text-lg">Te ofrecen pagar <b className="font-semibold">{nf(o.cuotaKg)} kg de novillo</b> {o.cuotas > 1 ? "por año" : "al final"}, a {o.plazoTexto}, al {o.tasa} % anual.</p>}
+                            {p.paso === "aprobado" && o && <p className="mb-3 text-lg">Te ofrecen pagar <b className="font-semibold">{nf(o.cuotaKg)} kg de {de}</b> {o.cuotas > 1 ? "por año" : "al final"}, a {o.plazoTexto}, al {o.tasa} % anual.</p>}
                             <Linea pedido={p} />
                           </div>
                         )}
@@ -212,13 +215,13 @@ export function Creditos() {
         <div className="apila grid items-end gap-8" style={{ gridTemplateColumns: "1.15fr 1fr" }}>
           <div>
             <Rotulo>Te prestaron</Rotulo>
-            <div className="mt-2 text-4xl md:text-6xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-3xl font-medium text-suave">de novillo</span></div>
-            <div className="mt-2 text-xl text-suave"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo de novillo · dólar $ {nf(c.dolar)}</div>
+            <div className="mt-2 text-4xl md:text-6xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-3xl font-medium text-suave">de {esp(c)}</span></div>
+            <div className="mt-2 text-xl text-suave"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo de {esp(c)} · dólar $ {nf(c.dolar)}</div>
           </div>
           <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-            <Dato rotulo="Tasa" valor={`${o.tasa} % anual`} nota="en kilos de novillo" />
+            <Dato rotulo="Tasa" valor={`${o.tasa} % anual`} nota={`en kilos de ${esp(c)}`} />
             <Dato rotulo="Plazo" valor={o.plazoTexto} nota={`${fin(p) ? "terminó" : "termina"} en ${vence(p, o.cuotas)}`} />
-            <Dato rotulo={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={`$ ${nf(o.cuotaKg * c.novillo)} al novillo de hoy`} />
+            <Dato rotulo={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={`$ ${nf(o.cuotaKg * c.novillo)} a precio de hoy`} />
             <Dato rotulo="Devolvés en total" valor={`${nf(o.totalKg)} kg`} nota={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
           </div>
         </div>
@@ -234,7 +237,7 @@ export function Creditos() {
       <Tarjeta>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
-            <Rotulo>Plan de pagos · en kilos de novillo</Rotulo>
+            <Rotulo>Plan de pagos · en kilos de {esp(c)}</Rotulo>
             <div className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">Devolviste {nf(o.cuotaKg * pagadas(p))} de {nf(o.cuotaKg * o.cuotas)} kg</div>
           </div>
           <div className="text-right text-suave">{fin(p) ? "Terminó en" : "Termina en"} <b className="font-medium text-tinta">{vence(p, o.cuotas)}</b> · {o.plazoTexto} al {o.tasa} % anual</div>
@@ -245,7 +248,7 @@ export function Creditos() {
             <div key={k} className="apila2 grid items-center gap-x-6 gap-y-1 py-3" style={{ gridTemplateColumns: "140px 1fr 1fr auto" }}>
               <span className="font-mono text-xs uppercase tracking-wider text-suave">{o.cuotas > 1 ? `Cuota ${k + 1} de ${o.cuotas}` : "Pago único"}</span>
               <span className="text-[15px] font-medium">{vence(p, k + 1)}</span>
-              <span className="text-[15px] font-medium tabular-nums">{nf(o.cuotaKg)} kg <span className="font-normal text-suave">· $ {nf(o.cuotaKg * NOVILLO)} al novillo de hoy</span></span>
+              <span className="text-[15px] font-medium tabular-nums">{nf(o.cuotaKg)} kg <span className="font-normal text-suave">· $ {nf(o.cuotaKg * c.novillo)} a precio de hoy</span></span>
               <span className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider ${k < pagadas(p) ? "text-verde" : k === pagadas(p) ? "text-ambar" : "text-suave"}`}><span className={`size-1.5 rounded-full ${k < pagadas(p) ? "bg-verde" : k === pagadas(p) ? "bg-ambar" : "bg-white/30"}`} />{k < pagadas(p) ? "Pagada" : k === pagadas(p) ? "Próxima" : "Pendiente"}</span>
             </div>
           ))}
@@ -371,10 +374,11 @@ function PanelVivo({ p }: { p: Pedido }) {
         {vista === "credito" && (
           <>
             <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Te prestaron</div>
-            <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-lg font-medium text-white/65">de novillo</span></div>
-            <div className="mt-1 text-[15px] text-white/70"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo · dólar $ {nf(c.dolar)}</div>
+            <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-lg font-medium text-white/65">de {esp(c)}</span></div>
+            <div className="mt-1 text-[15px] text-white/70"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo</div>
+            <div className="text-xs text-white/60">{c.mercado ?? "Novillo en Cañuelas"}</div>
             <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <Ficha2 r="Tasa" v={`${o.tasa} % anual`} n="en kilos de novillo" />
+              <Ficha2 r="Tasa" v={`${o.tasa} % anual`} n={`en kilos de ${esp(c)}`} />
               <Ficha2 r="Plazo" v={o.plazoTexto} n={`termina en ${vence(p, o.cuotas)}`} />
               <Ficha2 r={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} v={`${nf(o.cuotaKg)} kg`} n={`$ ${nf(o.cuotaKg * c.novillo)} hoy`} />
               <Ficha2 r="Devolvés en total" v={`${nf(o.totalKg)} kg`} n={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
@@ -393,7 +397,7 @@ function PanelVivo({ p }: { p: Pedido }) {
             <div className="text-4xl font-semibold tracking-tighter tabular-nums">{nf(o.cuotaKg * pagadas(p))} <span className="text-lg font-medium text-white/65">de {nf(o.totalKg)} kg</span></div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-verde" style={{ width: `${(pagadas(p) / o.cuotas) * 100}%` }} /></div>
             <div className="mt-2 text-sm text-white/70">{pagadas(p)} de {o.cuotas} {o.cuotas > 1 ? "cuotas" : "pago"} · termina en {vence(p, o.cuotas)}</div>
-            <div className={sub}>Plan de pagos · en kilos de novillo</div>
+            <div className={sub}>Plan de pagos · en kilos de {esp(c)}</div>
             <ul className="divide-y divide-white/10 border-y border-white/10">
               {Array.from({ length: o.cuotas }, (_, k) => (
                 <li key={k} className="flex items-center justify-between gap-3 py-2.5">
@@ -432,6 +436,7 @@ export function Solicitar() {
   const router = useRouter();
   const { data: yo } = usePerfil();
   const [id, setId] = useState<string | null>(null);
+  const { data: reglas } = useReglas();
   const [f, setF] = useState({ campoId: 0, cantidad: 10, precio: 2500000, plazo: 5, kit: true });
   const crear = useAccion<typeof f & { destino: string }>(() => "/pedidos", (v) => v);
   if (!yo) return <Hueco alto="h-[520px]" />;
@@ -458,7 +463,9 @@ export function Solicitar() {
   const monto = f.cantidad * f.precio;
   const kitUsd = d.kit ? 318 + (d.kit === "sondas" ? 127 : 64) * f.cantidad : 0;
   const conKit = !!d.kit && f.kit;
-  const totalKg = Math.round(monto / NOVILLO) + (conKit ? Math.round((kitUsd * DOLAR) / NOVILLO) : 0);
+  const regla = reglas?.destinos[d.id];
+  const porKilo = regla?.precio ?? NOVILLO;
+  const totalKg = Math.round(monto / porKilo) + (conKit ? Math.round((kitUsd * DOLAR) / porKilo) : 0);
 
   return (
     <>
@@ -502,7 +509,7 @@ export function Solicitar() {
 
         <Tarjeta realce className="flex h-fit flex-col">
           <Rotulo>Tu solicitud</Rotulo>
-          <div className="mt-4 text-4xl md:text-5xl font-semibold tracking-tighter">{nf(totalKg)}<span className="ml-2 text-2xl text-suave">kg de novillo</span></div>
+          <div className="mt-4 text-4xl md:text-5xl font-semibold tracking-tighter">{nf(totalKg)}<span className="ml-2 text-2xl text-suave">kg de {regla?.especie ?? "novillo"}</span></div>
           <ul className="my-6 space-y-2.5 text-[15px]">
             <li className="flex justify-between"><span className="text-suave">{nf(f.cantidad)} {d.unidad}</span><span>$ {nf(monto)}</span></li>
             {d.kit && <li className="flex justify-between"><span className="text-suave">Kit de equipos</span><span>{conKit ? `USD ${nf(kitUsd)}` : "No"}</span></li>}

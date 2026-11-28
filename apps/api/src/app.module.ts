@@ -1,3 +1,4 @@
+import { ReglasController } from './reglas.controller';
 import { Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 import { PedidosController } from './pedidos/pedidos.controller';
@@ -17,7 +18,7 @@ import { AgenteController } from './agente/agente.controller';
 import { ConexionesController } from './conexiones.controller';
 
 @Module({
-  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController, ConexionesController],
+  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController, ConexionesController, ReglasController],
   providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService, SentinelService, ArcaService, Herramientas],
 })
 export class AppModule {}

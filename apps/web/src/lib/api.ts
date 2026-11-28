@@ -9,7 +9,7 @@ export type Cotizacion = {
   hacienda: { pesos: number; kg: number }; kit: { usd: number; pesos: number; kg: number };
   total: { pesos: number; usd: number; kg: number };
   garantia: { que: string; pesos: number; kg: number; cobertura: number };
-  plazo: number; plazoTexto: string; pago: string; novillo: number; dolar: number; fecha: string;
+  plazo: number; plazoTexto: string; pago: string; novillo: number; especie?: string; mercado?: string; dolar: number; fecha: string;
   verificacion: { fuente: string; que?: string; estado: "ok" | "alerta"; texto: string; imagen?: string; datos?: { rotulo: string; valor: string }[] }[];
   huella: string; sello: { ok: boolean; recibo: string | null; texto: string };
 };
@@ -46,4 +46,7 @@ export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => un
 }
 
 export const nf = (n: number, d = 0) => n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+export type Reglas = { dolar: number; destinos: Record<string, { nombre: string; categoria: "hacienda" | "grano"; especie: string; precio: number; mercado: string }> };
+export const useReglas = () => useQuery({ queryKey: ["reglas"], queryFn: () => pedir<Reglas>("/reglas"), staleTime: Infinity });
+export const esp = (c?: { especie?: string } | null) => c?.especie ?? "novillo";
 export const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });

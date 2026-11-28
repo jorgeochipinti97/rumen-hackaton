@@ -74,7 +74,7 @@ export function Tac() {
         <>
           <Indicadores
             foto="/img/ganado.jpg"
-            principal={{ rotulo: "Monto otorgado", valor: `$ ${nf(suma(otorgados, (x) => x.cotizacion?.total.pesos ?? 0))}`, nota: `${nf(suma(otorgados, (x) => x.cotizacion?.total.kg ?? 0))} kg de novillo` }}
+            principal={{ rotulo: "Monto otorgado", valor: `$ ${nf(suma(otorgados, (x) => x.cotizacion?.total.pesos ?? 0))}`, nota: "hacienda en kilos de novillo · grano en kilos de soja" }}
             resto={[
               { rotulo: "Solicitudes abiertas", valor: abiertos.length, nota: porHacer.length ? `${porHacer.length} para verificar o mandar` : "Ninguna espera tu paso", tono: porHacer.length ? "ambar" : undefined },
               { rotulo: "Créditos otorgados", valor: otorgados.length, nota: rechazados.length ? `${rechazados.length} rechazados` : "Activos" },
@@ -125,7 +125,7 @@ function Decision({ p }: { p: Pedido }) {
   return (
     <>
       <div className="flex flex-wrap items-end gap-4">
-        <label className="text-sm text-suave">Tasa anual, en kg de novillo (%)<br /><input className={entrada} type="number" min={0} step="any" value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
+        <label className="text-sm text-suave">Tasa anual, en kg de {p.cotizacion?.especie ?? "novillo"} (%)<br /><input className={entrada} type="number" min={0} step="any" value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
         <label className="text-sm text-suave">Plazo ({p.plazoUnidad})<br /><input className={entrada} type="number" min={1} max={24} value={plazo} onChange={(e) => setPlazo(+e.target.value)} /></label>
         <div className="ml-auto flex gap-2">
           <Boton tono="rojo" onClick={() => resolver.mutate(false)} disabled={resolver.isPending}>Rechazar</Boton>
@@ -174,11 +174,11 @@ export function Presta() {
         <>
           <Indicadores
             foto="/img/ternero.jpg"
-            principal={{ rotulo: "Capital prestado", valor: nf(suma(cartera, (x) => x.cotizacion?.total.kg ?? 0)), unidad: "kg de novillo", nota: `$ ${nf(suma(cartera, (x) => x.cotizacion?.total.pesos ?? 0))}` }}
+            principal={{ rotulo: "Capital prestado", valor: `$ ${nf(suma(cartera, (x) => x.cotizacion?.total.pesos ?? 0))}`, nota: "hacienda en kilos de novillo · grano en kilos de soja" }}
             resto={[
-              { rotulo: "Próximos cobros", valor: nf(cuotaKg), unidad: "kg", nota: cuotaKg ? `$ ${nf(cuotaPesos)} al novillo de la cotización` : "Sin créditos vigentes" },
+              { rotulo: "Próximos cobros", valor: `$ ${nf(cuotaPesos)}`, nota: cuotaKg ? "al precio de cada cotización" : "Sin créditos vigentes" },
               { rotulo: "Créditos vigentes", valor: cartera.length, nota: `${nf(suma(cartera, (x) => x.cantidad))} cabezas en garantía` },
-              { rotulo: "En evaluación", valor: decidir.length, nota: decidir.length ? `${nf(suma(decidir, (x) => x.cotizacion?.total.kg ?? 0))} kg de novillo pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
+              { rotulo: "En evaluación", valor: decidir.length, nota: decidir.length ? `$ ${nf(suma(decidir, (x) => x.cotizacion?.total.pesos ?? 0))} pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
             ]}
           />
 

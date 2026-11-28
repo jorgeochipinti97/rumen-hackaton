@@ -107,7 +107,7 @@ export function Fila({ p, foto, estado, elegido, onElegir, extra, children }: {
         <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             {c ? (
-              <div className="text-2xl font-semibold tabular-nums tracking-tight">{nf(c.total.kg)} <span className="text-base font-medium text-suave">kg de novillo</span></div>
+              <div className="text-2xl font-semibold tabular-nums tracking-tight">{nf(c.total.kg)} <span className="text-base font-medium text-suave">kg de {c.especie ?? "novillo"}</span></div>
             ) : (
               <div className="text-2xl font-semibold tracking-tight text-suave">Sin cotizar</div>
             )}

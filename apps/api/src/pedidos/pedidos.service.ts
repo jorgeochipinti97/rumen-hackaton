@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
@@ -6,8 +7,8 @@ import { BfaService } from '../integraciones/bfa.service';
 import { NasaService } from '../integraciones/nasa.service';
 import { SentinelService } from '../integraciones/sentinel.service';
 import { ArcaService } from '../integraciones/arca.service';
-import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, SONDA_USD, aKilos } from '../mercado';
-import { DESTINOS } from '../destinos';
+import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, SONDA_USD } from '../mercado';
+import { DESTINOS, reglaDe } from '../destinos';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
 import { perfil } from '../perfil';
 
@@ -19,6 +20,18 @@ export class PedidosService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     try {
+      for (const v of await this.db.pedido.findMany({ where: { cotizacion: { not: Prisma.DbNull } } })) {
+        const c = v.cotizacion as any;
+        if (!c || c.especie) continue;
+        const o = v.oferta as any;
+        const r = reglaDe(v.destino);
+        if (r.precio !== NOVILLO) {
+          for (const k of ['hacienda', 'kit', 'total', 'garantia']) c[k].kg = Math.round(c[k].pesos / r.precio);
+          if (o) { o.cuotaKg = Math.round((o.cuotaKg * NOVILLO) / r.precio); o.totalKg = o.cuotaKg * o.cuotas; }
+        }
+        c.novillo = r.precio; c.especie = r.especie; c.categoria = r.categoria; c.mercado = r.mercado;
+        await this.db.pedido.update({ where: { id: v.id }, data: { cotizacion: c, ...(o ? { oferta: o } : {}) } });
+      }
       if (!(await this.db.pedido.count())) {
       const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 1, precio: 2500000, plazo: 5, kit: true });
       await this.cotizar(id);
@@ -102,6 +115,7 @@ export class PedidosService implements OnApplicationBootstrap {
     const kitUsd = !p.kit || !d.kit ? 0 : ANTENA_USD + (d.kit === 'grano' ? SONDA_USD : CARAVANA_USD) * p.cantidad;
     const kit = kitUsd * DOLAR;
     const total = hacienda + kit;
+    const aKilos = (pesos: number) => Math.round(pesos / reglaDe(p.destino).precio);
     const base = {
       cuit: p.cuit,
       productor: p.productor,
@@ -115,7 +129,10 @@ export class PedidosService implements OnApplicationBootstrap {
       plazo: p.plazo,
       plazoTexto: p.plazoTexto,
       pago: d.pago,
-      novillo: NOVILLO,
+      novillo: reglaDe(p.destino).precio,
+      especie: reglaDe(p.destino).especie,
+      categoria: reglaDe(p.destino).categoria,
+      mercado: reglaDe(p.destino).mercado,
       dolar: DOLAR,
       fecha: new Date().toISOString(),
       verificacion: [
@@ -158,7 +175,7 @@ export class PedidosService implements OnApplicationBootstrap {
     const cuotas = anual ? plazo : 1;
     const cuotaKg = Math.round(anual ? (i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo) : capital * (1 + (i * plazo) / 12));
     const plazoTexto = `${plazo} ${p.plazoUnidad}`;
-    return this.pasar(id, 'aprobado', 'Prestamista', `Aprobó: ${tasa} % anual en kilos de novillo, a ${plazoTexto}`, {
+    return this.pasar(id, 'aprobado', 'Prestamista', `Aprobó: ${tasa} % anual en kilos de ${reglaDe(p.destino).especie}, a ${plazoTexto}`, {
       oferta: { tasa, plazo, plazoTexto, cuotas, cuotaKg, totalKg: cuotaKg * cuotas },
     });
   }
