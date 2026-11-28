@@ -13,12 +13,13 @@ export class AgenteController {
     return { disponible: !!process.env.ANTHROPIC_API_KEY, herramientas: HERRAMIENTAS.map((h) => ({ nombre: h.name, que: h.description })) };
   }
 
-  @Post() async charlar(@Body('mensajes') mensajes: Turno[] = []) {
+  @Post() async charlar(@Body('mensajes') mensajes: Turno[] = [], @Body('rol') rol = 'productor') {
     if (!process.env.ANTHROPIC_API_KEY) throw new ServiceUnavailableException('Falta cargar ANTHROPIC_API_KEY en apps/api/.env');
     const cliente = new Anthropic();
     const historia: Anthropic.Beta.BetaMessageParam[] = mensajes.slice(-12).map((m) => ({ role: m.rol === 'usuario' ? 'user' : 'assistant', content: m.texto }));
     const usadas: string[] = [];
-    const sistema = `Sos el agente de Rumen TAC (Trazabilidad Apta Crédito). Hablás con ${perfil().nombre}, productor ganadero, o con su prestamista. Respondé en español rioplatense, en dos o tres oraciones, con los números que devuelven las herramientas. Escribí texto plano, sin asteriscos ni markdown. Las horas de las herramientas vienen en UTC: pasalas a hora argentina (UTC-3) y no menciones UTC. Los montos van en kilos de novillo. Si una herramienta no devuelve un dato, decilo: nunca inventes lecturas, montos ni estados.`;
+    const quien = rol === 'prestamista' ? `Hablás con el prestamista (banco o privado) que le prestó a ${perfil().nombre}: tratalo de vos, hablale de su cartera, sus cobros y el estado de las garantías, y empezá por estado_garantias cuando pregunte cómo están.` : `Hablás con ${perfil().nombre}, productor ganadero.`;
+    const sistema = `Sos el agente de Rumen TAC (Trazabilidad Apta Crédito). ${quien} Respondé en español rioplatense, en dos o tres oraciones, con los números que devuelven las herramientas. Escribí texto plano, sin asteriscos ni markdown. Las horas de las herramientas vienen en UTC: pasalas a hora argentina (UTC-3) y no menciones UTC. Los montos van en kilos de novillo. Si una herramienta no devuelve un dato, decilo: nunca inventes lecturas, montos ni estados.`;
     try {
       for (let vuelta = 0; vuelta < 6; vuelta++) {
         const r = await cliente.beta.messages.create({

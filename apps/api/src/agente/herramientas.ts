@@ -14,6 +14,7 @@ export type Herramienta = { name: string; description: string; input_schema: { t
 const credito = { credito: { type: 'integer', description: 'Número del crédito. Si falta, se usa el último vigente.' } };
 
 export const HERRAMIENTAS: Herramienta[] = [
+  { name: 'estado_garantias', description: 'Estado de la garantía de todos los créditos vigentes de la cartera: equipos reportando, lecturas, avisos, cuánto falta cobrar y cuándo es el próximo cobro. Es la consulta del prestamista.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'listar_creditos', description: 'Lista los créditos del productor con su estado, categoría (hacienda o grano), monto en kilos de novillo o de soja según la categoría, plazo, tasa y próxima cuota.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'leer_caravana', description: 'Última lectura firmada de las caravanas de un crédito de hacienda: número oficial del animal, temperatura, estado y avisos.', input_schema: { type: 'object', properties: credito, additionalProperties: false } },
   { name: 'leer_sonda', description: 'Última lectura de las sondas de silobolsa de un crédito de grano: CO2, humedad, estado y avisos.', input_schema: { type: 'object', properties: credito, additionalProperties: false } },
@@ -59,6 +60,23 @@ export class Herramientas {
     switch (nombre) {
       case 'listar_creditos':
         return (await this.db.pedido.findMany({ orderBy: { id: 'asc' } })).map((p) => ({ credito: p.id, destino: p.titulo, campo: p.campo, estado: p.paso, categoria: reglaDe(p.destino).categoria, se_mide_en: `kilos de ${reglaDe(p.destino).especie}`, monto_kg: (p.cotizacion as any)?.total?.kg ?? null, monto_pesos: (p.cotizacion as any)?.total?.pesos ?? p.cantidad * p.precio, plazo: p.plazoTexto, oferta: p.oferta, otorgado: (p.oferta as any)?.desde ?? null, proximo_pago: this.proximo(p), }));
+      case 'estado_garantias': {
+        const vigentes = await this.db.pedido.findMany({ where: { paso: 'activo' }, orderBy: { id: 'asc' } });
+        const creditos = await Promise.all(vigentes.map(async (v) => {
+          const { g } = await this.equipos(v.id);
+          const o = v.oferta as { tasa: number; plazoTexto: string; cuotaKg: number; totalKg: number } | null;
+          const total = g.animales.length + g.bolsas.length, vivos = g.animales.length + g.bolsas.filter((b) => b.senal).length;
+          return {
+            credito: v.id, productor: v.productor, destino: v.titulo, campo: v.campo, categoria: reglaDe(v.destino).categoria, se_mide_en: `kilos de ${reglaDe(v.destino).especie}`,
+            prestado_kg: (v.cotizacion as any)?.total?.kg ?? null, prestado_pesos: (v.cotizacion as any)?.total?.pesos ?? null, tasa_anual: o?.tasa ?? null, plazo: o?.plazoTexto ?? null, a_cobrar_kg: o?.totalKg ?? null, proximo_cobro: this.proximo(v),
+            garantia: { comprometido: `${v.cantidad} ${v.unidad}`, equipos_reportando: `${vivos} de ${total}`, lecturas_firmadas: g.animales.every((a) => a.firma) && g.bolsas.every((b) => b.equipo !== 'sin-enlace'),
+              animales: g.animales.map((a) => ({ numero_oficial: a.numero, temperatura_c: a.temp_c, estado: a.estado, lectura: a.ts })),
+              silobolsas: g.bolsas.map((b) => ({ lote: b.lote, co2_pct: b.co2, humedad_pct: b.humedad, estado: b.estado, con_senal: b.senal })) },
+            avisos: g.avisos.map((a) => a.texto), en_orden: g.avisos.length === 0 && vivos === total,
+          };
+        }));
+        return { vigentes: creditos.length, con_avisos: creditos.filter((c) => !c.en_orden).length, creditos };
+      }
       case 'leer_caravana': {
         const { p, g } = await this.equipos(id, 'hacienda');
         if (g.tipo !== 'hacienda') return { credito: p.id, mensaje: 'Este crédito no tiene caravanas: su garantía no es hacienda.' };

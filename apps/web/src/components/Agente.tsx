@@ -6,9 +6,12 @@ import { Boton, Pastilla, Rotulo, Tarjeta } from "./ui";
 
 type Turno = { rol: "usuario" | "agente"; texto: string; herramientas?: string[]; fallo?: boolean };
 type Estado = { disponible: boolean; herramientas: { nombre: string; que: string }[] };
-const SUGERENCIAS = ["¿Cómo está mi hacienda en garantía?", "¿Cuándo pago la próxima cuota y cuánto?", "¿Cómo está la silobolsa?", "¿Qué dice el Banco Central de mí?"];
+const SUGERENCIAS = {
+  productor: ["¿Cómo está mi hacienda en garantía?", "¿Cuándo pago la próxima cuota y cuánto?", "¿Cómo está la silobolsa?", "¿Qué dice el Banco Central de mí?"],
+  prestamista: ["¿Cómo están mis garantías?", "¿Cuánto me falta cobrar y cuándo es el próximo cobro?", "¿Hay algún aviso en la cartera?", "¿Qué dice el Banco Central del productor?"],
+};
 
-export function Agente() {
+export function Agente({ rol = "productor" }: { rol?: "productor" | "prestamista" }) {
   const { data: estado } = useQuery({ queryKey: ["agente"], queryFn: async () => (await fetch(`${API_URL}/agente/estado`)).json() as Promise<Estado> });
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [texto, setTexto] = useState("");
@@ -21,7 +24,7 @@ export function Agente() {
     const mensajes: Turno[] = [...turnos, { rol: "usuario", texto: pregunta.trim() }];
     setTurnos(mensajes); setTexto(""); setEsperando(true);
     try {
-      const r = await fetch(`${API_URL}/agente`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensajes: mensajes.filter((m) => !m.fallo).map(({ rol, texto }) => ({ rol, texto })) }) });
+      const r = await fetch(`${API_URL}/agente`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rol, mensajes: mensajes.filter((m) => !m.fallo).map(({ rol, texto }) => ({ rol, texto })) }) });
       const j = await r.json();
       setTurnos([...mensajes, r.ok ? { rol: "agente", texto: j.texto, herramientas: j.herramientas } : { rol: "agente", texto: j.message ?? "No se pudo responder.", fallo: true }]);
     } catch {
@@ -32,8 +35,8 @@ export function Agente() {
   };
 
   return (
-    <div className="grid md:grid-cols-[1.6fr_1fr] gap-5">
-      <Tarjeta className="flex h-[640px] flex-col">
+    <div className="grid gap-5 md:grid-cols-[1.6fr_1fr]">
+      <Tarjeta className="flex h-[640px] flex-col max-md:h-[72dvh]">
         <div className="flex items-center justify-between">
           <Rotulo>Agente TAC</Rotulo>
           {estado && <Pastilla tono={estado.disponible ? "verde" : "ambar"}>{estado.disponible ? "En línea" : "Falta la clave del modelo"}</Pastilla>}
@@ -41,8 +44,8 @@ export function Agente() {
         <div className="mt-4 flex-1 space-y-3 overflow-y-auto pr-2">
           {turnos.length === 0 && (
             <div className="flex h-full flex-col justify-end gap-2">
-              <p className="mb-2 text-lg text-suave">Preguntale por tus créditos y tu garantía. Responde con los datos del sistema.</p>
-              {SUGERENCIAS.map((s) => (
+              <p className="mb-2 text-lg text-suave">{rol === "prestamista" ? "Preguntale por tu cartera, tus cobros y el estado de cada garantía." : "Preguntale por tus créditos y tu garantía."} Responde con los datos del sistema.</p>
+              {SUGERENCIAS[rol].map((s) => (
                 <button key={s} onClick={() => preguntar(s)} className="w-fit rounded-full border border-linea px-4 py-2 text-left text-[15px] transition hover:border-verde/60 active:scale-[0.98]">{s}</button>
               ))}
             </div>

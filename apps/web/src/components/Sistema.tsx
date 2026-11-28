@@ -45,7 +45,7 @@ export function Conexiones() {
   return (
     <Carril paso={380}>
       {data.map((c) => (
-        <article key={c.nombre} className="vidrio flex h-60 w-[min(360px,84vw)] shrink-0 flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1">
+        <article key={c.nombre} className="vidrio flex h-60 w-[min(360px,84vw)] shrink-0 flex-col rounded-3xl p-6 transition duration-300">
           <div className="flex items-start justify-between gap-3">
             <div className="font-mono text-xs uppercase tracking-wider text-suave">{c.tipo}</div>
             <Pastilla tono={ESTADO[c.estado][1]}>{ESTADO[c.estado][0]}</Pastilla>

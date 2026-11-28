@@ -165,8 +165,8 @@ export default function Kit() {
             </div>
             <div ref={carril} className="carril -mx-4 md:-mx-8 flex gap-5 overflow-x-auto px-4 md:px-8 pb-6">
               {[["Préstamo 1", "768 kg", "Comprar vientres · 5 años", "/img/ganado.jpg"], ["Préstamo 2", "5.103 kg", "Guardar el grano · 9 meses", "/img/silobolsa.jpg"], ["Caravana", "38,5 °C", "Tranquila · firma válida", "/img/caravana.jpg"], ["Sonda", "CO2 2,1 %", "Bolsa segura", "/img/sonda.jpg"], ["Cosecha", "180 días", "Sembrar · se paga con la cosecha", "/img/soja.jpg"]].map(([r, v, d, f]) => (
-                <article key={r} className="group relative h-64 w-[min(360px,84vw)] shrink-0 overflow-hidden rounded-[28px] border border-white/15 transition duration-300 hover:-translate-y-1">
-                  <img src={f} alt="" width={1600} height={900} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+                <article key={r} className="group relative h-64 w-[min(360px,84vw)] shrink-0 overflow-hidden rounded-[28px] border border-white/15 transition duration-300">
+                  <img src={f} alt="" width={1600} height={900} className="absolute inset-0 size-full object-cover transition duration-700" />
                   <div className="vidrio vidrio-oscuro absolute inset-x-3 bottom-3 rounded-[20px] px-5 py-4">
                     <div className="font-mono text-xs uppercase tracking-wider text-verde">{r}</div>
                     <div className="text-3xl font-semibold tracking-tighter">{v}</div>
