@@ -10,7 +10,8 @@ export function Ficha({ c }: { c: Cotizacion }) {
         <div>
           <Rotulo>Cotización · {new Date(c.fecha).toLocaleDateString("es-AR")}</Rotulo>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">{c.productor}</h2>
-          <p className="mt-1 text-suave">CUIT {c.cuit} · {c.destino}</p>
+          <p className="mt-1 text-suave">{c.razonSocial ? `${c.razonSocial} · ` : ""}CUIT {c.cuit}</p>
+          <p className="mt-1 text-suave">{c.destino}{c.campo ? ` · ${c.campo}` : ""}</p>
         </div>
         <Pastilla tono={c.sello.ok ? "verde" : "ambar"}>{c.sello.ok ? "Sellada" : "Sin sello"}</Pastilla>
       </div>

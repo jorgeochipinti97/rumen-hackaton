@@ -12,6 +12,9 @@ model Pedido {
   id         Int      @id @default(autoincrement())
   cuit       String
   productor  String
+  campo      String?
+  lat        Float?
+  lon        Float?
   cantidad   Int
   precio     Int /// pesos por vientre
   plazo      Int /// años

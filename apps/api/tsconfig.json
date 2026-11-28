@@ -10,8 +10,7 @@
     "esModuleInterop": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "skipLibCheck": true,
-    "incremental": true
+    "skipLibCheck": true
   },
   "include": ["src"]
 }

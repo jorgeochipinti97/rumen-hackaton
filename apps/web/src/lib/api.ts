@@ -5,7 +5,7 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo";
 export type Cotizacion = {
-  cuit: string; productor: string; destino: string;
+  cuit: string; productor: string; razonSocial: string | null; campo: string | null; destino: string;
   hacienda: { pesos: number; kg: number }; kit: { usd: number; pesos: number; kg: number };
   total: { pesos: number; usd: number; kg: number };
   garantia: { que: string; pesos: number; kg: number; cobertura: number };
@@ -14,11 +14,13 @@ export type Cotizacion = {
   huella: string; sello: { ok: boolean; recibo: string | null; texto: string };
 };
 export type Pedido = {
-  id: number; cuit: string; productor: string; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
+  id: number; cuit: string; productor: string; campo: string | null; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
   cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; cuotaKg: number; totalKg: number } | null;
   eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
 };
-export type Animal = { numero: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local" | "muestra"; firma: boolean };
+export type Animal = { numero: string; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
+export type Campo = { id: number; nombre: string; localidad: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
+export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
 export type Garantia = { animales: Animal[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
@@ -30,8 +32,8 @@ async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
 }
 
 export const usePedido = () => useQuery({ queryKey: ["pedido"], queryFn: () => pedir<Pedido | null>("/pedidos/actual"), refetchInterval: 2000 });
-export const useGarantia = (cantidad: number, activo: boolean) =>
-  useQuery({ queryKey: ["garantia", cantidad], queryFn: () => pedir<Garantia>(`/garantia?cantidad=${cantidad}`), refetchInterval: 3000, enabled: activo });
+export const useGarantia = () => useQuery({ queryKey: ["garantia"], queryFn: () => pedir<Garantia>("/garantia"), refetchInterval: 3000 });
+export const usePerfil = () => useQuery({ queryKey: ["perfil"], queryFn: () => pedir<Perfil>("/pedidos/productor"), staleTime: Infinity });
 
 /** Una acción sobre el pedido: manda el POST y refresca el estado. */
 export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => unknown = () => ({})) {

@@ -1,10 +1,11 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { BcraService } from '../integraciones/bcra.service';
 import { BfaService } from '../integraciones/bfa.service';
 import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, aKilos } from '../mercado';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
+import { perfil } from '../perfil';
 
 const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
 
@@ -18,11 +19,20 @@ export class PedidosService {
   }
 
   async crear(dto: CrearPedidoDto) {
+    const yo = perfil();
+    const campo = yo.campos.find((c) => c.id === dto.campoId);
+    if (!campo) throw new BadRequestException('Ese campo no es tuyo');
+    if (!/^\d{11}$/.test(yo.cuit)) throw new BadRequestException('Falta cargar el CUIT en tu perfil');
+    const { campoId, ...resto } = dto;
     return this.db.pedido.create({
       data: {
-        ...dto,
+        ...resto,
         kit: dto.kit ?? true,
-        productor: `CUIT ${dto.cuit}`,
+        cuit: yo.cuit,
+        productor: yo.nombre,
+        campo: `${campo.nombre}, ${campo.localidad}`,
+        lat: campo.lat,
+        lon: campo.lon,
         eventos: { create: { paso: 'pedido', quien: 'Productor', texto: `Pidió crédito para comprar ${dto.cantidad} vientres` } },
       },
       include: conEventos,
@@ -39,7 +49,9 @@ export class PedidosService {
     const total = hacienda + kit;
     const base = {
       cuit: p.cuit,
-      productor: deudas.denominacion ?? p.productor,
+      productor: p.productor,
+      razonSocial: deudas.denominacion,
+      campo: p.campo,
       destino: `Comprar ${p.cantidad} vientres`,
       hacienda: { pesos: hacienda, kg: aKilos(hacienda) },
       kit: { usd: kitUsd, pesos: kit, kg: aKilos(kit) },
@@ -54,10 +66,7 @@ export class PedidosService {
     };
     const huella = createHash('sha256').update(JSON.stringify(base)).digest('hex');
     const sello = await this.bfa.sellar(huella);
-    return this.pasar(id, 'cotizado', 'Rumen TAC', 'Verificó al productor y selló la cotización', {
-      productor: base.productor,
-      cotizacion: { ...base, huella, sello },
-    });
+    return this.pasar(id, 'cotizado', 'Rumen TAC', 'Verificó al productor y selló la cotización', { cotizacion: { ...base, huella, sello } });
   }
 
   async enviar(id: number) {

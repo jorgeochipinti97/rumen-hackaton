@@ -27,11 +27,11 @@ export default function Mapa({ animales }: { animales: Animal[] }) {
       if (!mapa.current || !capa.current || !animales.length) return;
       capa.current.clearLayers();
       animales.forEach((a) =>
-        L.circleMarker([a.lat, a.lon], { radius: a.fuente === "muestra" ? 7 : 10, color: "#07140f", weight: 2, fillColor: color(a), fillOpacity: 1 })
+        L.circleMarker([a.lat, a.lon], { radius: 11, color: "#07140f", weight: 2, fillColor: color(a), fillOpacity: 1 })
           .bindTooltip(`${a.numero} · ${String(a.temp_c).replace(".", ",")} °C`)
           .addTo(capa.current!),
       );
-      if (!mapa.current.getZoom()) mapa.current.fitBounds(L.latLngBounds(animales.map((a) => [a.lat, a.lon] as [number, number])).pad(0.6));
+      if (!mapa.current.getZoom()) mapa.current.setView([animales[0].lat, animales[0].lon], 16);
     });
   }, [animales]);
 

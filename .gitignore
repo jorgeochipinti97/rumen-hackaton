@@ -13,3 +13,4 @@ SESSION.md
 dist/
 .next/
 *.tsbuildinfo
+*.local.json

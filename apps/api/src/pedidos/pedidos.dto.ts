@@ -1,8 +1,8 @@
-import { IsBoolean, IsInt, IsNumber, IsOptional, Matches, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 
 export class CrearPedidoDto {
-  @Matches(/^\d{11}$/, { message: 'El CUIT son 11 números, sin guiones' })
-  cuit: string;
+  @IsInt()
+  campoId: number;
   @IsInt() @Min(1) @Max(50)
   cantidad: number;
   @IsInt() @Min(1)
