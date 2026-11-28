@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma.service';
 import { BcraService } from '../integraciones/bcra.service';
 import { BfaService } from '../integraciones/bfa.service';
+import { NasaService } from '../integraciones/nasa.service';
 import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, aKilos } from '../mercado';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
 import { perfil } from '../perfil';
@@ -11,7 +12,7 @@ const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
 
 @Injectable()
 export class PedidosService implements OnApplicationBootstrap {
-  constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService) {}
+  constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService, private nasa: NasaService) {}
 
   /** La demo arranca con un crédito ya activo, hecho con el mismo recorrido que uno nuevo. */
   async onApplicationBootstrap() {
@@ -61,7 +62,7 @@ export class PedidosService implements OnApplicationBootstrap {
   /** Rumen TAC: verifica al productor, valúa la garantía y sella la cotización. */
   async cotizar(id: number) {
     const p = await this.en(id, 'pedido');
-    const deudas = await this.bcra.deudas(p.cuit);
+    const [deudas, clima] = await Promise.all([this.bcra.deudas(p.cuit), p.lat != null && p.lon != null ? this.nasa.clima(p.lat, p.lon) : null]);
     const hacienda = p.cantidad * p.precio;
     const kitUsd = p.kit ? ANTENA_USD + CARAVANA_USD * p.cantidad : 0;
     const kit = kitUsd * DOLAR;
@@ -81,7 +82,10 @@ export class PedidosService implements OnApplicationBootstrap {
       novillo: NOVILLO,
       dolar: DOLAR,
       fecha: new Date().toISOString(),
-      verificacion: [{ fuente: 'Banco Central', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto }],
+      verificacion: [
+        { fuente: 'Banco Central', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto },
+        ...(clima ? [{ fuente: 'NASA POWER', estado: clima.ok ? 'ok' : 'alerta', texto: clima.texto }] : []),
+      ],
     };
     const huella = createHash('sha256').update(JSON.stringify(base)).digest('hex');
     const sello = await this.bfa.sellar(huella);
