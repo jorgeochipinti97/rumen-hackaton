@@ -51,3 +51,18 @@ export async function POST(req: Request) {
 
   return Response.json({ ok: true });
 }
+
+/**
+ * Lista los formularios recibidos, sólo con la clave de ADMIN_KEY en el
+ * encabezado `x-clave`. Sin ADMIN_KEY configurada no responde nada: así nunca
+ * queda abierta por accidente.
+ */
+export async function GET(req: Request) {
+  const clave = process.env.ADMIN_KEY;
+  if (!clave || clave.length < 24 || req.headers.get("x-clave") !== clave) return new Response(null, { status: 404 });
+  if (!sql) return Response.json({ error: "Falta configurar la base de reservas." }, { status: 503 });
+  const filas = await sql`
+    select id, created_at, nombre, whatsapp, email, intereses, usuario_rumen, provincia, cantidad, origen
+    from reservas order by created_at desc limit 500`.catch(() => []);
+  return Response.json({ total: filas.length, reservas: filas }, { headers: { "cache-control": "no-store" } });
+}
