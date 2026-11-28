@@ -46,7 +46,7 @@ export class ConexionesController {
       { nombre: 'Sondas de silobolsa', tipo: 'Hardware', para: 'El grano en garantía: CO2 y humedad', estado: sonda?.senal ? 'ok' : 'alerta', detalle: sonda?.senal ? `CO2 ${String(sonda.co2).replace('.', ',')} % · ${sonda.estado}` : 'Sin señal' },
       { nombre: 'Blockchain Federal Argentina', tipo: 'Sello', para: 'Cada cotización queda sellada con fecha cierta', estado: cot?.sello?.ok ? 'ok' : 'alerta', detalle: cot?.sello?.ok ? `Última huella: ${String(cot.huella).slice(0, 16)}…` : 'Todavía no se selló ninguna cotización' },
       { nombre: 'Servidor MCP', tipo: 'Agentes', para: 'El agente de un banco consulta la misma garantía', estado: 'ok', detalle: `${HERRAMIENTAS.length} herramientas en /api/mcp` },
-      { nombre: 'Rumen IA', tipo: 'Agentes', para: 'Responde en lenguaje natural con los datos del sistema', estado: process.env.ANTHROPIC_API_KEY ? 'ok' : 'apagado', detalle: process.env.ANTHROPIC_API_KEY ? 'En línea' : 'Falta cargar la clave del modelo' },
+      { nombre: 'Agente TAC', tipo: 'Agentes', para: 'Responde en lenguaje natural con los datos del sistema', estado: process.env.ANTHROPIC_API_KEY ? 'ok' : 'apagado', detalle: process.env.ANTHROPIC_API_KEY ? 'En línea' : 'Falta cargar la clave del modelo' },
     ];
   }
 }

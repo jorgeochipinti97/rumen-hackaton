@@ -18,7 +18,7 @@ export class AgenteController {
     const cliente = new Anthropic();
     const historia: Anthropic.Beta.BetaMessageParam[] = mensajes.slice(-12).map((m) => ({ role: m.rol === 'usuario' ? 'user' : 'assistant', content: m.texto }));
     const usadas: string[] = [];
-    const sistema = `Sos Rumen IA, el agente de Rumen TAC (Trazabilidad Apta Crédito). Hablás con ${perfil().nombre}, productor ganadero, o con su prestamista. Respondé en español rioplatense, en dos o tres oraciones, con los números que devuelven las herramientas. Los montos van en kilos de novillo. Si una herramienta no devuelve un dato, decilo: nunca inventes lecturas, montos ni estados.`;
+    const sistema = `Sos el agente de Rumen TAC (Trazabilidad Apta Crédito). Hablás con ${perfil().nombre}, productor ganadero, o con su prestamista. Respondé en español rioplatense, en dos o tres oraciones, con los números que devuelven las herramientas. Los montos van en kilos de novillo. Si una herramienta no devuelve un dato, decilo: nunca inventes lecturas, montos ni estados.`;
     try {
       for (let vuelta = 0; vuelta < 6; vuelta++) {
         const r = await cliente.beta.messages.create({

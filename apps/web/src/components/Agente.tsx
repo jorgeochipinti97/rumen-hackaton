@@ -35,7 +35,7 @@ export function Agente() {
     <div className="grid grid-cols-[1.6fr_1fr] gap-5">
       <Tarjeta className="flex h-[640px] flex-col">
         <div className="flex items-center justify-between">
-          <Rotulo>Rumen IA</Rotulo>
+          <Rotulo>Agente TAC</Rotulo>
           {estado && <Pastilla tono={estado.disponible ? "verde" : "ambar"}>{estado.disponible ? "En línea" : "Falta la clave del modelo"}</Pastilla>}
         </div>
         <div className="mt-4 flex-1 space-y-3 overflow-y-auto pr-2">

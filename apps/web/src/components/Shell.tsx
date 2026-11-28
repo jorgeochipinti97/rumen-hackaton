@@ -19,6 +19,7 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
           </div>
           <div className="flex items-center gap-4 text-sm">
             <Link href="/sistema" className={`rounded-full px-3.5 py-1.5 font-medium transition ${ruta === "/sistema" ? "bg-white/10 text-tinta" : "text-verde hover:bg-white/5"}`}>Sistema</Link>
+            <Link href="/kit" className={`rounded-full px-3.5 py-1.5 font-medium transition ${ruta === "/kit" ? "bg-white/10 text-tinta" : "text-verde hover:bg-white/5"}`}>Diseño</Link>
             <span className="text-suave">Entraste como <b className="font-medium text-tinta">{rol}</b></span>
             <Link href="/" className="rounded-full border border-linea px-3.5 py-1.5 text-suave transition hover:text-tinta">Cambiar</Link>
           </div>
