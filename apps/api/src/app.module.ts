@@ -1,3 +1,5 @@
+import { WppController } from './wpp/wpp.controller';
+import { WppService } from './wpp/wpp.service';
 import { ReglasController } from './reglas.controller';
 import { Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
@@ -18,7 +20,7 @@ import { AgenteController } from './agente/agente.controller';
 import { ConexionesController } from './conexiones.controller';
 
 @Module({
-  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController, ConexionesController, ReglasController],
-  providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService, SentinelService, ArcaService, Herramientas],
+  controllers: [PedidosController, GarantiaController, Campo3dController, FotosController, McpController, AgenteController, ConexionesController, ReglasController, WppController],
+  providers: [PrismaService, PedidosService, GarantiaService, BcraService, BfaService, NasaService, SentinelService, ArcaService, Herramientas, WppService],
 })
 export class AppModule {}
