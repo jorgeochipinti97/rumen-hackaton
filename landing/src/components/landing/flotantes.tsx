@@ -13,12 +13,12 @@ const unRenglon = "overflow-hidden text-ellipsis whitespace-nowrap";
  * 3D (ahí abajo están los joysticks y los taparían). El aviso se va cuando ya se
  * ve el formulario; WhatsApp queda.
  */
-export function Flotantes() {
+export function Flotantes({ soloWhatsapp = false }: { soloWhatsapp?: boolean }) {
   const [visible, setVisible] = useState(false);
   const [enForm, setEnForm] = useState(false);
 
   useEffect(() => {
-    const medir = () => setVisible(window.scrollY > window.innerHeight * 0.6);
+    const medir = () => setVisible(soloWhatsapp || window.scrollY > window.innerHeight * 0.6);
     medir();
     window.addEventListener("scroll", medir, { passive: true });
     const form = document.getElementById("reservar");
@@ -28,7 +28,7 @@ export function Flotantes() {
       window.removeEventListener("scroll", medir);
       obs?.disconnect();
     };
-  }, []);
+  }, [soloWhatsapp]);
 
   return (
     <AnimatePresence>
@@ -40,7 +40,7 @@ export function Flotantes() {
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.5, ease: EASE }}
         >
-          {!enForm ? (
+          {!enForm && !soloWhatsapp ? (
             <a
               href="#reservar"
               className="cristal pointer-events-auto group flex min-h-[48px] min-w-0 items-center gap-2.5 rounded-full py-1.5 pl-3.5 pr-1.5 sm:min-h-[56px] sm:gap-3 sm:py-2 sm:pl-4 sm:pr-2 shadow-[0_18px_40px_-18px_rgb(8_17_12_/_0.6)]"
