@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "author": "Ritmo del campo",
+  "editor": "velxio",
+  "parts": [
+    { "type": "board-velxio-esp32-c3", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "chip-lis2dw12", "id": "accel", "top": -60, "left": 230, "attrs": { "ax": 0, "ay": 0, "az": 1 } },
+    { "type": "chip-tmp117", "id": "temp", "top": 70, "left": 230, "attrs": { "temp": 38.5 } },
+    { "type": "chip-gnss", "id": "gnss", "top": 200, "left": 230, "attrs": { "lat": -29.236, "lon": -56.938 } }
+  ],
+  "connections": [
+    ["esp:8", "accel:SDA", "green", []],
+    ["esp:9", "accel:SCL", "blue", []],
+    ["esp:8", "temp:SDA", "green", []],
+    ["esp:9", "temp:SCL", "blue", []],
+    ["gnss:TX", "esp:18", "orange", []],
+    ["gnss:RX", "esp:19", "purple", []],
+    ["esp:3V3.1", "accel:VDD", "red", []],
+    ["esp:3V3.1", "temp:VDD", "red", []],
+    ["esp:3V3.1", "gnss:VCC", "red", []],
+    ["esp:GND.1", "accel:GND", "black", []],
+    ["esp:GND.1", "temp:GND", "black", []],
+    ["esp:GND.1", "gnss:GND", "black", []]
+  ]
+}

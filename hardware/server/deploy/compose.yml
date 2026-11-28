@@ -40,3 +40,23 @@ services:
     ports:  # cloudflared: silobolsa.* -> 4269, caravana.* -> 4270
       - "127.0.0.1:4269:4269"
       - "127.0.0.1:4270:4270"
+
+  # Velxio: browser IDE + ESP32-C3 in QEMU for the sonda and caravana (self-hosted, AGPL-3.0)
+  velxio:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4268:80"  # cloudflared: velxio hostname -> 4268
+    volumes:
+      - velxio-data:/app/data
+      - velxio-arduino-libs:/root/.arduino15
+      - velxio-arduino-user-libs:/root/Arduino
+      - velxio-ccache:/var/cache/ccache
+      - velxio-build:/var/lib/velxio-build
+
+volumes:
+  velxio-data:
+  velxio-arduino-libs:
+  velxio-arduino-user-libs:
+  velxio-ccache:
+  velxio-build:

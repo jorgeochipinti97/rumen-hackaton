@@ -1,0 +1,12 @@
+{
+  "schema": "velxio-chip/v1",
+  "name": "MAX-M10S",
+  "author": "Ritmo del campo",
+  "license": "MIT",
+  "description": "u-blox MAX-M10S, GNSS por UART (NMEA, 9600 baudios).",
+  "pins": ["VCC", "GND", "TX", "RX"],
+  "attributes": [
+    { "name": "lat", "type": "float", "default": -29.236, "min": -90, "max": 90, "step": 0.001 },
+    { "name": "lon", "type": "float", "default": -56.938, "min": -180, "max": 180, "step": 0.001 }
+  ]
+}

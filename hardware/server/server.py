@@ -4,14 +4,16 @@
   GET  /events        SSE: readings (+ caravana Zephyr console lines)
   GET  /api/latest    last readings from DB
   POST /cmd           caravana only: {"action": "mover"|"fiebre"|"normal"} -> Renode monitor
+  GET  /proyecto.zip  Velxio project for this kind, with a freshly provisioned device (new key, pubkey -> DB)
   GET  /              page; kind from Host (silobolsa.* / caravana.*) or ?k=sonda|caravana
 
 Caravana link: Renode uart0 (tcp 3456) lines "UP <eui> <hex>" are uplinks; uart1 (tcp 3457) gets 1 Hz NMEA.
 
-env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, WOKWI_URL
+env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, VELXIO_URL
      python server.py selftest
 """
 import base64
+import io
 import json
 import math
 import os
@@ -22,6 +24,7 @@ import struct
 import sys
 import threading
 import time
+import zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +32,7 @@ from urllib.parse import parse_qs, urlparse
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
@@ -233,6 +237,38 @@ def renode_cmd_unthrottled(action):
     renode_cmd(action)
 
 
+# ---------------------------------------------------------------- Velxio projects
+FIRMWARE = Path(__file__).resolve().parent.parent / "firmware"
+PROJECT_DIR = {"sonda": FIRMWARE / "sonda", "caravana": FIRMWARE / "caravana-velxio"}
+last_zip = 0.0
+
+
+def provision(kind: str) -> tuple[str, bytes]:
+    """New device identity: random DevEUI + P-256 key; pubkey registered. -> (eui, private key)."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    priv = key.private_numbers().private_value.to_bytes(32, "big")
+    pub = key.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)[1:]
+    eui = "70b3d57ed1" + os.urandom(3).hex()  # 70b3d57ed1xxxxxx: devices handed out by the demo
+    with db_lock:
+        db.execute("insert into device (id, kind, pubkey) values (%s, %s, %s)", (eui, kind, pub))
+    return eui, priv
+
+
+def project_zip(kind: str) -> tuple[str, bytes]:
+    eui, priv = provision(kind)
+    key_h = ("#pragma once\n// Identidad de este equipo, generada al descargar el proyecto. No compartir.\n"
+             "// En la placa vive en el ATECC608B y nunca sale del chip.\n"
+             f'#define DEV_EUI "{eui}"\n'
+             f"static const uint8_t DEV_KEY[32] = {{{', '.join(f'0x{b:02x}' for b in priv)}}};\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(PROJECT_DIR[kind].iterdir()):
+            z.write(f, f.name)
+        z.write(FIRMWARE / "firma.h", "firma.h")
+        z.writestr("device_key.h", key_h)
+    return eui, buf.getvalue()
+
+
 # ---------------------------------------------------------------- HTTP
 PAGE = (Path(__file__).parent / "web" / "index.html").read_text()
 
@@ -265,12 +301,27 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         path, q = urlparse(self.path).path, parse_qs(urlparse(self.path).query)
         if path == "/":
-            page = PAGE.replace("{{KIND}}", kind_of(self)).replace("{{WOKWI_URL}}", os.environ.get("WOKWI_URL", ""))
+            page = PAGE.replace("{{KIND}}", kind_of(self)).replace("{{VELXIO_URL}}", os.environ.get("VELXIO_URL", ""))
             return self.send(200, page, "text/html; charset=utf-8")
         if path == "/api/latest":
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
         if path == "/events":
             return self.sse()
+        if path == "/proyecto.zip":
+            global last_zip
+            if time.time() - last_zip < 3:  # each download is a new device row: keep it human-paced
+                return self.send(429, {"error": "esperá unos segundos"})
+            last_zip = time.time()
+            kind = kind_of(self)
+            eui, z = project_zip(kind)
+            print(f"provisioned {kind} {eui} (Velxio project)", flush=True)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{kind}-{eui[-6:]}.zip"')
+            self.send_header("Content-Length", str(len(z)))
+            self.end_headers()
+            self.wfile.write(z)
+            return
         self.send(404, {"error": "not found"})
 
     def do_POST(self):

@@ -1,9 +1,12 @@
 {
+  "schema": "velxio-chip/v1",
   "name": "SHT45",
   "author": "Ritmo del campo",
+  "license": "MIT",
+  "description": "Sensirion SHT45, humedad relativa y temperatura por I2C (0x44).",
   "pins": ["VDD", "GND", "SDA", "SCL"],
-  "controls": [
-    { "id": "temp", "label": "Temp (C)", "type": "range", "min": -20, "max": 60, "step": 0.5 },
-    { "id": "rh", "label": "RH (%)", "type": "range", "min": 0, "max": 100, "step": 1 }
+  "attributes": [
+    { "name": "temp", "type": "float", "default": 18, "min": -20, "max": 60, "step": 0.5 },
+    { "name": "rh", "type": "float", "default": 65, "min": 0, "max": 100, "step": 1 }
   ]
 }

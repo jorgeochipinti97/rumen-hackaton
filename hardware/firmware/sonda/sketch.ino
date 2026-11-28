@@ -1,33 +1,18 @@
 /*
   Sonda de silobolsa: ESP32-C3 + STC31-C (CO2) + SHT45 (humedad/temperatura) por I2C.
 
-  Cada lectura: frame binario (../payload.md, kind 1) firmado con ECDSA P-256 -> POST al servidor.
-  El servidor verifica la firma antes de mostrarla a quien presta.
+  Cada lectura: frame binario (../payload.md, tipo 1) firmado con ECDSA P-256 -> servidor,
+  que verifica la firma antes de mostrarla a quien presta (firma.h).
 
-  Wokwi: los dos sensores son chips a medida (stc31c.chip.c, sht45.chip.c). Con la simulación
+  Velxio: los dos sensores son chips a medida (stc31c.chip.c, sht45.chip.c). Con la simulación
   corriendo, clic en el chip y mover CO2 / humedad.
-  Radio: en el simulador viaja por WiFi + HTTPS. En la placa: LoRaWAN AU915 con el RFM95W (SX1276),
-  mismo frame, misma firma (enviar() es lo único que cambia).
-  Firma: clave en device_key.h (hardware/server/provision.py). En la placa: ATECC608B, la clave no sale del chip.
 
   Conexiones: SDA -> GPIO8, SCL -> GPIO9 (los dos sensores en el mismo bus).
 */
-#include <WiFi.h>
-#include <WiFiClientSecure.h>
-#include <HTTPClient.h>
 #include <Wire.h>
-#include <time.h>
-#include "esp_random.h"
-#if __has_include("mbedtls/ecdsa.h")  // core 2.x/3.x (mbedTLS 2/3, la que usa Wokwi)
-#include "mbedtls/ecdsa.h"
-#include "mbedtls/sha256.h"
-#else                                  // core 4.x (mbedTLS 4: solo PSA)
-#include "psa/crypto.h"
-#endif
-#include "device_key.h"
+#include "firma.h"
 
-const char *WIFI_SSID = "Wokwi-GUEST";
-const char *WIFI_PASS = "";
+const char *WIFI_SSID = "Velxio-GUEST";  // en la placa: LoRaWAN, sin WiFi
 const char *UPLINK = "https://silobolsa.rodriguezgramajo.com.ar/uplink";
 const uint32_t ENVIO_MS = 10000;  // demo: 10 s. Campo: 15 min con deep sleep.
 
@@ -96,98 +81,13 @@ bool medir(uint16_t &co2, int16_t &temp, uint16_t &rh) {
   return true;
 }
 
-// ECDSA P-256 sobre SHA-256, r||s crudo. En la placa: atcab_sign() del ATECC608B.
-#if __has_include("mbedtls/ecdsa.h")
-int rng(void *, unsigned char *buf, size_t n) {
-  esp_fill_random(buf, n);  // RNG por hardware (con la radio prendida)
-  return 0;
-}
-
-bool firmar(const uint8_t *msg, size_t n, uint8_t sig[64]) {
-  uint8_t hash[32];
-  mbedtls_ecp_group grp;
-  mbedtls_mpi d, r, s;
-  mbedtls_ecp_group_init(&grp);
-  mbedtls_mpi_init(&d);
-  mbedtls_mpi_init(&r);
-  mbedtls_mpi_init(&s);
-  int err = mbedtls_sha256(msg, n, hash, 0);
-  if (!err) err = mbedtls_ecp_group_load(&grp, MBEDTLS_ECP_DP_SECP256R1);
-  if (!err) err = mbedtls_mpi_read_binary(&d, DEV_KEY, sizeof DEV_KEY);
-  if (!err) err = mbedtls_ecdsa_sign(&grp, &r, &s, &d, hash, sizeof hash, rng, NULL);
-  if (!err) err = mbedtls_mpi_write_binary(&r, sig, 32);
-  if (!err) err = mbedtls_mpi_write_binary(&s, sig + 32, 32);
-  mbedtls_mpi_free(&s);
-  mbedtls_mpi_free(&r);
-  mbedtls_mpi_free(&d);
-  mbedtls_ecp_group_free(&grp);
-  return err == 0;
-}
-#else
-bool firmar(const uint8_t *msg, size_t n, uint8_t sig[64]) {
-  static psa_key_id_t key = 0;
-  if (!key) {
-    psa_key_attributes_t a = PSA_KEY_ATTRIBUTES_INIT;
-    psa_set_key_type(&a, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
-    psa_set_key_bits(&a, 256);
-    psa_set_key_usage_flags(&a, PSA_KEY_USAGE_SIGN_MESSAGE);
-    psa_set_key_algorithm(&a, PSA_ALG_ECDSA(PSA_ALG_SHA_256));
-    if (psa_crypto_init() != PSA_SUCCESS || psa_import_key(&a, DEV_KEY, sizeof DEV_KEY, &key) != PSA_SUCCESS) return false;
-  }
-  size_t len = 0;
-  return psa_sign_message(key, PSA_ALG_ECDSA(PSA_ALG_SHA_256), msg, n, sig, 64, &len) == PSA_SUCCESS && len == 64;
-}
-#endif
-
-// base64 propio: no depende de la versión de mbedTLS
-size_t base64(const uint8_t *in, size_t n, char *out) {
-  static const char T[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  size_t o = 0;
-  for (size_t i = 0; i < n; i += 3) {
-    uint32_t v = in[i] << 16 | (i + 1 < n ? in[i + 1] << 8 : 0) | (i + 2 < n ? in[i + 2] : 0);
-    out[o++] = T[v >> 18 & 63];
-    out[o++] = T[v >> 12 & 63];
-    out[o++] = i + 1 < n ? T[v >> 6 & 63] : '=';
-    out[o++] = i + 2 < n ? T[v & 63] : '=';
-  }
-  out[o] = 0;
-  return o;
-}
-
-// "Radio": en la placa esto es un uplink LoRaWAN con los mismos bytes.
-int enviar(const uint8_t *frame, size_t n) {
-  char b64[4 * ((6 + 6 + 64 + 2) / 3) + 1];
-  if (n > 6 + 6 + 64) return -1;
-  base64(frame, n, b64);
-  char json[256];
-  snprintf(json, sizeof json, "{\"deviceInfo\":{\"devEui\":\"%s\"},\"fPort\":1,\"data\":\"%s\"}", DEV_EUI, b64);
-  WiFiClientSecure tls;
-  tls.setInsecure();  // ponytail: sin validar el certificado; la confianza está en la firma del frame, no en el canal
-  HTTPClient http;
-  http.begin(tls, UPLINK);
-  http.addHeader("Content-Type", "application/json");
-  int code = http.POST((uint8_t *)json, strlen(json));
-  http.end();
-  return code;
-}
-
-void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
-
 uint32_t ultimoSeq = 0;
 
 void setup() {
   Serial.begin(115200);
   Wire.begin(8, 9);
   cmd(STC31, 0x3615, true, 0x0011);  // gas binario: CO2 en aire, 0-100 % vol
-
-  WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
-  Serial.print("WiFi");
-  while (WiFi.status() != WL_CONNECTED) { delay(250); Serial.print("."); }
-  // seq = hora unix: no repite aunque el equipo se reinicie (en la placa: DeviceTimeReq de LoRaWAN)
-  configTime(0, 0, "pool.ntp.org", "time.google.com");
-  Serial.print(" hora");
-  while (time(nullptr) < 1700000000) { delay(250); Serial.print("."); }
-  Serial.printf(" ok. equipo %s\n", DEV_EUI);
+  conectar(WIFI_SSID);
 }
 
 void loop() {
@@ -201,19 +101,11 @@ void loop() {
   uint32_t seq = max((uint32_t)time(nullptr), ultimoSeq + 1);
   ultimoSeq = seq;
 
-  uint8_t f[6 + 6 + 64];
-  f[0] = 1;  // versión
-  f[1] = 1;  // tipo: sonda
-  put16(f + 2, seq);
-  put16(f + 4, seq >> 16);
-  put16(f + 6, co2);
-  put16(f + 8, (uint16_t)temp);
-  put16(f + 10, rh);
-  if (!firmar(f, 12, f + 12)) {
-    Serial.println("xx error firmando");
-    return;
-  }
-  int code = enviar(f, sizeof f);
+  uint8_t cuerpo[6];
+  put16(cuerpo, co2);
+  put16(cuerpo + 2, (uint16_t)temp);
+  put16(cuerpo + 4, rh);
+  int code = publicar(UPLINK, 1, seq, cuerpo, sizeof cuerpo);
   Serial.printf("%s seq=%lu co2=%.2f%% rh=%.2f%% t=%.2fC (HTTP %d)\n", code == 200 ? "->" : "xx",
                 (unsigned long)seq, co2 / 100.0, rh / 100.0, temp / 100.0, code);
   delay(ENVIO_MS);

@@ -46,8 +46,20 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32@${{ matrix.core }} --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-      - name: Compile (dummy key)
+      - name: Compile sketches (dummy key)
         run: |
-          mkdir -p /tmp/sketch && cp hardware/firmware/sonda/sketch.ino /tmp/sketch/sketch.ino
-          printf '#pragma once\n#define DEV_EUI "0000000000000000"\nstatic const uint8_t DEV_KEY[32] = {1};\n' > /tmp/sketch/device_key.h
-          arduino-cli compile --fqbn esp32:esp32:esp32c3 /tmp/sketch
+          for d in sonda caravana-velxio; do
+            mkdir -p /tmp/$d && cp hardware/firmware/$d/sketch.ino /tmp/$d/$d.ino && cp hardware/firmware/firma.h /tmp/$d/
+            printf '#pragma once\n#define DEV_EUI "0000000000000000"\nstatic const uint8_t DEV_KEY[32] = {1};\n' > /tmp/$d/device_key.h
+            arduino-cli compile --fqbn esp32:esp32:esp32c3 /tmp/$d
+          done
+
+  chips:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check Velxio chips against velxio-chip.h
+        run: |
+          sudo apt-get install -y -qq gcc-multilib >/dev/null  # chips are wasm32: header asserts 32-bit layouts
+          curl -sfL -o /tmp/velxio-chip.h https://raw.githubusercontent.com/davidmonterocrespo24/velxio/master/backend/sdk/velxio-chip.h
+          for c in hardware/firmware/*/*.chip.c; do echo "$c"; gcc -m32 -std=c11 -Wall -Werror -Wno-unused-parameter -fsyntax-only -I/tmp "$c"; done

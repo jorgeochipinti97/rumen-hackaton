@@ -42,6 +42,9 @@
   button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   button.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
   button:disabled { opacity: .5; cursor: wait; }
+  .steps { margin: 8px 0 0; padding-left: 18px; }
+  .steps li { margin: 4px 0; }
+  a.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
@@ -71,8 +74,8 @@
   </div>
   <h1 data-only="sonda">La bolsa, <span>a la vista</span> de quien presta.</h1>
   <h1 data-only="caravana">El animal, <span>a la vista</span> de quien presta.</h1>
-  <p class="sub" data-only="sonda">ESP32-C3 con sensores STC31-C (CO₂) y SHT45 (humedad), corriendo en Wokwi. Cada lectura sale firmada con ECDSA P-256 y se verifica acá antes de contarse como garantía.</p>
-  <p class="sub" data-only="caravana">nRF52840 con Zephyr corriendo en Renode: el mismo binario que va a la placa. Acelerómetro LIS2DW12, temperatura TMP117 y GNSS. Cada lectura sale firmada con la clave del animal y se verifica acá.</p>
+  <p class="sub" data-only="sonda">ESP32-C3 con sensores STC31-C (CO₂) y SHT45 (humedad), corriendo en Velxio. Cada lectura sale firmada con ECDSA P-256 y se verifica acá antes de contarse como garantía.</p>
+  <p class="sub" data-only="caravana">Acelerómetro LIS2DW12, temperatura TMP117 y GNSS. Una corre siempre: nRF52840 con Zephyr en Renode, el mismo binario que va a la placa. Y podés sumar la tuya en Velxio. Cada lectura sale firmada con la clave del animal y se verifica acá.</p>
 
   <div class="grid">
     <div class="card c4">
@@ -102,13 +105,19 @@
       <svg id="chart" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
     </div>
     <div class="card c5">
-      <div class="label">Probalo</div>
-      <div data-only="sonda">
-        <p class="hint">Abrí el simulador, dale play y mové el control de CO₂ del STC31-C o la humedad del SHT45. La lectura aparece acá en segundos.</p>
-        <div class="row"><a class="btn" id="wokwi" target="_blank" rel="noopener">Abrir simulador (Wokwi)</a></div>
+      <div class="label">Probalo con tu propio equipo</div>
+      <ol class="hint steps">
+        <li>Descargá el proyecto: trae una clave nueva para <b>tu</b> equipo, registrada acá.</li>
+        <li>Abrí Velxio, <b>Import</b> el .zip y dale <b>Run</b>.</li>
+        <li data-only="sonda">Clic en el STC31-C y subí el CO₂, o la humedad en el SHT45.</li>
+        <li data-only="caravana">Clic en el LIS2DW12 y subí «ax» (se mueve) o en el TMP117 la temperatura.</li>
+      </ol>
+      <div class="row">
+        <a class="btn" href="/proyecto.zip" id="zip">Descargar proyecto</a>
+        <a class="btn ghost" id="velxio" target="_blank" rel="noopener">Abrir Velxio</a>
       </div>
       <div data-only="caravana">
-        <p class="hint">Estos botones le hablan al simulador. El firmware detecta el cambio y manda una lectura nueva, firmada.</p>
+        <p class="hint" style="margin-top:18px">O probá con la caravana que corre siempre (nRF52840 + Zephyr en Renode):</p>
         <div class="row">
           <button data-cmd="mover">Mover la vaca</button>
           <button class="ghost" data-cmd="fiebre">Subir temperatura</button>
@@ -133,7 +142,7 @@
 <div id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const KIND = "{{KIND}}", WOKWI = "{{WOKWI_URL}}";
+const KIND = "{{KIND}}", VELXIO = "{{VELXIO_URL}}";
 const $ = id => document.getElementById(id);
 const nf = (v, d = 1) => Number(v).toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR");
@@ -141,7 +150,7 @@ const TONE = { segura: "ok", tranquila: "ok", riesgosa: "warn", "en movimiento":
 let readings = [];   // newest first
 let lastGood = null;
 
-if (WOKWI) $("wokwi").href = WOKWI; else $("wokwi").replaceWith(Object.assign(document.createElement("p"), { className: "hint", textContent: "Link del simulador: configurar WOKWI_URL en el servidor." }));
+if (VELXIO) $("velxio").href = VELXIO; else $("velxio").remove();
 
 let map, marker, trail;
 if (KIND === "caravana") {
@@ -162,7 +171,7 @@ function render() {
     else {
       $("c1").innerHTML = nf(d.temp_c) + "<small>°C</small>"; $("c2").innerHTML = nf(d.motion_mg, 0) + "<small>mg</small>";
       $("c3").textContent = nf(d.lat, 5) + ", " + nf(d.lon, 5);
-      const pts = good.slice().reverse().map(r => [r.data.lat, r.data.lon]);
+      const pts = good.filter(r => r.device === lastGood.device).reverse().map(r => [r.data.lat, r.data.lon]);
       trail.setLatLngs(pts); marker.setLatLng(pts[pts.length - 1]); map.panTo(pts[pts.length - 1]);
     }
   }
