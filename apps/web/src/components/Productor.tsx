@@ -174,7 +174,7 @@ export function Creditos() {
         <div>
           <Rotulo>Créditos vigentes · {p.campo}</Rotulo>
           <h1 className="mt-1 text-4xl font-semibold tracking-tighter">{p.titulo}</h1>
-          <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · {o.plazoTexto} al {o.tasa} % anual</p>
+          <p className="mt-1 text-lg text-suave">Préstamo N.° {p.id} · otorgado el {new Date(c.fecha).toLocaleDateString("es-AR")}</p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/productor" className="vidrio rounded-full px-4 py-2 text-[15px] font-medium text-suave transition hover:text-tinta">← Todos los préstamos</Link>
@@ -186,6 +186,27 @@ export function Creditos() {
           )}
         </div>
       </div>
+
+      <Tarjeta realce>
+        <div className="grid items-end gap-8" style={{ gridTemplateColumns: "1.15fr 1fr" }}>
+          <div>
+            <Rotulo>Te prestaron</Rotulo>
+            <div className="mt-2 text-6xl font-semibold tracking-tighter tabular-nums">{nf(c.total.kg)} kg <span className="text-3xl font-medium text-suave">de novillo</span></div>
+            <div className="mt-2 text-xl text-suave"><b className="font-semibold text-tinta">$ {nf(c.total.pesos)}</b> · a $ {nf(c.novillo)} el kilo de novillo · dólar $ {nf(c.dolar)}</div>
+          </div>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+            <Dato rotulo="Tasa" valor={`${o.tasa} % anual`} nota="en kilos de novillo" />
+            <Dato rotulo="Plazo" valor={o.plazoTexto} nota={`termina en ${vence(p, o.cuotas)}`} />
+            <Dato rotulo={o.cuotas > 1 ? `Cuota · ${o.cuotas} en total` : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={`$ ${nf(o.cuotaKg * c.novillo)} al novillo de hoy`} />
+            <Dato rotulo="Devolvés en total" valor={`${nf(o.totalKg)} kg`} nota={`${nf(o.totalKg - c.total.kg)} kg de interés`} />
+          </div>
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-6 border-t border-white/10 pt-5 text-[15px]">
+          <div><div className="font-mono text-[11px] uppercase tracking-wider text-suave">Para {p.titulo.toLowerCase()}</div><div className="mt-1 font-medium tabular-nums">{nf(c.hacienda.kg)} kg · $ {nf(c.hacienda.pesos)}</div></div>
+          <div><div className="font-mono text-[11px] uppercase tracking-wider text-suave">Kit de equipos</div><div className="mt-1 font-medium tabular-nums">{c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)} · $ ${nf(c.kit.pesos)}` : "No incluido"}</div></div>
+          <div><div className="font-mono text-[11px] uppercase tracking-wider text-suave">Garantía</div><div className="mt-1 font-medium tabular-nums">{c.garantia.que} · {nf(c.garantia.kg)} kg · cubre el {nf(c.garantia.cobertura)} %</div></div>
+        </div>
+      </Tarjeta>
 
       <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
 
@@ -214,31 +235,6 @@ export function Creditos() {
         <Verificaciones c={c} />
       </Tarjeta>
 
-      <div className="grid grid-cols-[1fr_1.6fr] gap-5">
-        <Tarjeta>
-          <Rotulo>El crédito</Rotulo>
-          <ul className="mt-4 space-y-2.5 text-[15px]">
-            <li className="flex justify-between"><span className="text-suave">Recibiste</span><span>$ {nf(c.total.pesos)}</span></li>
-            <li className="flex justify-between"><span className="text-suave">Monto pedido</span><span>{nf(c.hacienda.kg)} kg de novillo</span></li>
-            <li className="flex justify-between"><span className="text-suave">Kit de equipos</span><span>{c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)}` : "No incluido"}</span></li>
-            <li className="flex justify-between"><span className="text-suave">Tasa</span><span>{o.tasa} % anual, en kilos de novillo</span></li>
-            <li className="flex justify-between"><span className="text-suave">Devolvés en total</span><span>{nf(o.totalKg)} kg</span></li>
-            <li className="flex justify-between"><span className="text-suave">Cotización</span><span>{c.sello.ok ? "Sellada en Blockchain Federal" : "Sin sello"}</span></li>
-          </ul>
-        </Tarjeta>
-        <Tarjeta>
-          <Rotulo>Plan de pagos · {c.pago.toLowerCase()}</Rotulo>
-          <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: `repeat(${o.cuotas}, minmax(0, 1fr))` }}>
-            {Array.from({ length: o.cuotas }, (_, k) => (
-              <div key={k} className={`rounded-xl border p-4 ${k === 0 ? "border-verde/50 bg-verde/[0.06]" : "border-linea"}`}>
-                <div className="font-mono text-xs uppercase tracking-wider text-suave">Cuota {k + 1}</div>
-                <div className="mt-1 text-2xl font-semibold tracking-tight">{nf(o.cuotaKg)} kg</div>
-                <div className="text-sm text-suave">{vence(p, k + 1)}</div>
-              </div>
-            ))}
-          </div>
-        </Tarjeta>
-      </div>
     </>
   );
 }
