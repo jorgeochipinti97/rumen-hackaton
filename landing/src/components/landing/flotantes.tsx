@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { LINK_WHATSAPP, UNIDADES_PREVENTA } from "@/lib/preventa";
+import { LINK_WHATSAPP } from "@/lib/preventa";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const unRenglon = "overflow-hidden text-ellipsis whitespace-nowrap";
@@ -50,7 +50,7 @@ export function Flotantes({ soloWhatsapp = false }: { soloWhatsapp?: boolean }) 
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#e0a84a]" />
               </span>
               <span className="min-w-0 leading-tight">
-                <span className={`block text-[13px] font-semibold text-[var(--text)] sm:text-[14px] ${unRenglon}`}><span className="sm:hidden">Solo {UNIDADES_PREVENTA} en preventa</span><span className="max-sm:hidden">Preventa: solo {UNIDADES_PREVENTA} unidades</span></span>
+                <span className={`block text-[13px] font-semibold text-[var(--text)] sm:text-[14px] ${unRenglon}`}>Preventa abierta</span>
                 <span className={`hidden text-[12px] text-[var(--text-3)] sm:block ${unRenglon}`}>Entregas desde marzo</span>
               </span>
               <span className="ml-1 flex h-9 shrink-0 sm:h-10 items-center gap-1.5 rounded-full bg-[#e0a84a] px-4 text-[14px] font-semibold text-[#1c1a12]">

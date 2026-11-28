@@ -12,7 +12,7 @@ import { LandingNav } from "@/components/landing/nav";
  */
 export default function Reservas() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
       <LandingNav />
       <main>
         <CampoVivo />

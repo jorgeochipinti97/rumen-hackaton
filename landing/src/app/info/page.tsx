@@ -5,7 +5,6 @@ import { Flotantes } from "@/components/landing/flotantes";
 import { LandingPhoto } from "@/components/landing/landing-photo";
 import { Grain } from "@/components/landing/landing-ui";
 import { Logo } from "@/components/landing/logo";
-import { UNIDADES_PREVENTA } from "@/lib/preventa";
 
 export const metadata: Metadata = {
   title: "Rumen TAC · Recibí la información",
@@ -38,10 +37,6 @@ export default function Info() {
           <div className="lg:pt-12">
             <div className="flex items-center justify-between gap-3">
               <Logo height={22} forceDark priority />
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#e0a84a] px-3 py-1 text-[12px] font-bold text-[#1c1a12]">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1c1a12]" />
-                Preventa: {UNIDADES_PREVENTA} unidades
-              </span>
             </div>
             <h1
               className="mt-6 text-[1.9rem] font-bold leading-[1.02] tracking-tight sm:text-5xl lg:mt-10 lg:text-[3.6rem]"
