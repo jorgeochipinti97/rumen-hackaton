@@ -13,8 +13,8 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 
 | Equipo | Prototipo (1 unidad) | Producción (1.000 unidades) | Precio de venta |
 |---|---|---|---|
-| Caravana | USD 150 a 160 | USD 50 a 60 | USD 130 a 150 |
-| Sonda de silobolsa | USD 195 a 215 | USD 105 a 120 | USD 260 a 300 |
+| Caravana | USD 150 a 160 | USD 50 a 60 | USD 140 |
+| Sonda de silobolsa | USD 195 a 215 | USD 105 a 120 | USD 280 |
 
 - El precio de venta es 2,5 veces el costo de fábrica (**estimado**): cubre importación, envío, garantía, soporte y servidores.
 - Aparte, una sola vez: molde de inyección, USD 3.000 a 10.000 (**estimado**).
@@ -23,10 +23,10 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 
 | Kit | Qué trae | Costo de fábrica | Precio de venta |
 |---|---|---|---|
-| Grano | 1 antena + 3 sondas | USD 465 a 660 | USD 1.180 a 1.400 |
-| Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 1.700 a 2.000 |
+| Grano | 1 antena + 3 sondas | USD 465 a 660 | USD 1.290 |
+| Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 1.850 |
 
-- La antena LoRaWAN del campo se paga una sola vez: USD 150 a 300 de costo, USD 400 a 500 de venta (**estimado**).
+- La antena LoRaWAN del campo se paga una sola vez: USD 150 a 300 de costo, USD 450 de venta.
 - Las cantidades de cada kit son de ejemplo.
 - El productor puede pagar el kit en cuotas dentro del crédito.
 
@@ -34,10 +34,10 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 
 | Rubro | Nosotros | Competencia |
 |---|---|---|
-| Caravana | USD 130 a 150, pago único | [Ceres Tag](https://4tags.com/shop/ceres-rancher-gen6-tag/): USD 40 más USD 4,99 por mes, unos USD 220 |
+| Caravana | USD 140, pago único | [Ceres Tag](https://4tags.com/shop/ceres-rancher-gen6-tag/): USD 40 más USD 4,99 por mes, unos USD 220 |
 | | | [mOOvement](https://www.moovement.com/pricing): AUD 79 más AUD 15 por año, unos USD 80, más antena de AUD 2.575 |
 | | | [SenseHub](https://www.dtnpf.com/agriculture/web/ag/news/article/2026/08/01/tag): USD 56 por vaca por año, unos USD 168 |
-| Sonda | USD 260 a 300 por bolsa | [Wiagro](https://www.wiagro.com/es/smart-silobag/): no publica precio. En 2020 hablaban de [USD 1 por tonelada](https://www.a24.com/agro/actualidad-agro/como-smart-silobag-herramienta-permite-monitorear-silobolsas-alertas-tiempo-real-14072020_lSZPEHD3v), unos USD 200 en una bolsa de 200 t |
+| Sonda | USD 280 por bolsa | [Wiagro](https://www.wiagro.com/es/smart-silobag/): no publica precio. En 2020 hablaban de [USD 1 por tonelada](https://www.a24.com/agro/actualidad-agro/como-smart-silobag-herramienta-permite-monitorear-silobolsas-alertas-tiempo-real-14072020_lSZPEHD3v), unos USD 200 en una bolsa de 200 t |
 | | | [Collar universitario de Tailandia](https://www.researchgate.net/publication/388217067_Low-Cost_LoRa-Based_System_for_Continuous_GHGs_Monitoring_in_Cattle_Enhancing_Agricultural_Sustainability): 3.838 baht, unos USD 110 |
 
 - **50 animales a 3 años:** Ceres Tag, USD 11.000; una antena nuestra con 50 caravanas, USD 6.900 a 8.000.
