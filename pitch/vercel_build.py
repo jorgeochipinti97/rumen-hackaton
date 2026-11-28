@@ -38,7 +38,8 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 .fx{position:relative;display:flex;align-items:center;justify-content:center}.fx::before{content:'';position:absolute;left:10px;right:16px;top:50%;height:1.5px;background:rgba(237,243,238,.5)}.fx::after{content:'';position:absolute;right:8px;top:50%;margin-top:-6px;border-left:11px solid rgba(237,243,238,.8);border-top:6.5px solid transparent;border-bottom:6.5px solid transparent}.fx span{position:relative;top:-24px;font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.04em;color:#4ee3a2;white-space:nowrap}.vuelta{position:absolute;left:330px;right:330px;top:770px;height:74px;border:1.5px solid rgba(237,243,238,.5);border-top:0;border-radius:0 0 18px 18px;display:flex;align-items:flex-end;justify-content:center}.vuelta::after{content:'';position:absolute;left:-7px;top:-2px;border-bottom:11px solid rgba(237,243,238,.8);border-left:6.5px solid transparent;border-right:6.5px solid transparent}.vuelta span{position:relative;top:13px;background:#0b2119;padding:0 18px;font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.03em;color:#4ee3a2}
 .cmp{display:grid;grid-template-columns:330px 1fr 1fr 1.25fr;gap:26px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.cmp.cab{border-top:0;padding:0 0 10px}.cmp.cab span{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.5)}.cmp b{font-size:22px;font-weight:500;color:rgba(237,243,238,.8);letter-spacing:-.02em}.cmp p{font-size:20px;color:rgba(237,243,238,.66)}.cmp.nos b{color:#4ee3a2}.cmp.nos p{color:#fff}
 .kv.ing{grid-template-columns:108px 1fr;padding:8.5px 0;gap:14px}.kv.ing p{font-size:18px;line-height:1.34}.hw .g{padding:30px 38px 18px!important}.hw h3{font-size:36px!important}.hw .kv.ing{grid-template-columns:128px 1fr;padding:14px 0}.hw .kv.ing p{font-size:21px}.hw .kv.ing span{font-size:14.5px}.kv.ing.sim span{color:#4ee3a2}.kv.ing.sim p{color:rgba(237,243,238,.9)}.pipe .nd{font-size:15px;padding:8px 11px}
-.lgr{display:flex;gap:8px;margin-top:16px}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
+.rv{position:absolute;left:104px;right:104px;top:238px;height:132px;display:grid;grid-template-columns:1.25fr 1fr .8fr 1.1fr 1.5fr;align-items:center;padding:0 36px;border-color:rgba(78,227,162,.55)!important;background:rgba(78,227,162,.08)!important}.rv>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:32px}.rv h3{font-size:31px;margin-top:8px;white-space:nowrap}.rv .num{font-size:60px}.rv .num.v{color:#4ee3a2}.rv p{font-size:19px;margin-top:8px;color:rgba(237,243,238,.8);white-space:nowrap}
+.lgr{display:flex;gap:7px;zoom:.74}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
 .kv.ing{grid-template-columns:118px 1fr;padding:10px 0;gap:16px}.kv.ing span{font-size:13.5px}.kv.ing p{font-size:19px;line-height:1.36;color:rgba(237,243,238,.72)}.kv.ing b{color:#fff;font-weight:500}.pipe{display:flex;align-items:center;margin-top:16px}.pipe .nd{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.01em;color:rgba(237,243,238,.9);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 13px;white-space:nowrap;background:rgba(255,255,255,.03)}.pipe .nd.on{border-color:#4ee3a2;color:#06201a;background:#4ee3a2}.pipe i{flex:1;height:1px;background:rgba(255,255,255,.3);position:relative;min-width:14px}.pipe i::after{content:'';position:absolute;right:0;top:-4px;border-left:7px solid rgba(255,255,255,.5);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:18px;padding:13px 0;border-top:1px solid rgba(255,255,255,.1);align-items:baseline}.kv span{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:rgba(237,243,238,.5)}.kv p{font-size:22px;line-height:1.34;color:rgba(237,243,238,.88)}.fl{position:relative}.fl::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:1px;background:rgba(255,255,255,.3)}.fl::after{content:'';position:absolute;right:6px;top:50%;margin-top:-5px;border-left:9px solid rgba(255,255,255,.5);border-top:5px solid transparent;border-bottom:5px solid transparent}
 .portada::before{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.35) 55%,transparent 80%);mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.35) 55%,transparent 80%)}.horizonte{position:absolute;left:50%;top:860px;width:3600px;height:3600px;margin-left:-1800px;border-radius:50%;background:radial-gradient(circle at 50% 0%,#12382a 0%,#0a1f17 22%);border-top:2px solid rgba(160,255,214,.9);box-shadow:0 -2px 40px rgba(78,227,162,.9),0 -30px 140px rgba(78,227,162,.38),0 -90px 260px rgba(78,227,162,.2)}.horizonte.h2{top:900px;border-top:1px solid rgba(255,255,255,.12);box-shadow:none;background:transparent}.brillo{position:absolute;left:50%;top:700px;width:1100px;height:360px;margin-left:-550px;border-radius:50%;background:#4ee3a2;opacity:.16;filter:blur(110px)}
@@ -229,7 +230,7 @@ SH = f'''<div class="s">{FONDO}
 <div class="in" style="padding-top:70px">
   {top('05','El hardware')}
   <h1 style="margin-top:30px;font-size:76px">Tres equipos que <span style="color:#4ee3a2">miden la garantía.</span></h1>
-  <div style="display:flex;align-items:center;gap:18px;margin-top:12px"><div class="sub" style="font-size:27px">Diseñados pieza por pieza y listos para fabricar.</div><span class="rsv" style="white-space:nowrap"><span class="dot"></span>Ya reservaron 4 productores de Rumen360</span><span style="font-size:22px;letter-spacing:-.015em;color:rgba(237,243,238,.86);white-space:nowrap">9 campos · 13.874 cabezas · Buenos Aires, Entre Ríos y Corrientes</span></div>
+  <div style="display:flex;align-items:center;gap:22px;margin-top:12px"><div class="sub" style="font-size:27px">Diseñados pieza por pieza y listos para fabricar.</div><span class="rsv"><span class="dot"></span>Ya tomamos reservas</span></div>
   <div class="hqs"><div class="hq"><div class="hp"><i style="background-image:url(renders/sonda-en-silobolsa.png)"></i><b style="background:url(renders/sonda-en-silobolsa.png) 50% 52%/auto 215% no-repeat"></b><span class="tg on">Grano</span><em>Simulada en Wokwi</em></div><div class="hb"><h3>Sonda de silobolsa</h3><p>Mide CO2 y humedad dentro de la bolsa.</p><p>Avisa antes de que el grano se deteriore.</p><code>ESP32-C3 · LoRaWAN 915 MHz · STC31-C · SHT45</code><div class="pr"><span>Precio estimado</span><strong>USD 260 a 300</strong></div></div></div><div class="hq"><div class="hp"><i style="background-image:url(renders/caravana.png)"></i><b style="background:url(renders/caravana.png) 50% 46%/auto 128% no-repeat"></b><span class="tg on">Hacienda</span><em>Simulada en Wokwi</em></div><div class="hb"><h3>Caravana inteligente</h3><p>Va en la oreja del animal.</p><p>Informa dónde está, cuánto se mueve y su temperatura.</p><code>nRF52840 · LoRaWAN 915 MHz · GNSS · acelerómetro</code><div class="pr"><span>Precio estimado</span><strong>USD 130 a 150</strong></div></div></div><div class="hq"><div class="hp"><i style="background-image:url(renders/metano.png)"></i><b style="background:url(renders/metano.png) 50% 55%/auto 170% no-repeat"></b><span class="tg on">Hacienda</span><em>Simulada en Wokwi</em></div><div class="hb"><h3>Medidor de metano</h3><p>Va cerca del morro del animal.</p><p>Cuenta cada eructo y cuánto metano hubo.</p><code>ESP32 · sensor de metano MQ-4</code><div class="pr"><span>Precio estimado</span><strong>USD 80 a 100</strong></div></div></div></div>
   <div style="position:absolute;left:104px;right:104px;bottom:46px;display:grid;grid-template-columns:1fr;gap:24px;height:168px">
     <div class="g kt">
@@ -254,38 +255,45 @@ SA = f'''<div class="s alt">{FONDO}
 S5 = f'''<div class="s">{FONDO}
 <div class="in">
   {top('06','Ya está pasando')}
-  <h1 style="margin-top:50px;font-size:80px">No es una idea. <i>Ya está pasando.</i></h1>
-  <div style="position:absolute;left:104px;right:104px;bottom:366px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;height:350px">
+  <h1 style="margin-top:30px;font-size:80px">No es una idea. <i>Ya está pasando.</i></h1>
+  <div class="g rv">
+    <div><div class="et">Reservas · hoy</div><h3>Ya nos reservaron.</h3></div>
+    <div><div class="num v">4</div><p>productores de Rumen360</p></div>
+    <div><div class="num">9</div><p>campos</p></div>
+    <div><div class="num">13.874</div><p>cabezas de ganado</p></div>
+    <div><div class="num">3</div><p>provincias: Buenos Aires, Entre Ríos y Corrientes</p></div>
+  </div>
+  <div style="position:absolute;left:104px;right:104px;bottom:354px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;height:332px">
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Brasil · hacienda · 2026</div>
-      <div class="lgr"><span><img src="logos/b3.svg" style="height:20px"></span><span><img src="logos/cowmed.png" style="height:31px"></span></div>
-      <div class="num" style="font-size:52px;margin-top:auto">R$ 100.000</div>
+      <div class="num" style="font-size:52px;margin-top:26px">R$ 100.000</div>
       <p style="font-size:18.5px;margin-top:10px">prestados contra diez vacas lecheras con collares de sensores, registrado en B3.</p>
-      <div class="f" style="margin-top:8px">Decrypt, 23/07/2026</div>
+      <div class="lgr" style="margin-top:auto"><span><img src="logos/b3.svg" style="height:20px"></span><span><img src="logos/cowmed.png" style="height:31px"></span></div>
+      <div class="f" style="margin-top:12px">Decrypt, 23/07/2026</div>
     </div>
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Argentina · grano · 2024</div>
-      <div class="lgr"><span style="padding:0;background:#ff6600"><img src="logos/galicia.png" style="height:34px"></span><span class="sq"><img src="logos/siloreal.png"></span></div>
-      <div class="num" style="font-size:52px;margin-top:auto">US$ 600.000</div>
+      <div class="num" style="font-size:52px;margin-top:26px">US$ 600.000</div>
       <p style="font-size:18.5px;margin-top:10px">prestó Galicia contra 19 silobolsas monitoreadas por SiloReal, que ya informa 80 créditos.</p>
-      <div class="f" style="margin-top:8px;white-space:nowrap;letter-spacing:-.02em">Agrofy, 14/03/2024 · Forbes Argentina, 10/2026</div>
+      <div class="lgr" style="margin-top:auto"><span style="padding:0;background:#ff6600"><img src="logos/galicia.png" style="height:34px"></span><span class="sq"><img src="logos/siloreal.png"></span></div>
+      <div class="f" style="margin-top:12px;white-space:nowrap;letter-spacing:-.02em">Agrofy, 14/03/2024 · Forbes Argentina, 10/2026</div>
     </div>
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Argentina · warrants · 2025</div>
-      <div class="lgr"><span><img src="logos/argentina.svg" style="height:24px"></span></div>
-      <div class="num" style="font-size:52px;margin-top:auto">US$ 2.079 M</div>
+      <div class="num" style="font-size:52px;margin-top:26px">US$ 2.079 M</div>
       <p style="font-size:18.5px;margin-top:10px">emitidos en un año, récord: 93 % más que en 2024.</p>
-      <div class="f" style="margin-top:8px">SAGyP, vía Infocampo, 29/01/2026</div>
+      <div class="lgr" style="margin-top:auto"><span><img src="logos/argentina.svg" style="height:24px"></span></div>
+      <div class="f" style="margin-top:12px">SAGyP, vía Infocampo, 29/01/2026</div>
     </div>
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Argentina · hacienda · 2026</div>
-      <div class="lgr"><span><img src="logos/nera.png" style="height:30px"></span><span class="sq"><img src="logos/siloreal.png"></span><span style="padding:0;background:#ff6600"><img src="logos/galicia.png" style="height:34px"></span></div>
-      <div class="num" style="font-size:52px;margin-top:auto">60 meses</div>
+      <div class="num" style="font-size:52px;margin-top:26px">60 meses</div>
       <p style="font-size:18.5px;margin-top:10px">de plazo, en dólares y con el rodeo como garantía: el Crédito Ganadero Garantizado.</p>
-      <div class="f" style="margin-top:8px">Bichos de Campo, 17/03/2026</div>
+      <div class="lgr" style="margin-top:auto"><span><img src="logos/nera.png" style="height:30px"></span><span class="sq"><img src="logos/siloreal.png"></span><span style="padding:0;background:#ff6600"><img src="logos/galicia.png" style="height:34px"></span></div>
+      <div class="f" style="margin-top:12px">Bichos de Campo, 17/03/2026</div>
     </div>
   </div>
-  <div class="g" style="position:absolute;left:104px;right:104px;bottom:66px;padding:22px 32px 20px">
+  <div class="g" style="position:absolute;left:104px;right:104px;bottom:56px;padding:22px 32px 20px">
     <div class="cmp cab"><span style="color:#4ee3a2">En qué nos diferenciamos</span><span>Quién trae al productor</span><span>Qué recibe quien presta</span><span>Cómo se sigue la garantía</span></div>
     <div class="cmp"><b>SiloReal, con Nera y Galicia</b><p>El banco, con sus propios clientes.</p><p>La verificación de un cliente que ya tiene.</p><p>Caravana obligatoria, foto y DT-e. Los sensores son opcionales.</p></div>
     <div class="cmp nos"><b>Nosotros</b><p>Nosotros: se lo llevamos a un banco o a un privado.</p><p>Un cliente nuevo, con la cotización y el legajo ya armados.</p><p>Sensor en cada animal y en cada bolsa, todo el tiempo.</p></div>
