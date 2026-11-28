@@ -4,7 +4,7 @@ import { LandingPhoto } from "@/components/landing/landing-photo";
 import { Grain } from "@/components/landing/landing-ui";
 
 const PRUEBA = [
-  { valor: "3", etiqueta: "equipos, un software" },
+  { valor: "4", etiqueta: "productores ya reservaron" },
   { valor: "0", etiqueta: "abono mensual" },
   { valor: "Marzo", etiqueta: "primeras entregas" },
 ];

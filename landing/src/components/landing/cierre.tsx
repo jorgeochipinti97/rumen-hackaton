@@ -23,7 +23,7 @@ export function Cierre() {
 
       <div className="relative mx-auto grid max-w-[1400px] gap-12 px-4 py-24 sm:px-6 sm:py-28 lg:grid-cols-2 lg:gap-20 lg:px-10 lg:py-32">
         <Reveal>
-          <SectionLabel index="05" onInk>
+          <SectionLabel index="06" onInk>
             Reservá
           </SectionLabel>
           <h2
