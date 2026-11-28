@@ -11,7 +11,7 @@
 	};
 
 	/* tmp116 driver also drives TMP117 (checks device ID 0x0117) */
-	temp: tmp117@48 {
+	body_temp: tmp117@48 {
 		compatible = "ti,tmp116";
 		reg = <0x48>;
 	};

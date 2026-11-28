@@ -13,7 +13,7 @@
 LOG_MODULE_REGISTER(caravana, LOG_LEVEL_INF);
 
 static const struct device *const accel = DEVICE_DT_GET(DT_NODELABEL(accel));
-static const struct device *const temp = DEVICE_DT_GET(DT_NODELABEL(temp));
+static const struct device *const temp = DEVICE_DT_GET(DT_NODELABEL(body_temp));
 
 static K_MUTEX_DEFINE(fix_lock);
 static struct {

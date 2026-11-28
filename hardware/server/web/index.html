@@ -12,6 +12,7 @@
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg); }
   body { margin: 0; font: 16px/1.45 Inter, ui-sans-serif, system-ui, sans-serif; color: var(--text);
          background: radial-gradient(1200px 600px at 70% -10%, #14402d 0%, var(--bg) 60%) fixed; }
   main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
@@ -35,7 +36,7 @@
   .sig .mark { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
                border: 2px solid currentColor; flex: none; }
   .sig b { display: block; font-size: 18px; }
-  .mono { font-family: var(--mono); font-size: 13px; color: var(--dim); word-break: break-all; }
+  .mono { font-family: var(--mono); font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
   button, .btn { font: inherit; font-weight: 600; color: var(--bg); background: var(--acc); border: 0;
                  border-radius: 10px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
   button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
@@ -46,7 +47,7 @@
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   th { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 400; }
   tr.forged td { color: var(--bad); }
-  svg { width: 100%; height: 180px; display: block; }
+  #chart { width: 100%; height: 180px; display: block; }
   #map { height: 300px; border-radius: 10px; }
   #console { height: 300px; overflow: auto; background: #04100b; border-radius: 10px; padding: 10px 12px;
              font: 12px/1.5 var(--mono); color: #9fd8bd; white-space: pre-wrap; }
@@ -144,8 +145,8 @@ if (WOKWI) $("wokwi").href = WOKWI; else $("wokwi").replaceWith(Object.assign(do
 
 let map, marker, trail;
 if (KIND === "caravana") {
-  map = L.map("map", { zoomControl: false, attributionControl: false }).setView([-29.236, -56.938], 15);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+  map = L.map("map", { zoomControl: false }).setView([-29.236, -56.938], 16);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imágenes © Esri" }).addTo(map);
   trail = L.polyline([], { color: "#3ddc97", weight: 3, opacity: .7 }).addTo(map);
   marker = L.circleMarker([-29.236, -56.938], { radius: 9, color: "#07140f", weight: 2, fillColor: "#3ddc97", fillOpacity: 1 }).addTo(map);
 }
