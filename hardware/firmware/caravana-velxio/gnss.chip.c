@@ -1,6 +1,6 @@
 // u-blox MAX-M10S (GNSS), chip a medida para Velxio: manda $GPGGA y $GPRMC por UART a 9600 baudios, 1 vez por segundo.
 // La posición sale de los controles lat/lon y da una vuelta lenta (~200 m), como una vaca pastando.
-// La hora NMEA es la del simulador desde el arranque: el firmware toma la hora real de la red.
+// La hora NMEA cuenta desde el arranque: el firmware toma la hora real de la red.
 #include "velxio-chip.h"
 #include <math.h>
 #include <stdint.h>
@@ -12,6 +12,7 @@ typedef struct {
   vx_uart uart;
   vx_attr lat, lon;
   vx_timer tick;
+  uint32_t n;  // segundos desde el arranque (un tick por segundo)
 } chip_t;
 
 static void dm(char *o, double v, int width) {  // grados decimales -> (d)ddmm.mmmm
@@ -30,7 +31,7 @@ static void sentence(chip_t *c, const char *body) {
 
 static void on_tick(void *u) {
   chip_t *c = u;
-  double t = (double)vx_sim_now_nanos() / 1e9;
+  double t = (double)c->n++;  // ponytail: contador propio; el reloj del simulador no avanza en el runtime del ESP32
   double lat = vx_attr_read(c->lat) + 0.0009 * sin(t / 600.0);
   double lon = vx_attr_read(c->lon) + 0.0009 * cos(t / 600.0);
   int s = (int)t;

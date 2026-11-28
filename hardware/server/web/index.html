@@ -128,7 +128,8 @@
       <div class="row"><button class="danger" id="forge">Mandar lectura adulterada</button></div>
     </div>
 
-    <div class="card c6" data-only="caravana"><div class="label">Dónde está</div><div id="map" style="margin-top:10px"></div></div>
+    <div class="card c6" data-only="caravana"><div class="label" style="display:flex;justify-content:space-between;align-items:center">Dónde está
+      <select id="dev" style="font:12px var(--mono);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 6px"></select></div><div id="map" style="margin-top:10px"></div></div>
     <div class="card c6" data-only="caravana"><div class="label">Consola del firmware (UART, en vivo)</div><div id="console" style="margin-top:10px"></div></div>
 
     <div class="card c12">
@@ -149,8 +150,10 @@ const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR");
 const TONE = { segura: "ok", tranquila: "ok", riesgosa: "warn", "en movimiento": "warn", insegura: "bad", fiebre: "bad", "falla de sensor": "bad" };
 let readings = [];   // newest first
 let lastGood = null;
+let pinned = "";  // caravana: device picked in the map selector ("" = follow newest)
 
 if (VELXIO) $("velxio").href = VELXIO; else $("velxio").remove();
+if (KIND === "caravana") $("dev").onchange = e => { pinned = e.target.value; render(); };
 
 let map, marker, trail;
 if (KIND === "caravana") {
@@ -161,7 +164,16 @@ if (KIND === "caravana") {
 }
 
 function render() {
-  const good = readings.filter(r => r.verified);
+  let good = readings.filter(r => r.verified);
+  if (KIND === "caravana") {
+    const devs = [...new Set(good.map(r => r.device))];
+    const sel = $("dev"), want = ["", ...devs].join(",");
+    if (sel.dataset.opts !== want) {
+      sel.innerHTML = `<option value="">la más reciente</option>` + devs.map(d => `<option value="${d}">${d.slice(-6)}${d.startsWith("70b3d57ed0") ? " · Renode" : " · Velxio"}</option>`).join("");
+      sel.dataset.opts = want; sel.value = pinned;
+    }
+    if (pinned) good = good.filter(r => r.device === pinned);
+  }
   lastGood = good[0] || null;
   const last = readings[0];
   if (lastGood) {
