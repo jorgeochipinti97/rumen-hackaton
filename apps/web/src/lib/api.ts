@@ -19,10 +19,10 @@ export type Pedido = {
   eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
 };
 export type Rumen = { numero: string; visual: string | null; raza: string; categoria: string; nacimiento: string | null; peso: number | null; potrero: string | null; eventos: { tipo: string; fecha: string; detalle: string }[] };
-export type Animal = { numero: string; rumen: Rumen | null; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
+export type Animal = { numero: string; rumen: Rumen | null; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean; verificada?: "plataforma" | "servidor" | "no" };
 export type Campo = { id: number; nombre: string; localidad: string; foto: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
 export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
-export type Bolsa = { equipo: string; lote: string; lat: number; lon: number; ts: string; co2: number | null; humedad: number | null; temp_c: number | null; estado: string; senal: boolean };
+export type Bolsa = { equipo: string; verificada?: "plataforma" | "servidor" | "no"; lote: string; lat: number; lon: number; ts: string; co2: number | null; humedad: number | null; temp_c: number | null; estado: string; senal: boolean };
 export type Garantia = { centro: { lat: number; lon: number } | null; tipo: "hacienda" | "grano" | null; campoId: number | null; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
@@ -48,7 +48,7 @@ export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => un
 export type Wpp = { estado: "apagado" | "esperando" | "conectado"; qr: string | null; numero: string | null; agente: boolean };
 export const useWpp = () => useQuery({ queryKey: ["wpp"], queryFn: () => pedir<Wpp>("/wpp"), refetchInterval: 2000 });
 export const nf = (n: number, d = 0) => n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
-export type Reglas = { dolar: number; destinos: Record<string, { nombre: string; categoria: "hacienda" | "grano"; especie: string; precio: number; mercado: string }> };
+export type Reglas = { dolar: number; equipos: { caravana: number; sonda: number; antena: number }; destinos: Record<string, { nombre: string; categoria: "hacienda" | "grano"; especie: string; precio: number; mercado: string }> };
 export const useReglas = () => useQuery({ queryKey: ["reglas"], queryFn: () => pedir<Reglas>("/reglas"), staleTime: Infinity });
 export const esp = (c?: { especie?: string } | null) => c?.especie ?? "novillo";
 export const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });

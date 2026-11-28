@@ -42,7 +42,7 @@ export class Herramientas {
     const { p, todos } = await this.pedido(id, kit);
     const tipo = DESTINOS[p.destino]?.kit ?? null;
     const antes = todos.filter((x) => x.paso === 'activo' && x.id < p.id && (DESTINOS[x.destino]?.kit ?? null) === tipo).reduce((s, x) => s + x.cantidad, 0);
-    const g = await this.garantia.ver(p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : null, tipo, antes, p.cantidad);
+    const g = await this.garantia.ver(p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : null, tipo, antes, p.cantidad, p.id);
     return { p, g };
   }
 

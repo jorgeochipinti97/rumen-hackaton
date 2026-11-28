@@ -45,3 +45,15 @@ model Evento {
   @@index([pedidoId])
   @@map("eventos")
 }
+
+model Equipo {
+  id       String   @id
+  tipo     String
+  clave    String?  @map("clave_publica")
+  numero   String?
+  pedidoId Int?     @map("pedido_id")
+  alta     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([pedidoId])
+  @@map("equipos")
+}

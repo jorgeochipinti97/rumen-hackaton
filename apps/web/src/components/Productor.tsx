@@ -14,7 +14,6 @@ import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
 
-const NOVILLO = 4061, DOLAR = 1625;
 const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py-2.5 text-lg outline-none transition focus:border-verde focus:shadow-[0_0_0_4px_rgba(78,227,162,.14)]";
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
@@ -119,7 +118,7 @@ export function Inicio() {
               {visibles.length === 0 && <div className="px-5 py-8 text-center text-suave">Ningún préstamo coincide con esos filtros.</div>}
               {visibles.map((p) => {
                 const c = p.cotizacion, o = p.oferta, dado = otorgado(p) && !!c && !!o;
-                const kg = c ? c.total.kg : Math.round((p.cantidad * p.precio) / (regla(p)?.precio ?? NOVILLO));
+                const kg = c ? c.total.kg : Math.round((p.cantidad * p.precio) / (regla(p)?.precio || 1));
                 const de = c ? esp(c) : regla(p)?.especie ?? "novillo";
                 return (
                   <div key={p.id}>
@@ -359,7 +358,7 @@ function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
                   <Ficha2 r="Temperatura" v={`${coma(a.temp_c)} °C`} rojo={a.temp_c >= 39.5} />
                   <Ficha2 r="Estado" v={<span className="capitalize">{a.estado}</span>} />
                   <Ficha2 r="Última lectura" v={hora(a.ts)} n={`caravana ${a.equipo.slice(-4)}`} />
-                  <Ficha2 r="Firma" v={a.firma ? "Válida" : "Local"} n={a.fuente === "simulador" ? "lectura firmada" : "lectura local"} />
+                  <Ficha2 r="Firma" v={a.verificada === "plataforma" ? "Verificada" : a.firma ? "Válida" : "Local"} n={a.verificada === "plataforma" ? "por Rumen TAC, con la clave del equipo" : a.firma ? "según el servidor de equipos" : "lectura sin firmar"} />
                 </div>
                 {a.rumen && a.rumen.eventos.length > 0 && (
                   <>
@@ -383,7 +382,7 @@ function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
               <>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Silobolsa en garantía</div>
                 <div className="text-2xl font-semibold tracking-tight">{b.lote}</div>
-                <div className="text-sm text-white/65">{!b.senal ? "Sonda sin señal" : b.equipo === "sin-enlace" ? "Lectura local · simulador sin enlace" : `Sonda ${b.equipo.slice(-4)}`}</div>
+                <div className="text-sm text-white/65">{!b.senal ? "Sonda sin señal" : b.equipo === "sin-enlace" ? "Lectura local · simulador sin enlace" : `Sonda ${b.equipo.slice(-4)} · ${b.verificada === "plataforma" ? "firma verificada por Rumen TAC" : b.verificada === "servidor" ? "firma válida según el servidor de equipos" : "firma inválida"}`}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
                   <Ficha2 r="CO2" v={b.senal ? `${coma(b.co2)} %` : "—"} />
                   <Ficha2 r="Estado" v={<span className="capitalize">{b.senal ? b.estado : "Sin señal"}</span>} rojo={b.senal && b.estado === "insegura"} />
@@ -489,11 +488,11 @@ export function Solicitar() {
 
   const campoId = f.campoId || yo.campos[0]?.id || 0;
   const monto = f.cantidad * f.precio;
-  const kitUsd = d.kit ? 318 + (d.kit === "sondas" ? 127 : 64) * f.cantidad : 0;
+  const kitUsd = d.kit && reglas ? reglas.equipos.antena + (d.kit === "sondas" ? reglas.equipos.sonda : reglas.equipos.caravana) * f.cantidad : 0;
   const conKit = !!d.kit && f.kit;
   const regla = reglas?.destinos[d.id];
-  const porKilo = regla?.precio ?? NOVILLO;
-  const totalKg = Math.round(monto / porKilo) + (conKit ? Math.round((kitUsd * DOLAR) / porKilo) : 0);
+  const porKilo = regla?.precio || 1;
+  const totalKg = Math.round(monto / porKilo) + (conKit ? Math.round((kitUsd * (reglas?.dolar ?? 0)) / porKilo) : 0);
 
   return (
     <>

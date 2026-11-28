@@ -13,10 +13,10 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 
 | Equipo | Prototipo (1 unidad) | Producción (1.000 unidades) | Precio de venta |
 |---|---|---|---|
-| Caravana | USD 150 a 160 | USD 50 a 60 | USD 64 |
+| Caravana | USD 150 a 160 | USD 50 a 60 | USD 78 |
 | Sonda de silobolsa | USD 195 a 215 | USD 105 a 120 | USD 127 |
 
-- El precio de venta es el costo de fábrica más un 6 % de ganancia. El costo de fábrica no incluye importación ni envío.
+- La sonda y la antena se venden al costo de fábrica más un 6 % de ganancia. La caravana se vende a USD 78. El costo de fábrica no incluye importación ni envío.
 - Aparte, una sola vez: molde de inyección, USD 3.000 a 10.000 (**estimado**).
 
 ## En kilos de novillo
@@ -25,10 +25,10 @@ Novillo en el Mercado Agroganadero de Cañuelas: $ 4.061 por kilo vivo, promedio
 
 | | USD | Kilos de novillo |
 |---|---|---|
-| Caravana | 64 | 26 |
+| Caravana | 78 | 31 |
 | Sonda | 127 | 51 |
 | Antena | 318 | 127 |
-| Kit hacienda | 958 | 383 |
+| Kit hacienda | 1.098 | 439 |
 | Kit grano | 699 | 280 |
 
 ## Kits
@@ -36,7 +36,7 @@ Novillo en el Mercado Agroganadero de Cañuelas: $ 4.061 por kilo vivo, promedio
 | Kit | Qué trae | Costo de fábrica | Precio de venta |
 |---|---|---|---|
 | Grano | 1 antena + 3 sondas | USD 465 a 660 | USD 699 |
-| Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 958 |
+| Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 1.098 |
 
 - La antena LoRaWAN del campo se paga una sola vez y va incluida en el kit: USD 150 a 300 de costo, USD 318 de venta.
 - El productor puede pagar el kit en cuotas dentro del crédito.
@@ -45,7 +45,7 @@ Novillo en el Mercado Agroganadero de Cañuelas: $ 4.061 por kilo vivo, promedio
 
 | Rubro | Nosotros | Competencia |
 |---|---|---|
-| Caravana | USD 64, pago único | [Ceres Tag](https://4tags.com/shop/ceres-rancher-gen6-tag/): USD 40 más USD 4,99 por mes, unos USD 220 |
+| Caravana | USD 78, pago único | [Ceres Tag](https://4tags.com/shop/ceres-rancher-gen6-tag/): USD 40 más USD 4,99 por mes, unos USD 220 |
 | | | [mOOvement](https://www.moovement.com/pricing): AUD 79 más AUD 15 por año, unos USD 80, más antena de AUD 2.575 |
 | | | [SenseHub](https://www.dtnpf.com/agriculture/web/ag/news/article/2026/08/01/tag): USD 56 por vaca por año, unos USD 168 |
 | Sonda | USD 127 por bolsa | [Wiagro](https://www.wiagro.com/es/smart-silobag/): no publica precio. En 2020 hablaban de [USD 1 por tonelada](https://www.a24.com/agro/actualidad-agro/como-smart-silobag-herramienta-permite-monitorear-silobolsas-alertas-tiempo-real-14072020_lSZPEHD3v), unos USD 200 en una bolsa de 200 t |

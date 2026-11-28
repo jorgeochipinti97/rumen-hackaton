@@ -291,6 +291,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, page, "text/html; charset=utf-8")
         if path == "/api/latest":
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
+        if path == "/api/devices":
+            with db_lock:
+                rows = db.execute("select id, kind, encode(pubkey, 'hex') from device where kind = %s order by id", (kind_of(self),)).fetchall()
+            return self.send(200, [{"id": a, "kind": b, "pubkey": c} for a, b, c in rows])
         if path == "/events":
             return self.sse()
         if path == "/api/health":

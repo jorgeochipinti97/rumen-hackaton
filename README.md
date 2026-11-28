@@ -48,3 +48,13 @@ cd landing && pnpm install && pnpm dev   # http://localhost:3000/reservas
 ```
 
 Las reservas se guardan en Postgres con `DATABASE_URL` (la tabla `reservas` se crea sola). Sin esa variable el formulario responde que falta configurar la base.
+
+## Cómo se relacionan las partes
+
+- **`hardware/`**: firmware de la caravana y de la sonda. Cada lectura sale firmada con la clave privada del equipo (ECDSA P-256). El servidor de equipos guarda la lectura cruda, su firma y la clave pública de cada equipo, y los publica en `/api/latest` y `/api/devices`.
+- **`apps/api`**: la plataforma. Registra cada equipo que ve (tabla `equipos`), lo ata a un préstamo vigente y, si es una caravana, al número oficial del animal. Vuelve a verificar la firma de cada lectura con la clave pública del equipo: no se fía del servidor de equipos. Si la firma no coincide, la lectura se rechaza y genera un aviso.
+- **Reglas de negocio**: categoría del préstamo, especie en que se paga y precios de los equipos viven en `apps/api/src/mercado.ts` y `apps/api/src/destinos.ts`, y se publican en `GET /api/reglas`. La web, el agente y el servidor MCP leen de ahí.
+- **`apps/web`**: las tres pantallas (productor, Rumen TAC, prestamista). No guarda precios ni reglas.
+- **`landing/`**: el sitio público de preventa. Es independiente de la app y no muestra precios.
+
+El campo 3D con los datos reales del productor no está en el repositorio. Se indica con `CAMPO3D_DIR` en `apps/api/.env`; si falta, la app usa una escena 3D propia más simple.

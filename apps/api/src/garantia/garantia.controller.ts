@@ -15,7 +15,7 @@ export class GarantiaController {
     const tipo = DESTINOS[p.destino]?.kit ?? null;
     const antes = activos.filter((x) => x.id < p.id && (DESTINOS[x.destino]?.kit ?? null) === tipo).reduce((s, x) => s + x.cantidad, 0);
     const campoId = perfil().campos.find((c) => c.lat === p.lat && c.lon === p.lon)?.id ?? null;
-    return { ...(await this.garantia.ver(p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : null, tipo, antes, p.cantidad)), campoId };
+    return { ...(await this.garantia.ver(p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : null, tipo, antes, p.cantidad, p.id)), campoId };
   }
 
   @Post('simular') simular(@Body('accion') accion: string) {

@@ -5,6 +5,6 @@ export const ESPECIES = {
 export type Especie = keyof typeof ESPECIES;
 export const NOVILLO = ESPECIES.novillo.precio;
 export const DOLAR = 1625;
-export const CARAVANA_USD = 64;
+export const CARAVANA_USD = 78;
 export const ANTENA_USD = 318;
 export const SONDA_USD = 127;
