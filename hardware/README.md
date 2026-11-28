@@ -4,6 +4,8 @@ El hardware está **100 % simulado**. Se puede salir a producir apenas existan l
 
 Acá está el detalle de cada pieza, para qué sirve y dónde se consigue.
 
+**Firmware real y demo en vivo:** [`firmware/`](firmware/README.md). Sonda (ESP32-C3 en Wokwi) y caravana (nRF52840 con Zephyr en Renode), con cada lectura firmada y verificada: [silobolsa](https://silobolsa.rodriguezgramajo.com.ar) · [caravana](https://caravana.rodriguezgramajo.com.ar).
+
 ## Sonda de silobolsa (grano)
 
 Va clavada dentro de la bolsa. Mide humedad y CO2, que son las dos variables que el INTA recomienda seguir en silobolsa, y avisa antes de que el grano se deteriore.
