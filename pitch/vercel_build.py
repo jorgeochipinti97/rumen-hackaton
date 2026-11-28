@@ -72,16 +72,16 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 GRANO = '<svg class="grano" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>'
 FONDO = '<div class="b b1"></div><div class="b b2"></div><div class="b b3"></div><div class="b b4"></div><div class="velo"></div>' + GRANO
 
-def top(n, t): return f'<div class="top"><span><b>{n}</b>&nbsp;&nbsp;{t}</span><span>Crédito al ritmo del campo</span></div>'
+def top(n, t): return f'<div class="top"><span><b>{n}</b>&nbsp;&nbsp;{t}</span><span>Rumen TAC · Trazabilidad Apta Crédito</span></div>'
 
 S1 = f'''<div class="s portada">
 <div class="horizonte"></div><div class="horizonte h2"></div><div class="brillo"></div>
 <div class="in" style="display:flex;flex-direction:column">
   <div class="top"><span class="g pill"><span class="dot"></span>Aleph Hackathon Rosario · Track Finanzas</span><span>28 · 11 · 2026</span></div>
   <div style="margin-top:120px">
-    <div class="et" style="font-size:18px">Hacienda y grano, a la vista de quien presta</div>
-    <h1 style="font-size:164px;letter-spacing:-.065em;line-height:.92;margin-top:28px">Crédito al ritmo<br>del <span style="color:#4ee3a2">campo.</span></h1>
-    <div class="sub" style="margin-top:44px;font-size:36px;max-width:1050px;color:rgba(237,243,238,.72)">Para que el productor crezca sin vender lo propio.</div>
+    <div class="et" style="font-size:20px">Trazabilidad Apta Crédito</div>
+    <h1 style="font-size:230px;letter-spacing:-.065em;line-height:.92;margin-top:24px">Rumen <span style="color:#4ee3a2">TAC</span></h1>
+    <div class="sub" style="margin-top:40px;font-size:40px;color:#fff;font-weight:500;letter-spacing:-.03em">Crédito al ritmo del campo.</div><div class="sub" style="margin-top:10px;font-size:30px;color:rgba(237,243,238,.7)">Hacienda y grano, a la vista de quien presta.</div>
   </div>
 </div></div>'''
 
@@ -370,7 +370,7 @@ SC = f'''<div class="s portada">
 <div class="horizonte"></div><div class="horizonte h2"></div><div class="brillo"></div>
 <div class="in">
   <div class="top"><span class="g pill"><span class="dot"></span>Aleph Hackathon Rosario · Track Finanzas</span><span>28 · 11 · 2026</span></div>
-  <img src="logos/rumen360.png" style="display:block;height:60px;margin-top:96px">
+  <div style="display:flex;align-items:center;gap:22px;margin-top:96px"><img src="logos/rumen360.png" style="display:block;height:60px"><span class="et" style="font-size:17px">Rumen TAC · Trazabilidad Apta Crédito</span></div>
   <h1 style="font-size:118px;letter-spacing:-.06em;line-height:.95;margin-top:44px">El campo crece<br><span style="color:#4ee3a2">sin vender lo propio.</span></h1>
   <div class="et" style="margin-top:54px">El equipo</div><div class="sub" style="margin-top:12px;font-size:29px;color:rgba(237,243,238,.88)">Santiago Martínez Burgos · Jorge Ochipinti · Santiago Rodríguez Gramajo</div>
   <div class="g qrc"><div class="et">Escaneá y miralo</div><div class="qq"><div><img src="logos/qr-repo.svg"><b>El código</b><span>GitHub · rumen-hackaton</span></div><div><img src="logos/qr-rumen360.svg"><b>Rumen360</b><span>rumen360.com</span></div></div></div>
@@ -378,4 +378,4 @@ SC = f'''<div class="s portada">
 
 for i, s in enumerate([S1, SI, S2, S3, S4, SP, SH, S5, SR, SPR, S6, SC], 1):
     open(f'vercel{i}.html', 'w', encoding='utf-8').write(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet"><style>{CSS}</style></head><body>{s}</body></html>')
-open('vercel_pdf.html', 'w', encoding='utf-8').write('<!doctype html><html><head><meta charset="utf-8"><title>Crédito al ritmo del campo</title><style>@page{size:338.67mm 190.5mm;margin:0}body{margin:0}img{display:block;width:338.67mm;height:190.5mm;break-after:page}img:last-child{break-after:auto}</style></head><body>' + ''.join(f'<img src="vercel{i}.jpg">' for i in range(1, 13)) + '</body></html>')
+open('vercel_pdf.html', 'w', encoding='utf-8').write('<!doctype html><html><head><meta charset="utf-8"><title>Rumen TAC · Crédito al ritmo del campo</title><style>@page{size:338.67mm 190.5mm;margin:0}body{margin:0}img{display:block;width:338.67mm;height:190.5mm;break-after:page}img:last-child{break-after:auto}</style></head><body>' + ''.join(f'<img src="vercel{i}.jpg">' for i in range(1, 13)) + '</body></html>')

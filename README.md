@@ -1,4 +1,6 @@
-# Crédito al ritmo del campo
+# Rumen TAC · Crédito al ritmo del campo
+
+TAC: Trazabilidad Apta Crédito.
 
 Proyecto para el Aleph Hackathon Rosario (28/11/2026), track Finanzas.
 

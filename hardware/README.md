@@ -1,4 +1,4 @@
-# Crédito al ritmo del campo · Hardware
+# Rumen TAC · Hardware
 
 El hardware está **100 % simulado**. Se puede salir a producir apenas existan las piezas físicas: el firmware y el circuito son los mismos.
 
