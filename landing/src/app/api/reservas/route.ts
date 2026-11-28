@@ -20,6 +20,9 @@ export async function POST(req: Request) {
   const whatsapp = txt("whatsapp", 30).replace(/[^\d+]/g, "");
   const provincia = txt("provincia", 60);
   const produce = txt("produce", 20);
+  const kit = ["grano", "hacienda", "metano", "no-se"].includes(txt("kit", 10)) ? txt("kit", 10) : null;
+  const usuarioRumen = body.usuarioRumen === true;
+  const cuentaRumen = usuarioRumen ? txt("cuentaRumen", 120) || null : null;
   const cantidad = Math.max(0, Math.min(1_000_000, Number.parseInt(txt("cantidad", 9), 10) || 0));
 
   if (nombre.length < 2) return Response.json({ error: "Poné tu nombre." }, { status: 400 });
@@ -35,14 +38,17 @@ export async function POST(req: Request) {
         provincia text,
         produce text not null,
         cantidad integer,
+        kit text,
+        usuario_rumen boolean not null default false,
+        cuenta_rumen text,
         origen text,
         created_at timestamptz not null default now()
       )`;
     tablaLista = true;
   }
   await sql`
-    insert into reservas (nombre, whatsapp, provincia, produce, cantidad, origen)
-    values (${nombre}, ${whatsapp}, ${provincia || null}, ${produce}, ${cantidad || null}, ${txt("origen", 200) || null})`;
+    insert into reservas (nombre, whatsapp, provincia, produce, cantidad, kit, usuario_rumen, cuenta_rumen, origen)
+    values (${nombre}, ${whatsapp}, ${provincia || null}, ${produce}, ${cantidad || null}, ${kit}, ${usuarioRumen}, ${cuentaRumen}, ${txt("origen", 200) || null})`;
 
   return Response.json({ ok: true });
 }
