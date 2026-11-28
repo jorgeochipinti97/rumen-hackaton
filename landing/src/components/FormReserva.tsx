@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
 const PROVINCIAS = [
@@ -47,8 +47,18 @@ function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => v
 export function FormReserva() {
   const [estado, setEstado] = useState<"listo" | "enviando" | "ok" | "error">("listo");
   const [error, setError] = useState("");
-  const [intereses, setIntereses] = useState<string[]>(["caravanas"]);
+  const [intereses, setIntereses] = useState<string[]>([]);
   const [usuario, setUsuario] = useState<"si" | "no">("no");
+
+  // El botón de cada producto marca su interés antes de bajar al formulario.
+  useEffect(() => {
+    const marcar = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setIntereses((l) => (l.includes(id) ? l : [...l, id]));
+    };
+    window.addEventListener("rumen:interes", marcar);
+    return () => window.removeEventListener("rumen:interes", marcar);
+  }, []);
 
   const alternar = (id: string) => setIntereses((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
 
@@ -107,6 +117,11 @@ export function FormReserva() {
         <input name="whatsapp" required type="tel" inputMode="tel" autoComplete="tel" className={campo} placeholder="11 2345 6789" />
       </label>
 
+      <label className="grid gap-2">
+        <Etiqueta>Email</Etiqueta>
+        <input name="email" required type="email" inputMode="email" autoComplete="email" className={campo} placeholder={usuario === "si" ? "El mismo de tu cuenta de Rumen" : "tu@mail.com"} />
+      </label>
+
       <fieldset className="grid gap-2">
         <legend className="mb-2">
           <Etiqueta>¿Qué te interesa?</Etiqueta>
@@ -143,7 +158,7 @@ export function FormReserva() {
             </button>
           ))}
         </div>
-        {usuario === "si" && <input name="cuentaRumen" autoComplete="email" className={campo} placeholder="Email o teléfono de tu cuenta" />}
+        {usuario === "si" && <p className="text-[13px] text-[var(--text-3)]">Con tu email lo sumamos a tu campo en Rumen.</p>}
       </fieldset>
 
       <div className="grid grid-cols-2 gap-3">

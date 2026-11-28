@@ -1,13 +1,25 @@
-import Image from "next/image";
 import { Check } from "lucide-react";
 import { LandingPhoto } from "@/components/landing/landing-photo";
 import { Grain, SectionLabel } from "@/components/landing/landing-ui";
 import { Reveal } from "@/components/landing/reveal";
+import { BotonInteres } from "@/components/landing/boton-interes";
+import { FotoFlip, type Especificacion } from "@/components/landing/foto-flip";
 
 // Qué mide cada equipo: hardware/README.md. Sin precios: la landing es para pedir información.
 const EQUIPOS = [
   {
     nombre: "Caravana inteligente",
+    interes: "caravanas",
+    specs: [
+      { funcion: "Procesador", pieza: "Nordic nRF52840", detalle: "Bajo consumo, firmware sobre Zephyr RTOS" },
+      { funcion: "Radio", pieza: "Semtech SX1262", detalle: "LoRaWAN 915 MHz hasta la antena del campo" },
+      { funcion: "Posición", pieza: "u-blox MAX-M10S", detalle: "GPS por intervalos y ante cada evento" },
+      { funcion: "Movimiento", pieza: "ST LIS2DW12", detalle: "Acelerómetro de 3 ejes: pasos, celo, quietud" },
+      { funcion: "Temperatura", pieza: "TI TMP117", detalle: "Precisión de ±0,1 °C" },
+      { funcion: "Firma", pieza: "Microchip ATECC608B", detalle: "Un animal, una clave: cada lectura firmada" },
+      { funcion: "Energía", pieza: "Celda solar + LiPo", detalle: "Carga con poca luz (TI BQ25570)" },
+    ] as Especificacion[],
+    cta: "Quiero las caravanas",
     foto: "/home/caravana.jpg",
     para: "Hacienda",
     titular: "Cada animal, en el mapa.",
@@ -16,6 +28,16 @@ const EQUIPOS = [
   },
   {
     nombre: "Sonda de silobolsa",
+    interes: "sondas",
+    specs: [
+      { funcion: "Procesador", pieza: "Espressif ESP32-C3", detalle: "Lee, firma y transmite cada medición" },
+      { funcion: "Radio", pieza: "HopeRF RFM95W", detalle: "LoRaWAN 915 MHz (Semtech SX1276)" },
+      { funcion: "CO2", pieza: "Sensirion STC31-C", detalle: "0 a 100 % en volumen, entre los granos" },
+      { funcion: "Humedad", pieza: "Sensirion SHT45", detalle: "Humedad relativa y temperatura de la bolsa" },
+      { funcion: "Firma", pieza: "Microchip ATECC608B", detalle: "ECDSA P-256 en cada lectura" },
+      { funcion: "Energía", pieza: "Panel 2 W + 18650", detalle: "Cargador solar MPPT CN3791" },
+    ] as Especificacion[],
+    cta: "Quiero las sondas",
     foto: "/home/sonda-en-silobolsa.jpg",
     para: "Grano",
     titular: "La bolsa avisa antes.",
@@ -36,7 +58,7 @@ const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.035em" } 
 
 export function Equipos() {
   return (
-    <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-16 sm:pb-28 sm:pt-20 lg:pb-32">
+    <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-8 sm:pb-28 sm:pt-20 lg:pb-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
         <Reveal className="text-center">
           <SectionLabel className="justify-center">Los equipos</SectionLabel>
@@ -46,14 +68,17 @@ export function Equipos() {
           </h2>
         </Reveal>
 
-        <div className="mt-14 space-y-6 sm:mt-20 sm:space-y-8">
+        <div className="mt-10 space-y-5 sm:mt-20 sm:space-y-8">
           {EQUIPOS.map((e, i) => (
             <Reveal key={e.nombre} delay={0.04}>
               <article className="grid overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] lg:grid-cols-2">
-                <div className={`relative aspect-[4/3] bg-[var(--surface-up)] lg:aspect-auto lg:min-h-[30rem] ${i % 2 ? "lg:order-2" : ""}`}>
-                  <Image src={e.foto} alt={e.nombre} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-                </div>
-                <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
+                <FotoFlip
+                  foto={e.foto}
+                  nombre={e.nombre}
+                  specs={e.specs}
+                  className={`aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[38rem] ${i % 2 ? "lg:order-2" : ""}`}
+                />
+                <div className="flex flex-col justify-center p-5 sm:p-10 lg:p-14">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--green)]">
                     {e.para} · {e.nombre}
                   </p>
@@ -68,6 +93,9 @@ export function Equipos() {
                       </li>
                     ))}
                   </ul>
+                  <div>
+                    <BotonInteres interes={e.interes}>{e.cta}</BotonInteres>
+                  </div>
                 </div>
               </article>
             </Reveal>

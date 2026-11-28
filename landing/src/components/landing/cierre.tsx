@@ -46,7 +46,7 @@ export function Cierre() {
 
           <div className="mt-10">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--on-ink-dim)]">Ya se anotaron</p>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5">
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {RESERVARON.map((p) => (
                 <li key={p.nombre} className="flex items-center gap-3 rounded-2xl border border-[var(--ink-border)] bg-white/[0.04] p-2.5">
                   <Image src={p.foto} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl object-cover" />

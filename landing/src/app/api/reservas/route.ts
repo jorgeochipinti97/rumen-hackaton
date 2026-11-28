@@ -20,10 +20,11 @@ export async function POST(req: Request) {
   const INTERESES = ["caravanas", "sondas", "credito"];
   const intereses = Array.isArray(body.intereses) ? body.intereses.filter((i): i is string => typeof i === "string" && INTERESES.includes(i)) : [];
   const usuarioRumen = body.usuarioRumen === true;
-  const cuentaRumen = usuarioRumen ? txt("cuentaRumen", 120) || null : null;
+  const email = txt("email", 160).toLowerCase();
   const cantidad = Math.max(0, Math.min(1_000_000, Number.parseInt(txt("cantidad", 9), 10) || 0));
 
   if (nombre.length < 2) return Response.json({ error: "Poné tu nombre." }, { status: 400 });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ error: "Revisá el email." }, { status: 400 });
   if (whatsapp.replace(/\D/g, "").length < 8) return Response.json({ error: "Revisá el número de WhatsApp." }, { status: 400 });
 
   if (!tablaLista) {
@@ -36,15 +37,15 @@ export async function POST(req: Request) {
         cantidad integer,
         intereses text[] not null default '{}',
         usuario_rumen boolean not null default false,
-        cuenta_rumen text,
+        email text not null,
         origen text,
         created_at timestamptz not null default now()
       )`;
     tablaLista = true;
   }
   await sql`
-    insert into reservas (nombre, whatsapp, provincia, cantidad, intereses, usuario_rumen, cuenta_rumen, origen)
-    values (${nombre}, ${whatsapp}, ${provincia || null}, ${cantidad || null}, ${intereses}, ${usuarioRumen}, ${cuentaRumen}, ${txt("origen", 200) || null})`;
+    insert into reservas (nombre, whatsapp, email, provincia, cantidad, intereses, usuario_rumen, origen)
+    values (${nombre}, ${whatsapp}, ${email}, ${provincia || null}, ${cantidad || null}, ${intereses}, ${usuarioRumen}, ${txt("origen", 200) || null})`;
 
   return Response.json({ ok: true });
 }
