@@ -6,7 +6,7 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { BotonInteres } from "@/components/landing/boton-interes";
 import type { Equipo, Escena } from "@/components/landing/escena-equipo";
 
-export type Especificacion = { funcion: string; pieza: string; detalle: string };
+export type Especificacion = { funcion: string; pieza: string; detalle: string; beneficio: string };
 export type Producto = {
   equipo: Equipo;
   nombre: string;
@@ -157,7 +157,11 @@ export function Producto3D({ producto, indice, invertido }: { producto: Producto
                     <h3 className="mt-4 text-[2.1rem] font-bold leading-[0.98] text-[var(--text)] sm:text-[3rem] lg:text-[3.8rem]" style={titulo}>
                       {spec.pieza.replace(/-/g, "\u2011")}
                     </h3>
-                    <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-[var(--text-2)] lg:text-[19px]">{spec.detalle}</p>
+                    <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--text-3)] lg:mt-4 lg:text-[17px]">{spec.detalle}</p>
+                    <div className="mt-4 max-w-sm border-l-2 border-[var(--green)] pl-4 lg:mt-6">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--green)]">Qué ganás</p>
+                      <p className="mt-1.5 text-[17px] font-semibold leading-snug text-[var(--text)] lg:text-[21px]">{spec.beneficio}</p>
+                    </div>
                   </>
                 ) : (
                   <>

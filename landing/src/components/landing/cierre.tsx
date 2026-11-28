@@ -1,18 +1,8 @@
-import Image from "next/image";
 import { FormReserva } from "@/components/FormReserva";
 import { SectionLabel } from "@/components/landing/landing-ui";
 import { Logo } from "@/components/landing/logo";
 import { Reveal } from "@/components/landing/reveal";
 import { LINK_WHATSAPP, WHATSAPP_DUDAS as WHATSAPP } from "@/lib/preventa";
-
-// Los cuatro de la lámina de reservas del pitch (pitch/vercel_build.py).
-const RESERVARON = [
-  { nombre: "Octavio Intropido", donde: "Buenos Aires", foto: "/sat/octavio.jpg", cabezas: "245" },
-  { nombre: "Juan Bortairy", donde: "Entre Ríos", foto: "/sat/juan.jpg", cabezas: "338" },
-  { nombre: "La Cara Negra", donde: "Buenos Aires", foto: "/sat/caranegra.jpg", cabezas: "2.364" },
-  { nombre: "Mariano Lanz", donde: "Corrientes", foto: "/sat/mariano.jpg", cabezas: "10.927" },
-];
-
 
 const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.04em" } as const;
 
@@ -24,49 +14,6 @@ const PASOS = [
 
 export function Cierre() {
   return (
-    <>
-    <section id="hito" className="relative bg-[var(--bg)] text-[var(--text)]">
-      <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-36">
-        <Reveal>
-          <SectionLabel>Hito</SectionLabel>
-          <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-14">
-            <p className="text-[9.5rem] font-bold leading-[0.74] text-[var(--green)] sm:text-[14rem] lg:text-[19rem]" style={{ ...titulo, letterSpacing: "-0.07em" }}>
-              {RESERVARON.length}/{RESERVARON.length}
-            </p>
-            <div className="lg:pb-3">
-              <h2 className="text-[2.6rem] font-bold leading-[0.95] sm:text-[3.6rem] lg:text-[4.2rem]" style={{ ...titulo, letterSpacing: "-0.05em" }}>
-                Cupos de kit inicial
-                <br />
-                cubiertos.
-              </h2>
-              <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-[var(--text-2)] sm:text-[19px]">Salimos con los cuatro reservados.</p>
-            </div>
-          </div>
-        </Reveal>
-
-        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-20 lg:grid-cols-4 lg:gap-x-6">
-          {RESERVARON.map((p, i) => (
-            <li key={p.nombre}>
-              <Reveal delay={0.06 * i}>
-                <div className="h-1.5 rounded-full bg-[var(--green)]" />
-                <p className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)] sm:text-[11px]">
-                  <span>Cupo 0{i + 1}</span>
-                  <span className="text-[var(--green)]">Cubierto</span>
-                </p>
-                <Image src={p.foto} alt={`Vista satelital del campo de ${p.nombre}`} width={520} height={390} sizes="(min-width: 1024px) 270px, 50vw" className="mt-4 aspect-[4/3] w-full rounded-2xl object-cover" />
-                <p className="mt-4 text-[1.15rem] font-bold leading-tight sm:text-[1.4rem]" style={titulo}>
-                  {p.nombre}
-                </p>
-                <p className="mt-1 text-[14px] text-[var(--text-2)] sm:text-[15px]">
-                  {p.donde} · {p.cabezas} cab.
-                </p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
     <section id="reservar" className="relative scroll-mt-4 bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6 sm:py-28 lg:px-10 lg:py-36">
         <Reveal className="text-center">
@@ -117,18 +64,76 @@ export function Cierre() {
         </div>
       </div>
     </section>
-    </>
   );
 }
 
+const COLUMNAS = [
+  {
+    titulo: "Rumen TAC",
+    links: [
+      { href: "#campo", texto: "El campo en 3D" },
+      { href: "#equipos", texto: "Los equipos" },
+      { href: "#reservar", texto: "Pedir información" },
+    ],
+  },
+  {
+    titulo: "Rumen360",
+    links: [
+      { href: "https://rumen360.com", texto: "rumen360.com", afuera: true },
+      { href: "https://rumen360.com/login", texto: "Ingresar", afuera: true },
+    ],
+  },
+  {
+    titulo: "Contacto",
+    links: [{ href: LINK_WHATSAPP, texto: "WhatsApp", afuera: true }],
+  },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-[var(--ink-border)] bg-[var(--ink)] px-4 py-10 text-[var(--on-ink-2)] sm:px-6 lg:px-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 sm:flex-row sm:justify-between">
-        <Logo height={24} forceDark />
-        <p className="text-center text-[12px] text-[var(--on-ink-dim)] sm:text-right">
-          © {new Date().getFullYear()} Rumen360 · Rumen TAC, trazabilidad apta crédito · Primeras entregas desde marzo
-        </p>
+    <footer className="relative bg-[var(--ink)] text-[var(--on-ink-2)]">
+      <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-16 sm:px-6 sm:pt-20 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr] lg:gap-20">
+          <div>
+            <Logo height={28} forceDark />
+            <p className="mt-6 max-w-xs text-[1.5rem] font-bold leading-[1.1] text-[var(--on-ink)] sm:text-[1.8rem]" style={titulo}>
+              Trazabilidad apta crédito.
+            </p>
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-[var(--on-ink-dim)]">Caravanas y sondas de silobolsa con el software de Rumen. Primeras entregas desde marzo.</p>
+            <a
+              href="#reservar"
+              className="mt-7 inline-flex min-h-[48px] items-center rounded-xl bg-[var(--hero-cta)] px-5 text-[15px] font-semibold text-[var(--hero-cta-on)] transition hover:brightness-95 active:scale-[0.985]"
+            >
+              Quiero info
+            </a>
+          </div>
+
+          <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {COLUMNAS.map((c) => (
+              <div key={c.titulo}>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--on-ink-dim)] sm:text-[11px]">{c.titulo}</p>
+                <ul className="mt-5 grid gap-1">
+                  {c.links.map((l) => (
+                    <li key={l.href}>
+                      <a
+                        href={l.href}
+                        {...("afuera" in l ? { target: "_blank", rel: "noreferrer" } : {})}
+                        className="inline-flex min-h-[40px] items-center text-[15px] text-[var(--on-ink-2)] transition-colors hover:text-[var(--on-ink)]"
+                      >
+                        {l.texto}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-14 flex flex-col gap-3 pt-6 text-[12px] text-[var(--on-ink-dim)] sm:mt-20 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Rumen360. Todos los derechos reservados.</p>
+          <p>Rumen TAC es un producto de Rumen360 · Hecho en Argentina</p>
+        </div>
       </div>
     </footer>
   );
