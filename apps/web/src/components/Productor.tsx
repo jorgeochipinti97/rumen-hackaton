@@ -383,7 +383,7 @@ function PanelVivo({ p, ajeno = false }: { p: Pedido; ajeno?: boolean }) {
               <>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">Silobolsa en garantía</div>
                 <div className="text-2xl font-semibold tracking-tight">{b.lote}</div>
-                <div className="text-sm text-white/65">{b.senal ? `Sonda ${b.equipo.slice(-4)}` : "Sonda sin señal"}</div>
+                <div className="text-sm text-white/65">{!b.senal ? "Sonda sin señal" : b.equipo === "sin-enlace" ? "Lectura local · simulador sin enlace" : `Sonda ${b.equipo.slice(-4)}`}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
                   <Ficha2 r="CO2" v={b.senal ? `${coma(b.co2)} %` : "—"} />
                   <Ficha2 r="Estado" v={<span className="capitalize">{b.senal ? b.estado : "Sin señal"}</span>} rojo={b.senal && b.estado === "insegura"} />
