@@ -62,7 +62,7 @@ const CAPA = `
     (ultimo.animales || []).forEach((a, k) => {
       const m = marcas[k] || (marcas[k] = nueva());
       const sitio = enCampo(a.lat, a.lon);
-      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.x = sitio.x; m.an.y = sitio.y; } ir(m.an.x, -m.an.y, 16, 13, 24); }
+      if (!m.an) { m.an = estado.A[k * 7 % estado.A.length]; if (sitio) { m.an.x = sitio.x; m.an.y = sitio.y; m.an.tx = sitio.x; m.an.ty = sitio.y; m.an.p = Object.assign(Object.create(m.an.p), { rings: [[[-1e5, -1e5], [1e5, -1e5], [1e5, 1e5], [-1e5, 1e5]]] }); } ir(m.an.x, -m.an.y, 16, 13, 24); }
       m.sitio = sitio;
       if (m.estado !== a.estado) {
         if (a.estado === 'en movimiento' && !sitio) { m.an.tx = m.an.x + 18; m.an.ty = m.an.y + 12; m.an.vel = Math.max(m.an.vel || 0, 1.1); }
@@ -122,7 +122,7 @@ const CAPA = `
     }
     for (const m of marcas) {
       if (!m.an) continue;
-      if (m.sitio) { m.an.tx = m.sitio.x; m.an.ty = m.sitio.y; m.an.x += (m.sitio.x - m.an.x) * g * 0.5; m.an.y += (m.sitio.y - m.an.y) * g * 0.5; }
+      if (m.sitio && Math.hypot(m.an.tx - m.sitio.x, m.an.ty - m.sitio.y) > 0.4) { m.an.tx = m.sitio.x; m.an.ty = m.sitio.y; m.an.espera = 0; m.an.vel = Math.hypot(m.an.x - m.sitio.x, m.an.y - m.sitio.y) > 6 ? 1.1 : 0.35; }
       m.aro.position.set(m.an.x, 0.15, -m.an.y); m.haz.position.set(m.an.x, 0, -m.an.y);
       m.aro.scale.setScalar(1 + Math.sin(t / (m.fiebre ? 110 : 330)) * (m.fiebre ? 0.25 : 0.08));
       ubicar(m.rotulo, m.an.x, 3.4, -m.an.y);
