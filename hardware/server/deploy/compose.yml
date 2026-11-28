@@ -11,12 +11,12 @@ services:
     build: .
     image: aleph-demo
     restart: unless-stopped
-    working_dir: /sim
+    working_dir: /app/firmware/caravana/renode
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
     command: >
       /renode/renode --disable-xwt --console --port 1234
-      -e "$$elf=@/sim/zephyr.elf; $$id=@/sim/caravana-id.bin; include @/app/firmware/caravana/renode/caravana.resc"
+      -e "$$elf=@/sim/zephyr.elf; $$id=@/sim/caravana-id.bin; include @caravana.resc"
     volumes:
       - ./renode:/renode:ro
       - ./sim:/sim:ro

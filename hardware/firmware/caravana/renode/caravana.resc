@@ -2,10 +2,10 @@
 :description: nRF52840 caravana running the real Zephyr binary. uart0 (console+radio) -> tcp 3456, uart1 (GNSS NMEA) <- tcp 3457.
 :usage: renode --disable-xwt --port 1234 -e '$elf=@zephyr.elf; $id=@caravana-id.bin' caravana.resc
 
-$elf ?= @$ORIGIN/zephyr.elf
-$id ?= @$ORIGIN/caravana-id.bin
+$elf ?= @zephyr.elf
+$id ?= @caravana-id.bin
 
-include @$ORIGIN/tmp117.cs
+include @tmp117.cs   # relative to the working directory: run from this folder
 
 mach create "caravana"
 machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
