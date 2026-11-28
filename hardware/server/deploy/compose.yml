@@ -65,6 +65,7 @@ services:
     restart: unless-stopped
     depends_on: [velxio, server]
     shm_size: 512mb
+    cpus: "0.75"  # it only renders the page (the emulator runs in velxio): leave CPU for Renode
     volumes:
       - sonda-data:/data  # keeps the provisioned identity
 
