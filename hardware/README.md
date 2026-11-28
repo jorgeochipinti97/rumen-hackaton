@@ -23,7 +23,9 @@ Va clavada dentro de la bolsa. Mide humedad y CO2, que son las dos variables que
 
 ## Caravana inteligente (hacienda)
 
-Va en la oreja del animal. Informa dónde está, cuánto se mueve y su temperatura, para saber que sigue vivo y en el campo.
+Va en la oreja del animal y lleva su número oficial de identificación (SENASA): cada lectura sale con ese número. Informa dónde está, cuánto se mueve y su temperatura, para saber que sigue vivo y en el campo.
+
+No reemplaza a la identificación electrónica obligatoria de SENASA (botón, bolo o chip): se suma a ella y usa el mismo número.
 
 | Función | Pieza | Para qué | Comprar |
 |---|---|---|---|
