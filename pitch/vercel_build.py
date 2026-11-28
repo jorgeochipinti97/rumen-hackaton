@@ -182,7 +182,6 @@ S3 = f'''<div class="s">{FONDO}
       </div>
     </div>
   </div>
-  <div style="position:absolute;left:104px;right:104px;bottom:76px;display:flex;align-items:center;gap:24px"><span class="g pill"><span class="dot"></span>Gratis para el productor</span><p style="font-size:22px;color:rgba(237,243,238,.75);white-space:nowrap">Paga quien presta: una comisión por crédito otorgado y una tarifa por animal o bolsa que le seguimos. El productor solo compra el kit.</p></div>
 </div></div>'''
 
 SP = f'''<div class="s">{FONDO}
