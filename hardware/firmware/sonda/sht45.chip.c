@@ -1,5 +1,5 @@
-// Sensirion SHT45 (humedad y temperatura), chip a medida para Velxio. I2C 0x44.
-// 0xFD = medir con alta precisión: 6 bytes, T(2)+CRC y RH(2)+CRC. Valores desde los controles del chip.
+
+
 #include "velxio-chip.h"
 #include <stdint.h>
 #include <stdlib.h>
@@ -11,8 +11,6 @@ typedef struct {
   uint8_t out[6]; int pos;
 } chip_t;
 
-
-// Perilla: un potenciómetro en AIN (0-3,3 V) mueve el valor en vivo; sin cable, vale el atributo.
 static double perilla(vx_pin ain, vx_attr a, double lo, double hi) {
   if (!vx_pin_wired(ain)) return vx_attr_read(a);
   double v = vx_pin_read_analog(ain) / 3.3;
@@ -38,8 +36,8 @@ static bool on_connect(void *u, uint8_t addr, bool read) {
   if (!read) return true;
   c->pos = 0;
   if (c->cmd == 0xFD) {
-    word(c->out, (vx_attr_read(c->temp) + 45.0) * 65535.0 / 175.0);  // T = -45 + 175*raw/65535
-    word(c->out + 3, (perilla(c->ain, c->rh, 0, 100) + 6.0) * 65535.0 / 125.0);  // RH = -6 + 125*raw/65535
+    word(c->out, (vx_attr_read(c->temp) + 45.0) * 65535.0 / 175.0);
+    word(c->out + 3, (perilla(c->ain, c->rh, 0, 100) + 6.0) * 65535.0 / 125.0);
   }
   return true;
 }

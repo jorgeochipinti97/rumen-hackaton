@@ -13,23 +13,15 @@ const carga = (p: FichaPotrero) => (p.hectareas && p.cabezas ? p.cabezas / p.hec
 interface Props {
   nombre: string;
   hectareas: number | null;
-  /** `null` mientras no se sabe (el listado de animales está llegando o falló). */
   cabezas: number | null;
-  /** Animales activos que no están en ningún potrero dibujado. */
   sinPotrero: number | null;
   potreros: FichaPotrero[];
-  /** El estado del pasto por potrero. `null` si la cuenta no tiene el análisis de pasturas. */
   pasto: Map<number, PastoDelPotrero> | null;
   alElegir: (id: number) => void;
   onCerrar: () => void;
   clase: string;
 }
 
-/**
- * El tablero de potreros del prototipo: los números del campo arriba y, abajo,
- * cada potrero con sus cabezas, su carga y hace cuánto está ocupado. Tocar uno
- * lleva a ese potrero en el mapa. Sale de lo mismo que ya cargó la pantalla.
- */
 export function TableroPotreros({ nombre, hectareas, cabezas, sinPotrero, potreros, pasto, alElegir, onCerrar, clase }: Props) {
   const [orden, setOrden] = useState<Orden>('cabezas');
   const superficie = hectareas ?? potreros.reduce((s, p) => s + (p.hectareas ?? 0), 0);

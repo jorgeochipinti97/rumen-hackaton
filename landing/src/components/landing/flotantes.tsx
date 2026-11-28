@@ -8,11 +8,6 @@ import { LINK_WHATSAPP } from "@/lib/preventa";
 const EASE = [0.16, 1, 0.3, 1] as const;
 const unRenglon = "overflow-hidden text-ellipsis whitespace-nowrap";
 
-/**
- * WhatsApp y el aviso de preventa, flotando abajo. Aparecen recién al salir del
- * 3D (ahí abajo están los joysticks y los taparían). El aviso se va cuando ya se
- * ve el formulario; WhatsApp queda.
- */
 export function Flotantes({ soloWhatsapp = false }: { soloWhatsapp?: boolean }) {
   const [visible, setVisible] = useState(false);
   const [enForm, setEnForm] = useState(false);

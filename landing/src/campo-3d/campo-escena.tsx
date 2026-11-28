@@ -15,13 +15,11 @@ import estilos from './campo-3d.module.css';
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 const numero = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 const dosDecimales = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** Los mismos colores y palabras que el mapa de Potreros. Una lectura preliminar va en el mismo color, más apagado. */
 const LEYENDA_PASTO: [string, string][] = [
   [COLOR_POSICION.WITHIN_RANGE, 'Pasto normal'], [COLOR_POSICION.ABOVE_RANGE, 'Por encima'],
   [COLOR_POSICION.BELOW_RANGE, 'Por debajo'], [COLOR_POSICION.SIN_DATOS, 'Sin datos suficientes'],
 ];
 
-/** Lo que muestra la tarjeta de un potrero al elegirlo. */
 export interface FichaPotrero {
   id: number;
   nombre: string;
@@ -29,46 +27,35 @@ export interface FichaPotrero {
   recurso: string | null;
   cabezas: number;
   categorias: { nombre: string; cabezas: number }[];
-  /** Días que lleva ocupado, si se sabe. */
   dias: number | null;
 }
 
 interface Props {
-  /** La forma del campo. Tiene que ser estable: cada vez que cambia se rehace la escena entera. */
   datos: DatosCampo;
   fichas: Map<number, FichaPotrero>;
-  /** La hacienda para dibujar y sus datos para la ficha y el buscador. */
   rodeo: AnimalEscena[];
   animales: AnimalDelCampo[];
-  /** `true` mientras llega el listado de animales: las cabezas todavía no se saben. */
   haciendaCargando: boolean;
   haciendaFallo: boolean;
   alReintentar: () => void;
-  /** El campo que se ve y los que la cuenta puede elegir. */
   campo: { id: number; nombre: string; hectareas: number | null };
   campos: { id: number; nombre: string }[];
   alCambiarCampo: (id: number, nombre: string) => void;
-  /** El estado del pasto de cada potrero. `null` si la cuenta no tiene el análisis de pasturas: no se muestra nada. */
   pasto: Map<number, PastoDelPotrero> | null;
 }
 
 export interface PastoDelPotrero {
   color: string;
-  /** «Dentro de lo normal», «Sin datos suficientes»… */
   estado: string;
-  /** «aprox. 84 % de lo normal · Bajando», si hay lectura. */
   detalle: string | null;
-  /** Qué le falta o por qué la lectura es preliminar. */
   nota: string | null;
 }
 
-/** Las teclas que manejan la vista: flechas para moverse, + y − para el zoom. */
 const TECLAS: Record<string, Partial<Mando>> = {
   ArrowUp: { y: -1 }, ArrowDown: { y: 1 }, ArrowLeft: { x: -1 }, ArrowRight: { x: 1 }, '+': { zoom: -1 }, '-': { zoom: 1 },
 };
 const SIN_MANDO = 'campo3d.sinMando';
 
-/** Mantiene montado lo que se cierra hasta que termina su animación de salida. */
 function usePresencia(abierto: boolean, ms = 250) {
   const [montado, setMontado] = useState(abierto);
   if (abierto && !montado) setMontado(true);
@@ -79,22 +66,12 @@ function usePresencia(abierto: boolean, ms = 250) {
   }, [abierto, ms]);
   return { montado, clase: montado && !abierto ? ' sale' : '' };
 }
-/** El último valor que no fue vacío: lo que se sigue mostrando mientras la tarjeta se va. */
 function useUltimo<T>(valor: T | undefined): T | undefined {
   const [ultimo, setUltimo] = useState(valor);
   if (valor !== undefined && valor !== ultimo) setUltimo(valor);
   return valor ?? ultimo;
 }
 
-/**
- * El campo en 3D a pantalla completa, con la interfaz del prototipo aprobado:
- * barra con el campo y las vistas, buscador, capas, tarjetas y los controles con
- * palancas. Los estilos salen tal cual de ese prototipo (`campo-3d.module.css`).
- *
- * En el teléfono tapa todo; en la compu ocupa lo que ocupa el contenido (todo
- * menos el menú lateral). Lo que cambia seguido —cabezas, animales— no rehace
- * la escena: sólo repinta las etiquetas o vuelve a poner la hacienda.
- */
 export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCargando, haciendaFallo, alReintentar, campo: elCampo, campos, alCambiarCampo, pasto }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const marco = useRef<HTMLDivElement>(null);
@@ -109,7 +86,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
   const [verPotreros, setVerPotreros] = useState(true);
   const [numeros, setNumeros] = useState(true);
   const [verPasto, setVerPasto] = useState(true);
-  // La hora y el clima reales del campo: el sol según dónde está el campo, no el teléfono.
   const [real, setReal] = useState(true);
   const centro = useMemo(() => {
     const p = proyeccionPara([...anillosDe(datos.perimetro), ...datos.potreros.flatMap((x) => anillosDe(x.geo))].flatMap((a) => a[0]));
@@ -121,14 +97,9 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
   const [pista, setPista] = useState(true);
   const [sinGraficos, setSinGraficos] = useState(false);
 
-  // La escena ocupa lo que ocupa el contenido: empieza donde termina el menú lateral (que se
-  // pliega), llega hasta el panel de Rumen IA si está abierto, y deja a la vista el aviso de
-  // modo soporte si lo hay. Se mide antes de pintar, sin estado: si no, un cuadro tapa el menú.
   useLayoutEffect(() => {
     const el = caja.current, main = el?.closest('main');
     if (!el) return;
-    // Landing: la escena es la primera pantalla, no la pantalla de la app. Ocupa
-    // la sección que la contiene (que la recorta) y no mide el menú lateral.
     const medir = () => {
       Object.assign(el.style, { position: 'absolute', top: '0px', left: '0px', right: '0px', bottom: '0px' });
       if (barra.current) el.style.setProperty('--barra', `${Math.round(barra.current.getBoundingClientRect().bottom - el.getBoundingClientRect().top)}px`);
@@ -146,8 +117,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
 
   useEffect(() => {
     if (!marco.current) return;
-    // Un lienzo nuevo por escena: al cerrar una escena se suelta su contexto WebGL, y un
-    // lienzo con el contexto perdido no sirve para armar otra.
     const lienzo = document.createElement('canvas');
     marco.current.append(lienzo);
     let vivo: CampoVivo | null = null;
@@ -162,7 +131,7 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
         alElegirAnimal: (id) => {
           setPotreroId(null);
           setAnimalId(id);
-          campo.current?.irAAnimal(id); // lo trae al centro de lo que queda a la vista
+          campo.current?.irAAnimal(id);
         },
       });
     } catch (e) {
@@ -178,8 +147,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
     };
   }, [datos]);
 
-  // Van después del efecto que crea la escena y también dependen de `datos`:
-  // una escena recién hecha arranca vacía y sin nada elegido.
   useEffect(() => {
     campo.current?.etiquetar(new Map(Array.from(fichas, ([id, f]) => [id, f.cabezas ? String(f.cabezas) : ''])));
   }, [fichas, datos]);
@@ -214,26 +181,23 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
       setCielo([luz, tiempo].filter(Boolean).join(', '));
     };
     poner();
-    const cada = setInterval(poner, 5 * 60_000); // el sol se mueve
+    const cada = setInterval(poner, 5 * 60_000);
     return () => clearInterval(cada);
   }, [real, centro, clima, datos]);
   useEffect(() => {
     campo.current?.tenir(pasto && verPasto ? new Map(Array.from(pasto, ([id, p]) => [id, p.color])) : null);
   }, [pasto, verPasto, datos]);
-  // En el teléfono las tarjetas son hojas que suben desde abajo: la vista se corre para que
-  // lo elegido quede en la parte libre y no debajo de la hoja.
   useEffect(() => {
     const angosto = window.matchMedia('(max-width: 720px)');
-    // El centro de la vista va al medio de lo que queda libre: entre la barra de arriba y la hoja.
     const aplicar = () => {
       const el = caja.current, hoja = el?.querySelector<HTMLElement>('#ficha, #potrero');
       if (!el || !hoja || !angosto.matches || (potreroId === null && animalId === null)) return campo.current?.desviar(0);
       const alto = el.clientHeight || 1, arriba = barra.current ? barra.current.getBoundingClientRect().bottom - el.getBoundingClientRect().top : 0;
-      const libre = (arriba + (alto - hoja.offsetHeight)) / 2; // la hoja se apoya abajo: su borde de arriba no depende de la animación
+      const libre = (arriba + (alto - hoja.offsetHeight)) / 2;
       campo.current?.desviar(Math.max(0, Math.min(0.4, (alto / 2 - libre) / alto)));
     };
     aplicar();
-    const t = setTimeout(aplicar, 350); // la barra se achica al abrirse la hoja: se mide de nuevo cuando terminó
+    const t = setTimeout(aplicar, 350);
     angosto.addEventListener('change', aplicar);
     return () => {
       clearTimeout(t);
@@ -241,7 +205,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
     };
   }, [potreroId, animalId, datos]);
 
-  // Los controles guardados se recuerdan; la ayuda se va sola.
   useEffect(() => {
     try {
       if (localStorage.getItem(SIN_MANDO) === '') queueMicrotask(() => setSinMando(false));
@@ -255,7 +218,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
       localStorage.setItem(SIN_MANDO, oculto ? '1' : '');
     } catch {}
   };
-  // Tocar afuera o Escape cierra el menú abierto.
   useEffect(() => {
     if (!menu) return;
     const afuera = (e: PointerEvent) => {
@@ -278,7 +240,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
   const potrero = useUltimo(potreroId !== null ? fichas.get(potreroId) : undefined);
   const animal = useUltimo(animalId !== null ? porId.get(animalId) : undefined);
   const pastoDelPotrero = potrero ? pasto?.get(potrero.id) : undefined;
-  // Para el análisis: cuántos potreros dibujados hay en cada estado, del más común al menos.
   const pastoPorEstado = useMemo(() => {
     if (!pasto) return null;
     const cuenta = new Map<string, [string, number, string]>();
@@ -331,7 +292,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
     setAnimalId(a.id);
     campo.current?.irAAnimal(a.id);
   };
-  // Landing: atajo directo a cada tropa, sin abrir antes la ficha del potrero.
   const verTropa = (id: number) => {
     setVista('mapa');
     setAnimalId(null);
@@ -343,7 +303,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
     [fichas],
   );
   const alternar = (m: NonNullable<typeof menu>) => setMenu((abierto) => (abierto === m ? null : m));
-  // Sin el listado de animales no hay total: no se muestra un 0 que no es cierto.
   const cabezas = haciendaCargando || haciendaFallo ? null : animales.length, texto = busqueda.replace(/\s+/g, '');
   const pelajes = useMemo(() => {
     const cuenta = new Map<string, number>();
@@ -486,7 +445,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
         </nav>
       ) : null}
 
-      {/* El 3D se queda con el dedo (mueve la cámara): éste es el camino para seguir bajando. */}
       <a id="bajar" className="vidrio3d" href="#equipos">Equipos <span aria-hidden="true">↓</span></a>
 
       {sinGraficos ? (
@@ -505,7 +463,6 @@ export default function CampoEscena({ datos, fichas, rodeo, animales, haciendaCa
               <h2>Potrero {potrero.nombre}<small>{potrero.recurso || 'Recurso sin cargar'}</small></h2>
               <button type="button" onClick={() => setPotreroId(null)}>Cerrar</button>
             </header>
-            {/* Las acciones van arriba: abajo de los datos quedaban fuera de la vista, sin aviso de que había que bajar. */}
             {potrero.cabezas ? (
               <button type="button" className="ancho primario" onClick={() => campo.current?.irATropa(potrero.id)}>Ver la tropa de cerca</button>
             ) : null}
@@ -592,10 +549,6 @@ function Dato({ nombre, valor }: { nombre: string; valor: string }) {
   );
 }
 
-/**
- * Una palanca: se arrastra la perilla y avisa hacia dónde, de −1 a 1 en cada eje.
- * Es sólo para el dedo o el mouse; con teclado se usan las flechas sobre el mapa.
- */
 function Palanca({ rotulo, alMover }: { rotulo: string; alMover: (x: number, y: number) => void }) {
   const perilla = useRef<HTMLDivElement>(null);
   const dedo = useRef<number | null>(null);
@@ -647,7 +600,6 @@ function Palanca({ rotulo, alMover }: { rotulo: string; alMover: (x: number, y: 
   );
 }
 
-/** Un botón que actúa mientras se lo mantiene apretado, con el dedo o con Enter / Espacio. */
 function BotonSostenido({ children, alCambiar }: { children: ReactNode; alCambiar: (apretado: boolean) => void }) {
   const esTecla = (e: KeyboardEvent<HTMLButtonElement>) => e.key === 'Enter' || e.key === ' ';
   return (

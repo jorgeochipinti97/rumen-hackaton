@@ -1,4 +1,3 @@
--- Devices + signed readings. Payload layout: ../firmware/payload.md
 create table if not exists device (
   id         text primary key,                 -- DevEUI, lowercase hex
   kind       text not null check (kind in ('sonda','caravana')),
@@ -15,6 +14,5 @@ create table if not exists reading (
   sig        bytea not null check (length(sig) = 64),     -- r||s
   verified   bool not null                     -- false kept on purpose: tamper evidence
 );
--- replay guard for genuine readings only: a forged frame must never block a real seq
 create unique index if not exists reading_seq on reading (device_id, seq) where verified;
 create index if not exists reading_ts on reading (device_id, ts desc);

@@ -1,5 +1,5 @@
-// TI TMP117 (temperatura ±0,1 °C), chip a medida para Velxio. I2C 0x48.
-// 0x00 temperatura (7,8125 m°C/LSB), 0x01 configuración (DATA_READY siempre en 1), 0x0F ID = 0x0117.
+
+
 #include "velxio-chip.h"
 #include <stdint.h>
 #include <stdlib.h>
@@ -9,12 +9,10 @@ typedef struct {
   vx_pin ain;
   uint16_t config;
   uint8_t ptr, out[2], pos;
-  int nw;  // bytes escritos en esta transacción
+  int nw;
   uint8_t w[3];
 } chip_t;
 
-
-// Perilla: un potenciómetro en AIN (0-3,3 V) mueve el valor en vivo; sin cable, vale el atributo.
 static double perilla(vx_pin ain, vx_attr a, double lo, double hi) {
   if (!vx_pin_wired(ain)) return vx_attr_read(a);
   double v = vx_pin_read_analog(ain) / 3.3;
@@ -25,7 +23,7 @@ static bool on_connect(void *u, uint8_t addr, bool read) {
   chip_t *c = u;
   if (!read) { c->nw = 0; return true; }
   uint16_t v = 0;
-  double t = perilla(c->ain, c->temp, 36, 42);  // perilla: 36-42 °C
+  double t = perilla(c->ain, c->temp, 36, 42);
   if (c->ptr == 0x00) v = (uint16_t)(int16_t)(t / 0.0078125 + (t >= 0 ? 0.5 : -0.5));
   else if (c->ptr == 0x01) v = c->config | 0x2000;
   else if (c->ptr == 0x0F) v = 0x0117;

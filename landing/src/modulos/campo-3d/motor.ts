@@ -1,11 +1,3 @@
-/**
- * El campo en 3D, dibujado con three.js sobre un <canvas>. No sabe de React:
- * la pantalla lo crea, le escribe el `mando` (palancas y botones) y lo destruye.
- *
- * Todo está a tamaño real, en metros alrededor del centro del campo: X al este,
- * Z al sur, Y arriba. El suelo es la imagen satelital; los potreros van como
- * líneas y sólo se tiñen al elegirlos.
- */
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -25,14 +17,10 @@ import {
 import { crearMatas } from './matas';
 import { crearRodeo, type AnimalEscena, type Lugar } from './rodeo';
 
-/** Cómo está el día en el campo. */
 export interface Ambiente {
-  /** El sol: altura sobre el horizonte (negativa de noche) y azimut (0 norte, 90 este), en grados. */
   altura: number;
   azimut: number;
-  /** Cielo cubierto, de 0 a 1. */
   nubes: number;
-  /** Lluvia, en milímetros por hora. */
   lluvia: number;
 }
 
@@ -48,67 +36,41 @@ export interface DatosCampo {
   potreros: PotreroEscena[];
 }
 
-/** Lo que piden las palancas y los botones, de −1 a 1. La pantalla lo escribe; el motor lo suaviza. */
 export interface Mando { x: number; y: number; giro: number; angulo: number; zoom: number }
 
 export interface CampoVivo {
   mando: Mando;
   verTodo: () => void;
-  /** `holgura`: cuántas veces el lado del potrero queda la cámara (más = se ve entero con aire). */
   irAPotrero: (id: number, holgura?: number) => void;
   elegir: (id: number | null) => void;
-  /** Lo que va al lado del nombre de cada potrero (las cabezas). Cambia sin rehacer la escena. */
   etiquetar: (detalles: Map<number, string>) => void;
-  /** Pone (o cambia) la hacienda. Devuelve cuántos animales quedaron en el mapa. */
   poblar: (animales: AnimalEscena[]) => number;
-  /** Marca un animal con el aro y la flecha; `null` la saca. */
   marcarAnimal: (id: number | null) => void;
-  /** Vuela hasta un animal. `false` si no está en el mapa (sin potrero dibujado). */
   irAAnimal: (id: number) => boolean;
-  /**
-   * Corre el centro de la vista hacia arriba, en fracción del alto (0 = centrado).
-   * Para cuando una hoja tapa la parte de abajo: lo que se mira queda en la parte libre.
-   */
   desviar: (fraccion: number) => void;
-  /** Vuela hasta la tropa de un potrero, de cerca. `false` si no tiene animales. */
   irATropa: (potreroId: number) => boolean;
-  /** Animales en movimiento o quietos. */
   animar: (si: boolean) => void;
-  /** Muestra u oculta las líneas, los nombres y el teñido de los potreros. */
   verPotreros: (si: boolean) => void;
-  /** Tiñe cada potrero con un color (el estado de su pasto). `null` vuelve al color propio, sin teñir. */
   tenir: (colores: Map<number, string> | null) => void;
-  /** Pone la luz, el cielo y la lluvia del momento. `null` vuelve al día despejado de siempre. */
   ambientar: (a: Ambiente | null) => void;
-  /** Muestra u oculta el número de los animales cercanos. */
   numerar: (si: boolean) => void;
-  /** Modo manual: avanza `dt` segundos y dibuja un cuadro (para filmar en el servidor, cuadro por cuadro). */
   avanzar: (dt: number) => void;
-  /** Imágenes satelitales que todavía no llegaron: con 0, el suelo está completo. */
   pendientes: () => number;
   destruir: () => void;
 }
 
 interface Opciones {
-  /** Token público de Mapbox; sin él el suelo queda liso (los potreros se ven igual). */
   token: string;
   tipografia: string;
   alElegir: (id: number | null) => void;
   alElegirAnimal: (id: number) => void;
-  /**
-   * Sin bucle propio: cada cuadro lo pide `avanzar`. Lo usa el render del
-   * servidor (WhatsApp): sin placa de video un cuadro tarda lo que tarda, y con
-   * el tiempo en la mano el video sale fluido igual.
-   */
   manual?: boolean;
 }
 
-/** Teselas de imagen que se piden al abrir: cada una se paga, por eso el tope. */
 const TOPE_TESELAS = 64;
 const IMAGEN = (t: Tesela, token: string) =>
   `https://api.mapbox.com/v4/mapbox.satellite/${t.z}/${t.x}/${t.y}@2x.jpg90?access_token=${token}`;
 
-/** Textura de pasto: trazos claros y oscuros que se repiten sin costura. */
 function pintarPasto(): THREE.CanvasTexture {
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = 512;
@@ -121,7 +83,7 @@ function pintarPasto(): THREE.CanvasTexture {
       ? `rgba(${(165 + azar() * 70) | 0},${(165 + azar() * 55) | 0},${(95 + azar() * 45) | 0},${0.22 + azar() * 0.3})`
       : `rgba(${(30 + azar() * 30) | 0},${(45 + azar() * 30) | 0},${(20 + azar() * 20) | 0},${0.22 + azar() * 0.33})`;
     g.lineWidth = 0.8 + azar() * 1.4;
-    for (const ox of [0, -512, 512]) for (const oy of [0, 512]) { // repetido en los bordes: sin costura
+    for (const ox of [0, -512, 512]) for (const oy of [0, 512]) {
       g.beginPath();
       g.moveTo(x + ox, y + oy);
       g.lineTo(x + ox + dx, y + oy - largo);
@@ -142,7 +104,6 @@ export function crearCampo(canvas: HTMLCanvasElement, datos: DatosCampo, op: Opc
   try {
     return armar(canvas, datos, op, proy, renderer);
   } catch (e) {
-    // Si algo falla a mitad de camino, el contexto WebGL no puede quedar tomado.
     renderer.dispose();
     renderer.forceContextLoss();
     throw e;
@@ -154,7 +115,7 @@ function armar(
 ): CampoVivo {
   const { radio } = proy;
   let muerto = false;
-  let sucio = true; // sólo se dibuja cuando algo cambió: en celular, dibujar siempre gasta batería
+  let sucio = true;
   const aMetros = (anillos: GeoJSON.Position[][]): Punto[][] =>
     anillos.map((r) => r.map(([lon, lat]) => [proy.x(lon), proy.y(lat)] as Punto));
 
@@ -164,8 +125,6 @@ function armar(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const escena = new THREE.Scene();
-  // En el render para WhatsApp (manual) la niebla va mucho más lejos: en una foto tapaba
-  // la mitad del campo (prueba en el server, 18/11).
   escena.fog = op.manual ? new THREE.Fog('#d6c8b6', 40000, 140000) : new THREE.Fog('#d6c8b6', 5000, 30000);
   const camara = new THREE.PerspectiveCamera(42, 1, 1, 90000);
   const controles = new MapControls(camara, canvas);
@@ -191,8 +150,7 @@ function armar(
   u.sunPosition.value.copy(sol);
   escena.add(cielo);
 
-  // ── Suelo: un color de base y, encima, la imagen satelital en dos niveles ──
-  const suelos: THREE.MeshBasicMaterial[] = []; // todo lo que es suelo: se tiñe con la luz del momento
+  const suelos: THREE.MeshBasicMaterial[] = [];
   const plano = (color: string, orden: number, geometria: THREE.BufferGeometry) => {
     const m = new THREE.Mesh(
       geometria,
@@ -217,11 +175,11 @@ function armar(
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2));
     g.setIndex([0, 2, 1, 1, 2, 3]);
     const m = plano('#ffffff', orden, g);
-    m.visible = false; // hasta que llega su imagen se ve el nivel de abajo
+    m.visible = false;
     pendientes++;
     cargador.load(IMAGEN(t, op.token), (textura) => {
       pendientes--;
-      if (muerto) return textura.dispose(); // llegó después de cerrar la pantalla
+      if (muerto) return textura.dispose();
       sucio = true;
       textura.colorSpace = THREE.SRGBColorSpace;
       textura.anisotropy = anisotropia;
@@ -241,8 +199,7 @@ function armar(
       .forEach((t) => baldosa(t, -4));
   }
 
-  // ── Perímetro, potreros y etiquetas ────────────────────────────────────────
-  const capa = new THREE.Group(); // todo lo de los potreros: se puede ocultar
+  const capa = new THREE.Group();
   escena.add(capa);
   const trazo = (puntos: number[], color: string, ancho: number) => {
     const l = new LineSegments2(
@@ -268,7 +225,7 @@ function armar(
     const w2 = detalle ? g.measureText(detalle).width + 22 : 0;
     const w = Math.min(500, w1 + w2 + 64), x0 = (512 - w) / 2;
     g.fillStyle = 'rgba(15,24,19,.78)';
-    g.beginPath(); // píldora a mano: `roundRect` no existe en Safari de iOS 15
+    g.beginPath();
     g.arc(x0 + 44, 64, 44, Math.PI / 2, (Math.PI * 3) / 2);
     g.arc(x0 + w - 44, 64, 44, (Math.PI * 3) / 2, Math.PI / 2);
     g.closePath();
@@ -346,13 +303,10 @@ function armar(
   if (borde.length) trazo(borde, '#fff8e6', 3);
 
   const rodeo = crearRodeo(escena, lugares, sol, radio);
-  // La vaca y el toro se cargan aparte: el render del servidor espera a que estén antes de sacar la foto.
   pendientes++;
   void rodeo.listo.then(() => { pendientes--; sucio = true; });
   const matas = crearMatas(escena);
 
-  // Pasto de detalle: de cerca la imagen satelital se ve borrosa. Esta textura fina,
-  // anclada al suelo y sólo alrededor de donde se mira, lo disimula sin pedir más imágenes.
   const texPasto = pintarPasto();
   const discoPasto = new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2);
   discoPasto.setAttribute('color', new THREE.BufferAttribute(
@@ -366,7 +320,6 @@ function armar(
   pasto.frustumCulled = false;
   escena.add(pasto);
 
-  // ── Cámara: vista general, vuelos y manejo con el mando ────────────────────
   const vista = new THREE.Vector3(radio * 0.35, radio * 1.05, radio * 1.75);
   camara.position.copy(vista);
   controles.target.set(0, 0, 0);
@@ -378,7 +331,7 @@ function armar(
   const EJES = ['x', 'y', 'giro', 'angulo', 'zoom'] as const;
 
   const conducir = (dt: number) => {
-    const a = Math.min(1, dt * 7); // arranca y frena suave
+    const a = Math.min(1, dt * 7);
     let quieto = true;
     for (const k of EJES) {
       suave[k] += (mando[k] - suave[k]) * a;
@@ -396,14 +349,13 @@ function armar(
     const destino = controles.target.clone()
       .addScaledVector(frente, -suave.y * paso)
       .addScaledVector(new THREE.Vector3(-frente.z, 0, frente.x), suave.x * paso);
-    if (destino.length() > radio * 1.7) destino.setLength(radio * 1.7); // no irse del campo
+    if (destino.length() > radio * 1.7) destino.setLength(radio * 1.7);
     controles.target.copy(destino);
     camara.position.copy(destino).add(brazo);
     camara.lookAt(destino);
     return true;
   };
 
-  // ── Elegir un potrero tocándolo ────────────────────────────────────────────
   const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2();
   const potreroBajo = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -413,7 +365,6 @@ function armar(
     const toque = rayo.intersectObjects(rellenos)[0];
     return toque ? (toque.object.userData.potrero as number) : null;
   };
-  // Un toque elige; un arrastre o un gesto de dos dedos (zoom) no.
   let abajo: [number, number] | null = null;
   const dedos = new Set<number>();
   let fueGesto = false;
@@ -424,9 +375,8 @@ function armar(
   const alSubir = (e: PointerEvent) => {
     dedos.delete(e.pointerId);
     if (dedos.size > 0 || fueGesto || !abajo) return;
-    if (Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6) return; // fue un arrastre
+    if (Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 6) return;
     const id = potreroBajo(e);
-    // Primero el animal: con el dedo se toca cerca, no encima. El margen es más generoso que con el mouse.
     const caja = canvas.getBoundingClientRect();
     const animal = rodeo.cercaDe(camara, e.clientX - caja.left, e.clientY - caja.top, caja.width, caja.height, e.pointerType === 'mouse' ? 16 : 34);
     if (animal !== null) op.alElegirAnimal(animal);
@@ -445,7 +395,6 @@ function armar(
   canvas.addEventListener('pointerup', alSubir);
   canvas.addEventListener('pointermove', alMover);
 
-  // ── Tamaño y ciclo de dibujo ───────────────────────────────────────────────
   const ajustar = () => {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -457,7 +406,6 @@ function armar(
   observador.observe(canvas);
   ajustar();
 
-  // ── La hora y el clima: de dónde viene el sol, de qué color es la luz y si llueve ──
   const DIA = sol.clone(), tinte = new THREE.Color();
   const GOTAS = 1600, gotas = new Float32Array(GOTAS * 6), punta = new Float32Array(GOTAS * 2);
   for (let i = 0; i < GOTAS; i++) {
@@ -490,14 +438,13 @@ function armar(
   const pasoSuave = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
   const ambientar = (a: Ambiente | null) => {
     const altura = a ? a.altura : 40, nubes = a ? THREE.MathUtils.clamp(a.nubes, 0, 1) : 0, mm = a ? Math.max(0, a.lluvia) : 0;
-    // De noche no se apaga: queda una luz baja y azulada, para que el campo se siga leyendo.
     const noche = 1 - pasoSuave(-6, 6, altura), ocaso = (1 - pasoSuave(4, 24, altura)) * (1 - noche);
     if (a) {
       const el = THREE.MathUtils.degToRad(Math.max(altura, 9)), az = THREE.MathUtils.degToRad(a.azimut);
       sol.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az));
     } else sol.copy(DIA);
     u.sunPosition.value.copy(sol);
-    if (a && altura < 9) u.sunPosition.value.y = Math.sin(THREE.MathUtils.degToRad(Math.max(altura, -4))); // el cielo sí baja al anochecer
+    if (a && altura < 9) u.sunPosition.value.y = Math.sin(THREE.MathUtils.degToRad(Math.max(altura, -4)));
     u.turbidity.value = 5 + 13 * nubes;
     u.rayleigh.value = 1.4 + 1.2 * ocaso;
     renderer.toneMappingExposure = 0.55 * (1 - 0.1 * noche) * (1 - 0.15 * nubes);
@@ -505,7 +452,6 @@ function armar(
     for (const m of suelos) m.color.copy(m.userData.base as THREE.Color).multiply(tinte);
     (escena.fog as THREE.Fog).color.set('#d6c8b6').multiply(tinte);
     rodeo.iluminar(
-      // Nunca tan poca luz que los animales queden en silueta: de noche y nublado igual se tienen que distinguir.
       (1 - 0.45 * noche) * (1 - 0.45 * nubes), 1 + 0.25 * noche * nubes,
       new THREE.Color('#ffe0b8').lerp(new THREE.Color('#ffb070'), ocaso * 0.7).lerp(new THREE.Color('#9fb2e6'), noche),
       (1 - 0.6 * noche) * (1 - 0.75 * nubes),
@@ -526,7 +472,7 @@ function armar(
   };
   const paso = (dt: number) => {
     transcurrido += dt;
-    if (lluvia.visible) { // mientras llueve se dibuja siempre: las gotas caen
+    if (lluvia.visible) {
       matLluvia.uniforms.t.value += dt;
       sucio = true;
     }
@@ -547,7 +493,6 @@ function armar(
       controles.update();
     }
     potreros.forEach((p) => {
-      // Teñido (estado del pasto): todos los potreros llevan su color; el elegido, más fuerte.
       const objetivo = tenido ? (p.id === elegido ? 0.62 : p.id === resaltado ? 0.5 : 0.4) : p.id === elegido ? 0.3 : p.id === resaltado ? 0.16 : 0;
       for (const m of p.rellenos) {
         const mat = m.material as THREE.MeshBasicMaterial;
@@ -558,7 +503,7 @@ function armar(
     });
     const dist = camara.position.distanceTo(controles.target);
     if (rodeo.avanzar(dt, dist, controles.target)) sucio = true;
-    if (Math.abs(desvioPedido - desvio) > 0.002) { // se corre suave, no de golpe
+    if (Math.abs(desvioPedido - desvio) > 0.002) {
       desvio += (desvioPedido - desvio) * Math.min(1, dt * 6);
       sucio = true;
     }
@@ -573,7 +518,7 @@ function armar(
     }
     matas.seguir(controles.target.x, controles.target.z, dist, transcurrido);
     pasto.visible = dist < 420;
-    if (pasto.visible) { // sigue a la mirada; la textura queda quieta contra el suelo
+    if (pasto.visible) {
       const r = THREE.MathUtils.clamp(dist * 2.2, 40, 260), t = controles.target;
       pasto.scale.set(r, 1, r);
       pasto.position.set(t.x, 0, t.z);
@@ -663,7 +608,7 @@ function armar(
         }
       });
       renderer.dispose();
-      renderer.forceContextLoss(); // si no, entrar y salir varias veces agota los contextos del navegador
+      renderer.forceContextLoss();
     },
   };
 }

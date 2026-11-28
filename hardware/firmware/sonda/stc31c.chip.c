@@ -1,19 +1,16 @@
-// Sensirion STC31-C (CO2), chip a medida para Velxio. I2C 0x29.
-// 0x3639 = medir: devuelve gas (+CRC) y temperatura (+CRC). Los comandos con argumento se aceptan y se ignoran.
-// El CO2 sale del control "co2" del chip: se mueve en vivo durante la demo.
+
+
 #include "velxio-chip.h"
 #include <stdint.h>
 #include <stdlib.h>
 
 typedef struct {
-  vx_attr co2;           // % vol
+  vx_attr co2;
   vx_pin ain;
-  uint8_t in[5]; int n;  // última escritura: cmd(2) [+ arg(2) + crc]
+  uint8_t in[5]; int n;
   uint8_t out[6]; int pos;
 } chip_t;
 
-
-// Perilla: un potenciómetro en AIN (0-3,3 V) mueve el valor en vivo; sin cable, vale el atributo.
 static double perilla(vx_pin ain, vx_attr a, double lo, double hi) {
   if (!vx_pin_wired(ain)) return vx_attr_read(a);
   double v = vx_pin_read_analog(ain) / 3.3;
@@ -36,9 +33,9 @@ static bool on_connect(void *u, uint8_t addr, bool read) {
   if (!read) { c->n = 0; return true; }
   c->pos = 0;
   if (c->n >= 2 && c->in[0] == 0x36 && c->in[1] == 0x39) {
-    double co2 = perilla(c->ain, c->co2, 0, 20);  // perilla: 0-20 % vol
-    word(c->out, (uint16_t)(co2 * 32768.0 / 100.0 + 16384.5));  // hoja de datos: %vol = 100*(raw-2^14)/2^15
-    word(c->out + 3, 20 * 200);                                  // temperatura propia: 20 °C fijos, el FW usa el SHT45
+    double co2 = perilla(c->ain, c->co2, 0, 20);
+    word(c->out, (uint16_t)(co2 * 32768.0 / 100.0 + 16384.5));
+    word(c->out + 3, 20 * 200);
   }
   return true;
 }

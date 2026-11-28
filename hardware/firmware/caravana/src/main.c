@@ -1,5 +1,4 @@
-/* Caravana inteligente: LIS2DW12 motion + TMP117 temp + GNSS position -> signed frame (payload.md kind 2) -> radio.
- * Uplink every CONFIG_CARAVANA_INTERVAL_S, or early on a motion event. */
+
 #include <math.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gnss.h>
@@ -17,7 +16,7 @@ static const struct device *const temp = DEVICE_DT_GET(DT_NODELABEL(body_temp));
 
 static K_MUTEX_DEFINE(fix_lock);
 struct gnss_fix {
-	int32_t lat, lon; /* 1e-7 deg */
+	int32_t lat, lon;
 	int64_t unix;
 	bool valid;
 };
@@ -29,7 +28,7 @@ static void on_gnss(const struct device *dev, const struct gnss_data *d)
 		return;
 	}
 	struct tm t = {
-		.tm_year = d->utc.century_year + 100, /* 20xx */
+		.tm_year = d->utc.century_year + 100,
 		.tm_mon = d->utc.month - 1,
 		.tm_mday = d->utc.month_day,
 		.tm_hour = d->utc.hour,
@@ -38,7 +37,7 @@ static void on_gnss(const struct device *dev, const struct gnss_data *d)
 	};
 
 	k_mutex_lock(&fix_lock, K_FOREVER);
-	fix.lat = (int32_t)(d->nav_data.latitude / 100); /* nano-deg -> 1e-7 */
+	fix.lat = (int32_t)(d->nav_data.latitude / 100);
 	fix.lon = (int32_t)(d->nav_data.longitude / 100);
 	fix.unix = timeutil_timegm64(&t);
 	fix.valid = true;
@@ -46,7 +45,6 @@ static void on_gnss(const struct device *dev, const struct gnss_data *d)
 }
 GNSS_DATA_CALLBACK_DEFINE(DEVICE_DT_GET(DT_NODELABEL(gnss)), on_gnss);
 
-/* |a| deviation from 1 g, in mg. <0 on read error. */
 static int motion_mg(void)
 {
 	struct sensor_value v[3];
@@ -64,7 +62,7 @@ static int16_t temp_centi(void)
 	struct sensor_value v;
 
 	if (sensor_sample_fetch(temp) || sensor_channel_get(temp, SENSOR_CHAN_AMBIENT_TEMP, &v)) {
-		return INT16_MIN; /* sentinel: sensor fault, visible server-side as -327.68 C */
+		return INT16_MIN;
 	}
 	return (int16_t)(sensor_value_to_double(&v) * 100.0) + CONFIG_CARAVANA_TEMP_OFFSET;
 }
@@ -85,7 +83,6 @@ int main(void)
 	uint32_t last_seq = 0;
 	uint16_t peak = 0;
 
-	/* ponytail: 1 Hz accel poll; field build = LIS2DW12 wake-up IRQ + sleep (uA vs mA) */
 	for (;; k_sleep(K_SECONDS(1))) {
 		int m = motion_mg();
 
@@ -104,15 +101,15 @@ int main(void)
 		struct gnss_fix f = fix;
 		k_mutex_unlock(&fix_lock);
 		if (!f.valid) {
-			LOG_WRN("no GNSS fix yet, holding uplink"); /* seq is GNSS time: no fix, no seq */
+			LOG_WRN("no GNSS fix yet, holding uplink");
 			continue;
 		}
 
 		uint32_t seq = MAX((uint32_t)f.unix, last_seq + 1);
 		uint8_t fr[6 + 13 + 64];
 
-		fr[0] = 1; /* ver */
-		fr[1] = 2; /* kind caravana */
+		fr[0] = 1;
+		fr[1] = 2;
 		sys_put_le32(seq, fr + 2);
 		sys_put_le32((uint32_t)f.lat, fr + 6);
 		sys_put_le32((uint32_t)f.lon, fr + 10);

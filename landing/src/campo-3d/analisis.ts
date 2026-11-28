@@ -3,53 +3,39 @@
 import { eventosDelCampo } from './simulado';
 import type { ActivityItem } from '@/types/api.types';
 
-/** Lo que entra en el análisis: los eventos del campo de los últimos dos años, por tipo. */
 const TIPOS = ['BIRTH', 'SERVICE', 'HEALTH', 'WEIGHING', 'PALPATION', 'RAIN'] as const;
 type Tipo = (typeof TIPOS)[number];
-/** El tope que admite la API por pedido. */
 const TOPE = 10_000;
 const DIA = 864e5;
 
 export type EventosDelCampo = Record<Tipo, ActivityItem[]>;
 
-/**
- * Los eventos del campo para el análisis, un pedido por tipo a `/analytics/activity`
- * (lo mismo que usa Actividad). Sólo se piden cuando se abre el análisis.
- */
 export function useEventosDelCampo(activo: boolean) {
-  // Landing: los eventos salen de la hacienda simulada (en rumen360 van a la API).
   const desde = new Date(new Date().setFullYear(new Date().getFullYear() - 2)).toISOString().slice(0, 10);
   const eventos = (activo ? eventosDelCampo() : Object.fromEntries(TIPOS.map((t) => [t, []]))) as EventosDelCampo;
   return { eventos, cargando: false, fallo: false, recortado: false, desde };
 }
 
 export interface Paricion {
-  /** Partos de la temporada y cuándo arranca (primer parto). */
   total: number;
   inicio: string;
   ultimo: string;
-  /** Cabeza: primeros 30 días. Cuerpo: del 31 al 60. Cola: del 61 en adelante. */
   cabeza: number;
   cuerpo: number;
   cola: number;
-  /** Partos por semana desde el inicio (la última junta todo lo que sigue). */
   semanas: number[];
 }
 
 export interface Analisis {
   partos: number;
   paricion: Paricion | null;
-  /** [nombre, cantidad], de mayor a menor. */
   padres: [string, number][];
   toros: [string, number][];
   sanidad: [string, number][];
-  /** [mes `YYYY-MM`, milímetros]. */
   lluvia: [string, number][];
   lluviaTotal: number;
-  /** [día `YYYY-MM-DD`, kilos promedio, animales pesados]. Sólo pesadas de 10 animales o más. */
   pesadas: [string, number, number][];
   tactos: number;
-  /** Preñadas y vacías, sólo si todos los tactos tienen un resultado conocido. */
   prenez: { prenadas: number; vacias: number } | null;
 }
 
@@ -60,10 +46,7 @@ const contar = (items: ActivityItem[], clave: (e: ActivityItem) => string): [str
 };
 const dia = (e: ActivityItem) => e.eventDate.slice(0, 10);
 
-/** Los números del análisis a partir de los eventos. Sin React: se prueba solo. */
 export function resumirAnalisis(ev: EventosDelCampo): Analisis {
-  // Parición: la última temporada (los partos de los 200 días anteriores al último), contada
-  // desde su primer parto. Se saltea el 2 % más temprano: un parto suelto no marca el arranque.
   let paricion: Paricion | null = null;
   const fechas = ev.BIRTH.map(dia).sort();
   if (fechas.length) {
@@ -96,7 +79,6 @@ export function resumirAnalisis(ev: EventosDelCampo): Analisis {
   const pesadas = Array.from(porDia).filter(([, d]) => d.n >= 10).sort((a, b) => a[0].localeCompare(b[0]))
     .map(([f, d]) => [f, d.s / d.n, d.n] as [string, number, number]);
 
-  // El resultado del tacto es texto libre en muchas cargas: el porcentaje sólo se saca si todos son de los conocidos.
   const resultados = ev.PALPATION.map((e) => e.palpationResult);
   const conocidos = resultados.every((r) => r === 'PREGNANT' || r === 'EMPTY' || r === 'UNCERTAIN');
   const prenez = resultados.length && conocidos

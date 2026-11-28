@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   description: "Caravanas y sondas de silobolsa con el software de Rumen. Dejá tus datos y te mandamos la información por WhatsApp.",
 };
 
-// Los cuatro de la lámina de reservas del pitch (pitch/vercel_build.py).
 const ANOTADOS = [
   { nombre: "Octavio Intropido", foto: "/sat/octavio.jpg" },
   { nombre: "Juan Bortairy", foto: "/sat/juan.jpg" },
@@ -19,10 +18,6 @@ const ANOTADOS = [
   { nombre: "Mariano Lanz", foto: "/sat/mariano.jpg" },
 ];
 
-/**
- * Página para la pauta: el formulario es lo primero que se ve, sin el 3D (pesa y
- * tarda desde un anuncio). Los parámetros del anuncio (utm) se guardan solos.
- */
 export default function Info() {
   return (
     <div className="min-h-[100svh] bg-[var(--ink)] text-[var(--on-ink)]">
@@ -49,7 +44,6 @@ export default function Info() {
               Caravanas y sondas de silobolsa con el software de Rumen. Te mandamos toda la información por WhatsApp.
             </p>
 
-            {/* En escritorio, la prueba social acompaña al lado; en el teléfono va abajo del formulario. */}
             <Anotados className="mt-10 hidden lg:block" />
           </div>
 

@@ -1,21 +1,19 @@
-// Común a la sonda y a la caravana (ESP32-C3 en la placa, ESP32 en Velxio; Arduino): WiFi + hora, firma ECDSA P-256, base64, uplink.
-// En la placa: firmar() pasa a ser atcab_sign() del ATECC608B y enviar() un uplink LoRaWAN AU915;
-// el frame (../payload.md) y la firma no cambian.
+
+
 #pragma once
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <time.h>
 #include "esp_random.h"
-#if __has_include("mbedtls/ecdsa.h")  // core 2.x/3.x: mbedTLS 2/3
+#if __has_include("mbedtls/ecdsa.h")
 #include "mbedtls/ecdsa.h"
 #include "mbedtls/sha256.h"
-#else                                  // core 4.x: mbedTLS 4, solo PSA
+#else
 #include "psa/crypto.h"
 #endif
-#include "device_key.h"  // DEV_EUI + DEV_KEY: lo genera el servidor al descargar el proyecto
+#include "device_key.h"
 
-// Pines: ESP32-C3 (placa de la sonda/caravana) o ESP32 DevKit (Velxio, cuyo WiFi del C3 falla).
 #if CONFIG_IDF_TARGET_ESP32C3
 #define PIN_SDA 8
 #define PIN_SCL 9
@@ -28,8 +26,6 @@
 #define PIN_GNSS_TX 17
 #endif
 
-// WiFi del simulador y hora por NTP. seq = hora unix: no se repite aunque el equipo se reinicie
-// (en la placa: DeviceTimeReq de LoRaWAN).
 inline void conectar(const char *ssid, const char *pass = "") {
   WiFi.begin(ssid, pass, 6);
   Serial.print("WiFi");
@@ -43,10 +39,9 @@ inline void conectar(const char *ssid, const char *pass = "") {
 inline void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
 inline void put32(uint8_t *p, uint32_t v) { put16(p, v); put16(p + 2, v >> 16); }
 
-// ECDSA P-256 sobre SHA-256, r||s crudo.
 #if __has_include("mbedtls/ecdsa.h")
 inline int rng_hw(void *, unsigned char *buf, size_t n) {
-  esp_fill_random(buf, n);  // RNG por hardware (con la radio prendida)
+  esp_fill_random(buf, n);
   return 0;
 }
 
@@ -86,7 +81,6 @@ inline bool firmar(const uint8_t *msg, size_t n, uint8_t sig[64]) {
 }
 #endif
 
-// base64 propio: no depende de la versión de mbedTLS
 inline size_t base64(const uint8_t *in, size_t n, char *out) {
   static const char T[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   size_t o = 0;
@@ -101,18 +95,16 @@ inline size_t base64(const uint8_t *in, size_t n, char *out) {
   return o;
 }
 
-// "Radio": en la placa, uplink LoRaWAN con los mismos bytes. Devuelve el código HTTP.
 inline int enviar(const char *url, const uint8_t *frame, size_t n) {
   char b64[4 * ((128 + 2) / 3) + 1];
   if (n > 128) return -1;
   base64(frame, n, b64);
   char json[300];
   snprintf(json, sizeof json, "{\"deviceInfo\":{\"devEui\":\"%s\"},\"fPort\":1,\"data\":\"%s\"}", DEV_EUI, b64);
-  // La confianza está en la firma del frame, no en el canal: HTTP plano sirve igual.
-  // (El TLS desde el QEMU de Velxio se corta en el handshake; en el simulador se usa la red interna.)
+
   WiFiClient plano;
   WiFiClientSecure tls;
-  tls.setInsecure();  // ponytail: sin validar el certificado, por lo mismo
+  tls.setInsecure();
   HTTPClient http;
   if (strncmp(url, "https://", 8) == 0) http.begin(tls, url); else http.begin(plano, url);
   http.addHeader("Content-Type", "application/json");
@@ -121,11 +113,10 @@ inline int enviar(const char *url, const uint8_t *frame, size_t n) {
   return code;
 }
 
-// Arma el frame v1 (cabecera + cuerpo), lo firma y lo manda. Devuelve el código HTTP (o -1).
 inline int publicar(const char *url, uint8_t tipo, uint32_t seq, const uint8_t *cuerpo, size_t n) {
   uint8_t f[6 + 32 + 64];
   if (n > 32) return -1;
-  f[0] = 1;  // versión
+  f[0] = 1;
   f[1] = tipo;
   put32(f + 2, seq);
   memcpy(f + 6, cuerpo, n);

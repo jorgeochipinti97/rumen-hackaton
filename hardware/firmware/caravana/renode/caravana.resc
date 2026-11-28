@@ -17,11 +17,9 @@ connector Connect sysbus.uart0 radio
 emulation CreateServerSocketTerminal 3457 "gnss" false
 connector Connect sysbus.uart1 gnss
 
-# cow standing still: 1 g on Z. Motion: sysbus.twi0.accel DefaultAccelerationX 1.2
 sysbus.twi0.accel AccelerationZ 1
 sysbus.twi0.accel DefaultAccelerationZ 1
 
 sysbus LoadELF $elf
-# provisioning: DevEUI (8 B) + P-256 private key (32 B) in the last flash page (hardware/server/provision.py)
 sysbus LoadBinary $id 0xFF000
 start

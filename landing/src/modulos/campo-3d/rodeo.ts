@@ -1,12 +1,3 @@
-/**
- * La hacienda sobre el campo. Cada animal va dentro de su potrero; como no hay
- * GPS por animal, la posición es ilustrativa: se reparten en tropas, pastan y
- * caminan un poco. Siempre a tamaño real.
- *
- * De lejos una vaca mide menos que un punto de la pantalla, así que cada animal
- * se marca con un punto; al acercarse aparecen los cuerpos. En un campo muy
- * grande sólo van los puntos: dibujar miles de cuerpos traba un teléfono.
- */
 import * as THREE from 'three';
 import { estaAdentro, type Punto } from './geo';
 import { crearCuerpos, MODELO, ZANCADA, type CuerpoListo, type Marca } from './ganado';
@@ -15,28 +6,18 @@ import { cargarVacunos } from './vacunos';
 export interface AnimalEscena {
   id: number;
   potreroId: number;
-  /** Índice en `MODELO` (ganado.ts). */
   modelo: number;
-  /** Color del pelaje. */
   color: string;
-  /** Tamaño contra el cuerpo de su categoría (un ternero recién nacido es más chico). */
   tam: number;
-  /** Lo que la raza le pone a la vista: cara blanca, panza y medias blancas, overo, giba, cuernos. */
   marca: Marca;
-  /** Lo que se lee arriba del animal de cerca: su número. Vacío si no tiene. */
   rotulo: string;
-  /** Su madre, si se sabe. Un ternero anda al pie de la suya mientras estén en el mismo potrero. */
   madreId?: number | null;
 }
 
-/** Dónde puede estar un animal: el polígono de su potrero, en metros. */
 export interface Lugar { cx: number; cy: number; anillos: Punto[][]; caja: [number, number, number, number] }
 
-/** Con más cabezas que esto no se dibujan cuerpos, sólo puntos. */
 export const TOPE_CUERPOS = 2500;
-/** Los cuerpos aparecen cuando los puntos ya se apagaron: más lejos miden un punto y sólo gastan. */
 const DIST_CUERPOS = 420;
-/** Los números aparecen de cerca y sólo sobre los animales más próximos: todos a la vez no se leen. */
 const DIST_NUMEROS = 170, TOPE_NUMEROS = 36;
 
 interface Tropa { x: number; y: number; sigma: number }
@@ -47,7 +28,7 @@ interface Vivo extends AnimalEscena {
   malla: THREE.InstancedMesh | null; i: number; k: number;
 }
 
-function sembrar(semilla: number) { // mulberry32: el mismo animal cae siempre en el mismo lugar
+function sembrar(semilla: number) {
   let a = semilla >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -58,12 +39,8 @@ function sembrar(semilla: number) { // mulberry32: el mismo animal cae siempre e
 }
 const campana = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r() * 0.999)) * Math.cos(2 * Math.PI * r());
 
-/**
- * `alCargar` avisa cuando los cuerpos ya están (la vaca y el toro se cargan y se hornean
- * aparte): hasta entonces la hacienda va en puntos. `modelos` es la carpeta de los .glb.
- */
 export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol: THREE.Vector3, radio: number, modelos?: string) {
-  const reloj = { value: 0 }; // el de las animaciones: lo comparten todos los cuerpos
+  const reloj = { value: 0 };
   let cuerpos: CuerpoListo[] | null = null, muerto = false;
   const aux = new THREE.Object3D(), color = new THREE.Color();
   let vivos: Vivo[] = [], porId = new Map<number, Vivo>();
@@ -79,7 +56,7 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
     numeros.add(sp);
     return sp;
   });
-  const pintados = new Map<string, THREE.CanvasTexture>(); // una textura por número, no por animal
+  const pintados = new Map<string, THREE.CanvasTexture>();
   const pintarNumero = (texto: string) => {
     let t = pintados.get(texto);
     if (t) return t;
@@ -100,7 +77,7 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
     g.fillText(texto, 96, 50, 160);
     t = new THREE.CanvasTexture(lienzo);
     t.colorSpace = THREE.SRGBColorSpace;
-    if (pintados.size > 400) { // no crecer sin fin en un campo grande
+    if (pintados.size > 400) {
       pintados.forEach((vieja) => vieja.dispose());
       pintados.clear();
     }
@@ -110,7 +87,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
   const aux3 = new THREE.Vector3();
   let tropasDe = new Map<number, Tropa[]>();
 
-  // Luz y sombras: sólo las necesitan los cuerpos.
   const cielo = new THREE.HemisphereLight(0xffe3c4, 0x9a8c74, 2.4);
   const luz = new THREE.DirectionalLight(0xffe0b8, 3);
   luz.castShadow = true;
@@ -124,7 +100,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
   sombra.position.y = 0.02;
   sombra.receiveShadow = true;
   sombra.renderOrder = 5;
-  // Señal del animal elegido: un aro en el piso y una flecha arriba.
   const amarillo = { color: '#ffd24a', toneMapped: false } as const;
   const marca = new THREE.Mesh(
     new THREE.RingGeometry(1.45, 1.8, 48).rotateX(-Math.PI / 2),
@@ -174,7 +149,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
     puntos = null;
   };
 
-  /** Los cuerpos de la hacienda (si ya cargaron y si el rodeo no es demasiado grande). */
   const armarCuerpos = () => {
     for (const m of mallas) {
       escena.remove(m);
@@ -189,12 +163,11 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       if (!lista.length) return;
       const g = geo.clone();
       g.setAttribute('iAnim', new THREE.InstancedBufferAttribute(new Float32Array(lista.length * 3), 3));
-      // La giba y los cuernos van juntos en el cuarto número (la placa tiene pocos atributos).
       const marcas = new Float32Array(lista.length * 4);
       lista.forEach((v, i) => marcas.set([v.marca[0], v.marca[1], v.marca[2], v.marca[3] + 2 * v.marca[4]], i * 4));
       g.setAttribute('iMarca', new THREE.InstancedBufferAttribute(marcas, 4));
       const malla = new THREE.InstancedMesh(g, cuero, lista.length);
-      malla.customDepthMaterial = sombra; // la sombra camina y pasta con el animal
+      malla.customDepthMaterial = sombra;
       malla.frustumCulled = false;
       malla.userData.lista = lista;
       lista.forEach((v, i) => {
@@ -215,11 +188,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
     subir();
   });
 
-  /**
-   * Que no se atraviesen: cada animal ocupa un círculo (más chico el ternero) y, si dos se
-   * pisan, se corren. Se corre el que camina; si los dos están quietos, se reparten el empujón.
-   * Con una grilla, para no comparar todos contra todos en un campo grande.
-   */
   const radioDe = (v: Vivo) => (v.modelo === MODELO.ternero ? 0.55 : v.modelo === MODELO.toro ? 1.05 : 0.9) * v.tam;
   const CELDA = 3;
   const separar = () => {
@@ -235,11 +203,10 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       for (let dx = -1; dx <= 1; dx++) {
         for (let dy = -1; dy <= 1; dy++) {
           for (const o of grilla.get(clave(cx + dx, cy + dy)) ?? []) {
-            if (o.id <= v.id) continue; // cada par una vez
+            if (o.id <= v.id) continue;
             const ex = o.x - v.x, ey = o.y - v.y, d = Math.hypot(ex, ey) || 0.001, min = radioDe(v) + radioDe(o);
             if (d >= min) continue;
             const falta = min - d, ux = ex / d, uy = ey / d;
-            // Se corre el que camina; el quieto (pastando) casi no se mueve.
             const mv = v.vel ? 1 : 0.15, mo = o.vel ? 1 : 0.15, total = mv + mo;
             const corrida = (w: Vivo, k: number, sx: number, sy: number) => {
               const nx = w.x + sx * falta * k, ny = w.y + sy * falta * k;
@@ -253,26 +220,24 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
     }
   };
 
-  /** Hasta dónde se aleja un ternero de su madre antes de salir a buscarla, en metros. */
   const AL_PIE = 7;
   const paso = (v: Vivo, dt: number) => {
     const m = v.madre;
-    if (m && v.espera > 0 && Math.hypot(m.x - v.x, m.y - v.y) > AL_PIE) v.espera = 0; // la madre se fue: no se queda esperando
+    if (m && v.espera > 0 && Math.hypot(m.x - v.x, m.y - v.y) > AL_PIE) v.espera = 0;
     if (v.espera > 0) {
       v.espera -= dt;
       v.amp += (0 - v.amp) * Math.min(1, dt * 4);
     } else {
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy), avance = v.vel * dt;
       if (d <= avance || !v.vel) {
-        if (v.vel) { // llegó: se queda un rato, casi siempre pastando
+        if (v.vel) {
           v.espera = 5 + v.azar() * 28;
           v.pastaObj = v.azar() < 0.85 ? 1 : 0;
           v.vel = 0;
         } else {
-          // El ternero va a donde está (o a donde va) su madre; el resto, cada tanto una caminata y si no un paso al lado.
           const lejos = m ? Math.hypot(m.tx - v.x, m.ty - v.y) > AL_PIE : false, largo = m ? lejos : v.azar() < 0.22;
           [v.tx, v.ty] = (m ? cerca(v, lejos ? m.tx : m.x, lejos ? m.ty : m.y, 2.2) : largo ? cerca(v, v.tropa.x, v.tropa.y, v.tropa.sigma) : cerca(v, v.x, v.y, 4)) ?? [v.x, v.y];
-          v.vel = (largo ? 0.75 : 0.3) * (v.modelo === 2 ? 1.25 : 1); // al paso: más rápido, la animación se ve apurada
+          v.vel = (largo ? 0.75 : 0.3) * (v.modelo === 2 ? 1.25 : 1);
           v.pastaObj = largo ? 0 : 1;
         }
       } else {
@@ -282,8 +247,8 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
           v.y = ny;
           const giro = Math.atan2(Math.sin(Math.atan2(dy, dx) - v.rumbo), Math.cos(Math.atan2(dy, dx) - v.rumbo));
           v.rumbo += giro * Math.min(1, dt * 2.5);
-          v.fase += (avance / (ZANCADA[v.modelo] * v.tam)) * Math.PI * 2; // un ciclo de la animación por zancada
-          v.amp += (1 - v.amp) * Math.min(1, dt * 4); // caminando entero: a medias, las patas patinan
+          v.fase += (avance / (ZANCADA[v.modelo] * v.tam)) * Math.PI * 2;
+          v.amp += (1 - v.amp) * Math.min(1, dt * 4);
         } else {
           v.tx = v.x;
           v.ty = v.y;
@@ -294,13 +259,12 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
   };
 
   return {
-    /** Pone la hacienda. Se puede volver a llamar cuando cambia: no toca el resto de la escena. */
     poblar(animales: AnimalEscena[]) {
       vaciar();
       vivos = [];
       for (const a of animales) {
         const lugar = lugares.get(a.potreroId);
-        if (!lugar) continue; // sin potrero dibujado no hay dónde ponerlo
+        if (!lugar) continue;
         const azar = sembrar(a.id * 2654435761);
         vivos.push({
           ...a, lugar, azar, madre: null, tropa: { x: 0, y: 0, sigma: 1 }, x: 0, y: 0, tx: 0, ty: 0,
@@ -311,7 +275,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       porId = new Map(vivos.map((v) => [v.id, v]));
       elegido = elegido ? porId.get(elegido.id) ?? null : null;
 
-      // Las tropas de cada potrero: una cada ~140 cabezas, repartidas adentro.
       const tropas = new Map<Lugar, Tropa[]>();
       const cuantos = new Map<Lugar, number>();
       for (const v of vivos) cuantos.set(v.lugar, (cuantos.get(v.lugar) ?? 0) + 1);
@@ -330,7 +293,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       });
       tropasDe = new Map();
       lugares.forEach((lugar, id) => { if (tropas.has(lugar)) tropasDe.set(id, tropas.get(lugar)!); });
-      // Cría al pie: el ternero con la madre en su mismo potrero va con ella. Primero se ubican las madres.
       for (const v of vivos) {
         const m = v.modelo === MODELO.ternero && v.madreId != null ? porId.get(v.madreId) : undefined;
         v.madre = m && m !== v && m.lugar === v.lugar ? m : null;
@@ -362,7 +324,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       subir();
     },
 
-    /** Un cuadro más. Devuelve si hay que volver a dibujar. */
     avanzar(dt: number, dist: number, mira: THREE.Vector3): boolean {
       tiempo += dt;
       reloj.value = tiempo;
@@ -395,7 +356,6 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
           cambio = true;
         }
       }
-      // Números: los animales más cercanos a donde se mira, recalculados cada tanto.
       const verNumeros = conNumeros && conCuerpos && dist < DIST_NUMEROS;
       if (verNumeros) {
         if ((proximaVuelta -= dt) <= 0) {
@@ -422,29 +382,22 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
         marca.scale.setScalar(Math.max(elegido.tam, dist / 55) * (1 + 0.07 * Math.sin(tiempo * 3.2)));
         flecha.position.y = 2.7 + 0.18 * Math.sin(tiempo * 3.2);
         flecha.rotation.y = tiempo * 1.2;
-        // No pide dibujar por sí sola: late cuando la escena ya se está moviendo (de cerca), y de lejos queda quieta.
       }
       return cambio;
     },
 
-    /**
-     * El animal más cercano a un punto de la pantalla, dentro de `margen` píxeles. Con el dedo
-     * no se le acierta al cuerpo: alcanza con tocar cerca. De lejos, cuando son puntos, no elige
-     * ninguno: ahí lo que se quiere tocar es el potrero.
-     */
     cercaDe(camara: THREE.Camera, px: number, py: number, ancho: number, alto: number, margen: number): number | null {
       if (!mallas.some((m) => m.visible)) return null;
       let mejor: Vivo | null = null, menor = margen * margen;
       for (const v of vivos) {
         aux3.set(v.x, 0.7 * v.tam, -v.y).project(camara);
-        if (aux3.z > 1 || aux3.z < -1) continue; // detrás de la cámara
+        if (aux3.z > 1 || aux3.z < -1) continue;
         const dx = ((aux3.x + 1) / 2) * ancho - px, dy = ((1 - aux3.y) / 2) * alto - py, d = dx * dx + dy * dy;
         if (d < menor) { menor = d; mejor = v; }
       }
       return mejor ? mejor.id : null;
     },
     numerar(si: boolean) { conNumeros = si; },
-    /** Cuánta luz da el sol y el cielo sobre los animales, de qué color, y cuán marcada es la sombra. */
     iluminar(deSol: number, deCielo: number, color: THREE.ColorRepresentation, deSombra: number) {
       luz.intensity = 3 * deSol;
       luz.color.set(color);
@@ -452,17 +405,13 @@ export function crearRodeo(escena: THREE.Scene, lugares: Map<number, Lugar>, sol
       (sombra.material as THREE.ShadowMaterial).opacity = 0.42 * deSombra;
     },
     marcar(id: number | null) { elegido = id === null ? null : porId.get(id) ?? null; },
-    /** Dónde está un animal, o `null` si no está en el mapa. */
     lugarDe(id: number): { x: number; y: number } | null {
       const v = porId.get(id);
       return v ? { x: v.x, y: v.y } : null;
     },
     enElMapa: () => vivos.length,
-    /** Se cumple cuando los cuerpos ya están cargados (o falló la carga: quedan los puntos). */
     listo: listo.catch(() => {}),
-    /** Deja a la hacienda quieta (o la suelta). */
     aquietar(v: boolean) { quietos = v; },
-    /** El centro de la tropa más grande de un potrero, o `null` si está vacío. */
     tropaDe(potreroId: number): { x: number; y: number } | null {
       const t = tropasDe.get(potreroId)?.[0];
       return t ? { x: t.x, y: t.y } : null;

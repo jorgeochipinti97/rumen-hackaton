@@ -153,9 +153,9 @@ const nf = (v, d = 1) => Number(v).toLocaleString("es-AR", { minimumFractionDigi
 const TZ = { timeZone: "America/Argentina/Buenos_Aires", hour12: false };
 const hhmmss = iso => new Date(iso).toLocaleTimeString("es-AR", TZ);
 const TONE = { segura: "ok", tranquila: "ok", riesgosa: "warn", "en movimiento": "warn", insegura: "bad", fiebre: "bad", "falla de sensor": "bad" };
-let readings = [];   // newest first
+let readings = [];
 let lastGood = null;
-let pinned = "";  // caravana: device picked in the map selector ("" = follow newest)
+let pinned = "";
 
 if (VELXIO) $("velxio").href = VELXIO; else $("velxio").remove();
 if (KIND === "caravana") $("dev").onchange = e => { pinned = e.target.value; render(); };
@@ -249,8 +249,8 @@ $("forge").onclick = async () => {
   if (!lastGood) return toast("Todavía no hay una lectura para adulterar");
   const f = lastGood.frame.match(/../g).map(h => parseInt(h, 16));
   const dv = new DataView(new Uint8Array(f).buffer);
-  if (KIND === "sonda") dv.setUint16(6, 50, true);                       // CO2 -> 0,50 %: "la bolsa está perfecta"
-  else dv.setInt32(6, dv.getInt32(6, true) + 500000, true);               // lat +0,05°: "la vaca sigue en el campo"
+  if (KIND === "sonda") dv.setUint16(6, 50, true);
+  else dv.setInt32(6, dv.getInt32(6, true) + 500000, true);
   const hex = Array.from(new Uint8Array(dv.buffer), b => b.toString(16).padStart(2, "0")).join("");
   const r = await fetch("/uplink", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ deviceInfo: { devEui: lastGood.device }, data: btoa(String.fromCharCode(...hex.match(/../g).map(h => parseInt(h, 16)))) }) });

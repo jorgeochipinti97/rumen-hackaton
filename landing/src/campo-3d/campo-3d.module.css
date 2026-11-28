@@ -347,8 +347,6 @@
   .raiz :global(#buscarBtn), .raiz :global(#toggle) { min-height: 46px; padding: 0 var(--s3); }
 }
 
-/* ── Lo propio de la app (lo de arriba sale tal cual del prototipo aprobado) ── */
-/* La pantalla es `fixed` y contiene a sus hijos `fixed`: así respetan el menú lateral. */
 .raiz { position: fixed; bottom: 0; z-index: 45; overflow: hidden; background: var(--bg); transform: translateZ(0);
   --cuerpo: var(--font-dm-sans, "DM Sans"), "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --titulo: var(--font-display, "Plus Jakarta Sans"), "DM Sans", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
@@ -367,7 +365,7 @@
 .raiz :global(.sr) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) {
   .raiz :global(#vistas) a { min-height: 46px; padding: 0 var(--s3); flex: 1; }
-  /* En el teléfono «Salir» es sólo la flecha: el nombre del campo necesita el lugar. */
+
   .raiz :global(#salir) { min-height: 46px; min-width: 46px; padding: 0; justify-content: center; }
   .raiz :global(#salir) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .raiz :global(.campoSel) { flex: 1 1 0; }
@@ -377,19 +375,15 @@
 .raiz :global(a.enlace) { min-height: 48px; margin-top: var(--s3); border: 1px solid var(--hair); border-radius: 999px; background: var(--tile); font-weight: 600; }
 .raiz :global(.aviso3d) button { min-height: 40px; }
 
-/* El panel entra «en cascada» (globals.css) y eso correría la pantalla entera: acá no. Sin
-   apagar las animaciones de adentro, que son las del prototipo. */
 .raiz { animation: none !important; }
 .raiz a:focus-visible, .raiz :global(.lienzo3d):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* Teléfono con una hoja abierta: la barra queda en un renglón y la hoja ocupa menos, así se ve el mapa. */
 @media (max-width: 720px) {
   .raiz:global(.con-hoja) :global(#vistas) { display: none; }
   .raiz :global(#panel) { padding: var(--s2) var(--s3); row-gap: 6px; }
   .raiz :global(#ficha), .raiz :global(#potrero) { max-height: 52dvh; }
 }
 
-/* Tarjeta del potrero: el nombre del dato no se parte en dos renglones, y el pasto va en su propio bloque. */
 .raiz :global(#sel) dt { white-space: nowrap; }
 .raiz :global(.pasto3d) { margin-top: var(--s4); padding: var(--s3); border: 1px solid var(--hair); border-radius: var(--r2, 14px); background: rgba(255, 255, 255, .05); }
 .raiz :global(.pasto3d) h3 { margin: 0 0 var(--s2); }
@@ -397,20 +391,18 @@
 .raiz :global(.pasto3d) :global(.estado) i { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--hair); }
 .raiz :global(.pasto3d) :global(.lectura) { margin-top: 2px; color: var(--muted); }
 .raiz :global(.pasto3d) :global(.nota) { margin-top: var(--s2); }
-/* Si la tarjeta no entra entera, el borde de abajo se desvanece: avisa que sigue. */
+
 .raiz :global(#potrero)::after { content: ""; display: block; position: sticky; bottom: calc(-1 * var(--pad)); height: 30px; margin: -6px calc(-1 * var(--pad)) calc(-1 * var(--pad)); background: linear-gradient(transparent, rgba(16, 28, 21, .92)); pointer-events: none; }
-/* El pasto en la fila del tablero de potreros. */
+
 .raiz :global(.pot) :global(.pastoFila) { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .raiz :global(.pot) :global(.pastoFila) em { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--hair); }
 
-/* ── Landing ───────────────────────────────────────────────────────────── */
-/* «Salir» pasa a ser «Reservar»: verde y con texto también en el teléfono. */
 .raiz :global(#salir) { background: var(--accent); color: #fff; border-color: transparent; padding: 0 var(--s4); }
 @media (max-width: 720px) {
   .raiz :global(#salir) { min-width: 0; padding: 0 var(--s3); }
   .raiz :global(#salir) span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 14px; }
 }
-/* Atajos a cada tropa: siempre a la vista debajo de la barra, deslizables en el teléfono. */
+
 .raiz :global(#atajos) { position: fixed; top: calc(var(--barra, 76px) + 10px); left: 50%; translate: -50% 0; max-width: calc(100% - 24px); display: flex; align-items: center; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding: 2px; z-index: 4; }
 .raiz :global(#atajos)::-webkit-scrollbar { display: none; }
 .raiz :global(#atajos) > span { flex: none; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); padding: 0 var(--s1); }
@@ -420,20 +412,17 @@
 .raiz :global(#atajos) button:global(.activo) small { color: rgba(255, 255, 255, .8); }
 .raiz :global(.ancho):global(.primario) { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
 @media (max-width: 720px) { .raiz :global(#atajos) { left: var(--s3); right: var(--s3); translate: none; } }
-/* Con una ficha abierta la ficha baja para no quedar debajo de los atajos. */
+
 .raiz:global(.con-hoja) :global(#ficha), .raiz:global(.con-hoja) :global(#potrero) { top: calc(var(--barra, 76px) + 66px); }
-/* «Reservar» en paja: se distingue del verde de las solapas y es lo único de ese color. */
+
 .raiz :global(#salir) { background: #e0a84a; color: #1c1a12; box-shadow: 0 6px 18px -8px rgba(224, 168, 74, .9); }
 .raiz :global(#salir):hover { background: #eab55c; }
-/* Bajar a los equipos: cápsula chica al lado de «Ocultar», sin tapar el campo. */
+
 .raiz :global(#bajar) { position: fixed; left: calc(50% + 62px); bottom: calc(var(--s5) + env(safe-area-inset-bottom)); z-index: 3; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--s4); border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--ink) !important; }
 .raiz :global(#bajar) span { color: var(--accent); }
 .raiz:global(.con-hoja) :global(#bajar) { display: none; }
-/* En el teléfono no entra al lado: lo de abajo asoma debajo del 3D y se baja deslizando ahí. */
+
 @media (max-width: 720px) { .raiz :global(#bajar) { display: none; } }
-/* La navbar de la landing va arriba de todo: la barra del 3D baja debajo de ella
-   (el resto de las hojas se acomoda solo porque mide `--barra`). «Quiero info»
-   ya está en la navbar. */
 
 @media (min-width: 721px) {
   .raiz :global(#atajos) { left: var(--s3); right: var(--s3); translate: none; max-width: none; flex-wrap: wrap; justify-content: center; overflow: visible; }

@@ -2,7 +2,6 @@
 
 import { ArrowRight } from "lucide-react";
 
-/** CTA de cada producto: baja al formulario con ese interés ya marcado. */
 export function BotonInteres({ interes, children }: { interes: string; children: React.ReactNode }) {
   return (
     <a

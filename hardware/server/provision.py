@@ -1,11 +1,3 @@
-"""Provision one device: new P-256 key, identity file for the firmware, pubkey -> DB.
-
-  sonda:    out = device_key.h   (add as a file in the Wokwi project)
-  caravana: out = caravana-id.bin (DevEUI 8 B + key 32 B, Renode loads it at 0xFF000)
-
-Sim stand-in for ATECC608B provisioning (real chip: key generated inside, never leaves).
-usage: DATABASE_URL=postgresql://... python provision.py sonda|caravana <DEVEUI 16 hex> <out>
-"""
 import os
 import sys
 

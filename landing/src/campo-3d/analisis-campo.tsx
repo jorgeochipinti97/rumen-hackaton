@@ -13,19 +13,12 @@ const COLORES = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6'];
 
 interface Props {
   nombre: string;
-  /** Cabezas por categoría, de la que más hay a la que menos. `null` mientras no se sabe. */
   composicion: [string, number][] | null;
-  /** Potreros por estado del pasto: [estado, cantidad, color]. `null` si la cuenta no tiene el análisis de pasturas. */
   pasto: [string, number, string][] | null;
   onCerrar: () => void;
   clase: string;
 }
 
-/**
- * El análisis del campo del prototipo, dentro del 3D: cómo está compuesto el
- * rodeo, cómo vino la parición, los toros, la sanidad, la lluvia y los pesos.
- * Sale de los eventos del campo de los últimos dos años (`/analytics/activity`).
- */
 export function AnalisisCampo({ nombre, composicion, pasto, onCerrar, clase }: Props) {
   const { eventos, cargando, fallo, recortado, desde } = useEventosDelCampo(true);
   const a = useMemo(() => resumirAnalisis(eventos), [eventos]);
@@ -148,7 +141,6 @@ export function AnalisisCampo({ nombre, composicion, pasto, onCerrar, clase }: P
   );
 }
 
-/** Dona: cada porción con separación y un mínimo visible. */
 function Torta({ partes }: { partes: { nombre: string; valor: number; color: string }[] }) {
   const R = 44, C = 2 * Math.PI * R, vivas = partes.filter((x) => x.valor > 0), total = vivas.reduce((s, x) => s + x.valor, 0) || 1;
   const largos = vivas.map((x) => Math.max(3, (x.valor / total) * C)), k = C / largos.reduce((s, v) => s + v, 0);
@@ -167,7 +159,6 @@ function Torta({ partes }: { partes: { nombre: string; valor: number; color: str
   );
 }
 
-/** Lista con barra de proporción: nombre, cantidad y parte del total. */
 function Rank({ items, max = 8 }: { items: [string, number][]; max?: number }) {
   const total = items.reduce((s, x) => s + x[1], 0) || 1, resto = items.slice(max).reduce((s, x) => s + x[1], 0);
   const filas = resto ? [...items.slice(0, max), [`Otros (${items.length - max})`, resto] as [string, number]] : items.slice(0, max);
@@ -201,14 +192,13 @@ function Columnas({ items }: { items: { k: string; v: number; color?: string; ti
   );
 }
 
-/** Línea con eje, grilla, área y lectura al pasar el dedo o el mouse. */
 function Linea({ puntos, unidad, color }: { puntos: { etiqueta: string; valor: number; detalle?: string }[]; unidad: string; color: string }) {
   const id = useId(), [leyendo, setLeyendo] = useState<number | null>(null);
   const valores = puntos.map((x) => x.valor), min = Math.min(...valores), max = Math.max(...valores), aire = (max - min || Math.abs(max) || 1) * 0.12;
   const lo = min - aire, hi = max + aire, n = puntos.length;
   const X = (i: number) => (i / (n - 1)) * 300, Y = (v: number) => 120 - ((v - lo) / (hi - lo)) * 120;
   const P = puntos.map((x, i) => [X(i), Y(x.valor)]);
-  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`; // curva suave que no se pasa de los puntos
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
   for (let i = 0; i < n - 1; i++) {
     const medio = ((P[i][0] + P[i + 1][0]) / 2).toFixed(1);
     d += ` C${medio},${P[i][1].toFixed(1)} ${medio},${P[i + 1][1].toFixed(1)} ${P[i + 1][0].toFixed(1)},${P[i + 1][1].toFixed(1)}`;

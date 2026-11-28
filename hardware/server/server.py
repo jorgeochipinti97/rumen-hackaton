@@ -1,17 +1,3 @@
-"""Demo server for silobolsa.* and caravana.* (one process, stdlib HTTP).
-
-  POST /uplink        signed frame, ChirpStack-like JSON {"deviceInfo":{"devEui"},"data":"<b64>"} -> verify -> DB -> live
-  GET  /events        SSE: readings (+ caravana Zephyr console lines)
-  GET  /api/latest    last readings from DB
-  POST /cmd           caravana only: {"action": "mover"|"fiebre"|"normal"} -> Renode monitor
-  GET  /proyecto      Velxio project (.zip) for this kind, with a freshly provisioned device (new key, pubkey -> DB)
-  GET  /              page; kind from Host (silobolsa.* / caravana.*) or ?k=sonda|caravana
-
-Caravana link: Renode uart0 (tcp 3456) lines "UP <eui> <hex>" are uplinks; uart1 (tcp 3457) gets 1 Hz NMEA.
-
-env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, VELXIO_URL, HIDE_TRY=1 (hide the Velxio download block)
-     python server.py selftest
-"""
 import base64
 import io
 import json
@@ -36,16 +22,13 @@ from cryptography.hazmat.primitives import serialization as ser
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-# ---------------------------------------------------------------- frames (../firmware/payload.md)
 KINDS = {
     1: ("sonda", "<HhH", ("co2_pct", "temp_c", "rh_pct"), (100, 100, 100)),
     2: ("caravana", "<iihHB", ("lat", "lon", "temp_c", "motion_mg", "flags"), (1e7, 1e7, 100, 1, 1)),
 }
-HDR = "<BBI"  # ver, kind, seq
-
+HDR = "<BBI"
 
 def decode(raw: bytes):
-    """-> (kind, seq, data, signed bytes, sig). ValueError on junk."""
     if len(raw) < 6:
         raise ValueError("short frame")
     ver, kind, seq = struct.unpack_from(HDR, raw)
@@ -61,18 +44,16 @@ def decode(raw: bytes):
     data["estado"] = estado(name, data)
     return name, seq, data, raw[:n], raw[n:]
 
-
 def estado(kind: str, d: dict) -> str:
-    if kind == "sonda":  # INTA: Bartosik et al. PRECOP II 2009 (CO2 soja), INTA Balcarce (RH 70 %)
+    if kind == "sonda":
         if d["co2_pct"] >= 12:
             return "insegura"
         return "riesgosa" if d["co2_pct"] >= 4 or d["rh_pct"] >= 70 else "segura"
     if d["temp_c"] <= -327:
         return "falla de sensor"
-    if d["temp_c"] >= 39.5:  # bovine normal 38.0-39.3
+    if d["temp_c"] >= 39.5:
         return "fiebre"
     return "en movimiento" if d["motion_event"] else "tranquila"
-
 
 def verify(pub: bytes, msg: bytes, sig: bytes) -> bool:
     key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), b"\x04" + pub)
@@ -83,11 +64,8 @@ def verify(pub: bytes, msg: bytes, sig: bytes) -> bool:
     except InvalidSignature:
         return False
 
-
-# ---------------------------------------------------------------- live fan-out (SSE)
 subscribers: list[queue.Queue] = []
 sub_lock = threading.Lock()
-
 
 def publish(event: str, payload: dict):
     msg = f"event: {event}\ndata: {json.dumps(payload)}\n\n".encode()
@@ -96,13 +74,10 @@ def publish(event: str, payload: dict):
             try:
                 q.put_nowait(msg)
             except queue.Full:
-                pass  # slow client drops events, never blocks the rest
+                pass
 
-
-# ---------------------------------------------------------------- ingest
 db = None
-db_lock = threading.Lock()  # ponytail: one connection + global lock, pool if traffic ever matters
-
+db_lock = threading.Lock()
 
 def ingest(eui: str, raw: bytes) -> dict:
     eui = eui.lower()
@@ -131,7 +106,6 @@ def ingest(eui: str, raw: bytes) -> dict:
     print(f"{eui} {kind} seq={seq} {'OK ' if ok else 'BAD SIG'} {data}", flush=True)
     return {"status": "ok" if ok else "bad signature", **out}
 
-
 def latest(kind: str, n: int) -> list:
     with db_lock:
         rows = db.execute(
@@ -142,19 +116,15 @@ def latest(kind: str, n: int) -> list:
     return [{"device": a, "kind": b, "seq": c, "ts": d.isoformat(), "data": e, "verified": f, "frame": bytes(g).hex()}
             for a, b, c, d, e, f, g in rows]
 
-
-# ---------------------------------------------------------------- Renode link (caravana)
 UP = re.compile(r"UP ([0-9a-fA-F]{16}) ([0-9a-f]+)")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
-
 def connect(port: int) -> socket.socket:
-    while True:  # Renode may start later or restart
+    while True:
         try:
             return socket.create_connection((os.environ["RENODE"], port))
         except OSError:
             time.sleep(2)
-
 
 def nmea(body: str) -> str:
     cs = 0
@@ -162,12 +132,10 @@ def nmea(body: str) -> str:
         cs ^= b
     return f"${body}*{cs:02X}\r\n"
 
-
 def dm(v: float, width: int) -> str:
     v = abs(v)
     d = int(v)
     return f"{d:0{width}d}{(v - d) * 60:07.4f}"
-
 
 def fix_sentences(lat: float, lon: float, t: datetime) -> str:
     hms, dmy = t.strftime("%H%M%S.00"), t.strftime("%d%m%y")
@@ -176,22 +144,20 @@ def fix_sentences(lat: float, lon: float, t: datetime) -> str:
     return nmea(f"GPGGA,{hms},{la},{ns},{lo},{ew},1,08,0.9,40.0,M,14.0,M,,") + nmea(
         f"GPRMC,{hms},A,{la},{ns},{lo},{ew},0.0,0.0,{dmy},,,A")
 
-
 def gnss_feed(lat: float, lon: float):
     while True:
         s = connect(3457)
         try:
             while True:
-                k = time.time() / 600  # slow ~200 m loop: a cow grazing
+                k = time.time() / 600
                 burst = fix_sentences(lat + 0.0009 * math.sin(k), lon + 0.0009 * math.cos(k),
                                       datetime.now(timezone.utc)).encode()
-                for i in range(0, len(burst), 8):  # ~9600 baud pacing, like the real module; a raw dump overruns the UART
+                for i in range(0, len(burst), 8):
                     s.sendall(burst[i:i + 8])
                     time.sleep(0.008)
                 time.sleep(max(0.0, 1 - len(burst) / 1000))
         except OSError:
             s.close()
-
 
 def renode_console():
     global last_renode_uplink
@@ -209,8 +175,7 @@ def renode_console():
             pass
         time.sleep(2)
 
-
-CMDS = {  # whitelisted: the page can only do these
+CMDS = {
     "mover": ["sysbus.twi0.accel AccelerationX 1.2", "sysbus.twi0.accel DefaultAccelerationX 1.2"],
     "quieta": ["sysbus.twi0.accel AccelerationX 0", "sysbus.twi0.accel DefaultAccelerationX 0"],
     "fiebre": ["sysbus.twi0.temp Temperature 40.6"],
@@ -219,11 +184,9 @@ CMDS = {  # whitelisted: the page can only do these
 last_cmd = 0.0
 mon_sock = None
 mon_lock = threading.Lock()
-last_renode_uplink = 0.0  # /api/health: is the always-on cow still talking?
-
+last_renode_uplink = 0.0
 
 def monitor_drain(s: socket.socket):
-    """Read and discard everything the monitor says, so Renode never blocks writing to us."""
     try:
         while (d := s.recv(4096)):
             txt = ANSI.sub("", d.decode(errors="replace")).strip()
@@ -232,10 +195,7 @@ def monitor_drain(s: socket.socket):
     except OSError:
         pass
 
-
 def monitor_send(lines: list[str]):
-    """One long-lived monitor connection. Opening and closing one per command left Renode's
-    writer thread on broken pipes until the emulator wedged (100 % CPU, no output)."""
     global mon_sock
     with mon_lock:
         for _ in range(2):
@@ -254,7 +214,6 @@ def monitor_send(lines: list[str]):
                 mon_sock = None
         raise OSError("Renode monitor unreachable")
 
-
 def renode_cmd(action: str) -> bool:
     global last_cmd
     if action not in CMDS or time.time() - last_cmd < 1:
@@ -262,34 +221,28 @@ def renode_cmd(action: str) -> bool:
     last_cmd = time.time()
     monitor_send(CMDS[action])
     print(f"[cmd] {action}", flush=True)
-    if action == "mover":  # a burst of movement, then the cow settles
+    if action == "mover":
         threading.Timer(4, renode_cmd_unthrottled, ("quieta",)).start()
     publish("console", {"line": f"[monitor] {action}"})
     return True
-
 
 def renode_cmd_unthrottled(action):
     global last_cmd
     last_cmd = 0
     renode_cmd(action)
 
-
-# ---------------------------------------------------------------- Velxio projects
 FIRMWARE = Path(__file__).resolve().parent.parent / "firmware"
 PROJECT_DIR = {"sonda": FIRMWARE / "sonda", "caravana": FIRMWARE / "caravana-velxio"}
 last_zip = 0.0
 
-
 def provision(kind: str) -> tuple[str, bytes]:
-    """New device identity: random DevEUI + P-256 key; pubkey registered. -> (eui, private key)."""
     key = ec.generate_private_key(ec.SECP256R1())
     priv = key.private_numbers().private_value.to_bytes(32, "big")
     pub = key.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)[1:]
-    eui = "70b3d57ed1" + os.urandom(3).hex()  # 70b3d57ed1xxxxxx: devices handed out by the demo
+    eui = "70b3d57ed1" + os.urandom(3).hex()
     with db_lock:
         db.execute("insert into device (id, kind, pubkey) values (%s, %s, %s)", (eui, kind, pub))
     return eui, priv
-
 
 def project_zip(kind: str) -> tuple[str, bytes]:
     eui, priv = provision(kind)
@@ -305,20 +258,15 @@ def project_zip(kind: str) -> tuple[str, bytes]:
         z.writestr("device_key.h", key_h)
     return eui, buf.getvalue()
 
-
-# ---------------------------------------------------------------- HTTP
 PAGE = (Path(__file__).parent / "web" / "index.html").read_text()
 
-
 def kind_of(handler) -> str:
-    """?k= override, else the port it came in on (one tunnel hostname per port), else Host."""
     k = parse_qs(urlparse(handler.path).query).get("k", [""])[0]
     if k in ("sonda", "caravana"):
         return k
     if handler.server.kind:
         return handler.server.kind
     return "caravana" if handler.headers.get("Host", "").startswith("caravana") else "sonda"
-
 
 class H(BaseHTTPRequestHandler):
     def send(self, code: int, body, ctype="application/json"):
@@ -345,15 +293,15 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
         if path == "/events":
             return self.sse()
-        if path == "/api/health":  # host cron restarts Renode when this goes 503
+        if path == "/api/health":
             age = time.time() - last_renode_uplink
             ok = not os.environ.get("RENODE") or age < 240
             return self.send(200 if ok else 503, {"renode_last_uplink_s": round(age)})
         if path == "/proyecto" and os.environ.get("HIDE_TRY"):
             return self.send(404, {"error": "not found"})
-        if path == "/proyecto":  # no extension: CDNs cache *.zip by default, and every download must be a new key
+        if path == "/proyecto":
             global last_zip
-            if time.time() - last_zip < 3:  # each download is a new device row: keep it human-paced
+            if time.time() - last_zip < 3:
                 return self.send(429, {"error": "esperá unos segundos"})
             last_zip = time.time()
             kind = kind_of(self)
@@ -399,7 +347,7 @@ class H(BaseHTTPRequestHandler):
                 try:
                     self.wfile.write(q.get(timeout=15))
                 except queue.Empty:
-                    self.wfile.write(b": ping\n\n")  # keeps Cloudflare from closing idle stream
+                    self.wfile.write(b": ping\n\n")
                 self.wfile.flush()
         except OSError:
             pass
@@ -410,7 +358,6 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-
 def main():
     global db
     import psycopg
@@ -418,11 +365,10 @@ def main():
     db = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
     if os.environ.get("RENODE"):
         global last_renode_uplink
-        last_renode_uplink = time.time()  # grace period for the first uplink after start
+        last_renode_uplink = time.time()
         lat, lon = float(os.environ.get("LAT", -29.2360)), float(os.environ.get("LON", -56.9380))
         threading.Thread(target=gnss_feed, args=(lat, lon), daemon=True).start()
         threading.Thread(target=renode_console, daemon=True).start()
-    # SONDA_PORT / CARAVANA_PORT: one listener per tunnel hostname; PORT: single listener, kind from Host
     ports = {"sonda": os.environ.get("SONDA_PORT"), "caravana": os.environ.get("CARAVANA_PORT")}
     listeners = [(int(p), k) for k, p in ports.items() if p] or [(int(os.environ.get("PORT", 8080)), None)]
     for port, kind in listeners:
@@ -431,7 +377,6 @@ def main():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f"listening :{port} {kind or 'by Host'}", flush=True)
     threading.Event().wait()
-
 
 def selftest():
     from cryptography.hazmat.primitives import serialization as ser
@@ -474,7 +419,6 @@ def selftest():
     m = UP.search(ANSI.sub("", "\x1b[0mUP 70B3D57ED0000001 0102abcd"))
     assert m and m[1] == "70B3D57ED0000001" and bytes.fromhex(m[2]) == b"\x01\x02\xab\xcd"
     print("selftest ok")
-
 
 if __name__ == "__main__":
     selftest() if sys.argv[1:] == ["selftest"] else main()

@@ -50,7 +50,6 @@ export function FormReserva() {
   const [intereses, setIntereses] = useState<string[]>([]);
   const [usuario, setUsuario] = useState<"si" | "no">("no");
 
-  // El botón de cada producto marca su interés antes de bajar al formulario.
   useEffect(() => {
     const marcar = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;

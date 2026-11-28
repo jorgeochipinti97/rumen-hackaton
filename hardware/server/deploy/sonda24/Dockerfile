@@ -1,4 +1,3 @@
-# Debian 12: supported by Playwright --with-deps
 FROM python:3.11-slim-bookworm
 RUN pip install --no-cache-dir playwright==1.49.1 \
  && playwright install --with-deps chromium \

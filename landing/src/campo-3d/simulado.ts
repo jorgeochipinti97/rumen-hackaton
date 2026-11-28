@@ -1,6 +1,3 @@
-// Hacienda y eventos simulados para el Campo 3D de la landing, sobre los
-// potreros reales de San Alfonso. Determinístico (semilla fija): cada visita
-// ve el mismo rodeo. Nada de esto sale de la base de rumen360.
 import { SAN_ALFONSO } from "@/lib/san-alfonso";
 import type { ActivityItem } from "@/types/api.types";
 import type { PotreroParaEscena } from "./armar";
@@ -56,7 +53,6 @@ function armar() {
       currentWeight: null,
     };
   };
-  // Rodeo de cría en el 7 (en Rumen es el potrero con hacienda): vacas y sus terneros de esta parición.
   const vacas: AnimalDelCampo[] = [];
   for (let i = 0; i < 420; i++) vacas.push(nuevo("Vaca", "7", hoy - (3 + r() * 6) * 365 * DIA));
   animales.push(...vacas);
@@ -79,7 +75,6 @@ function armar() {
 
 export const ANIMALES = armar();
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
 let idEvento = 1;
 const evento = (a: AnimalDelCampo | null, type: string, fecha: string, extra: Partial<ActivityItem> = {}): ActivityItem => ({
   id: idEvento++,
@@ -114,7 +109,6 @@ export function eventosDeAnimal(id: number) {
   return { items, total: items.length };
 }
 
-/** Lo que pide el análisis del campo: todo el rodeo, por tipo. */
 export function eventosDelCampo() {
   const todos = ANIMALES.flatMap(eventosDel);
   const de = (t: string) => todos.filter((e) => e.type === t);

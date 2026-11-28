@@ -3,39 +3,12 @@ import {
   MinusCircle, PlusCircle, Upload, Heart, Skull, CloudRain, ClipboardCheck,
 } from 'lucide-react';
 
-/**
- * Mapa único de tipo de evento → cómo se muestra.
- *
- * Vivía dentro de `app/dashboard/events/page.tsx`. Se sube acá porque el
- * calendario necesita exactamente los mismos colores y etiquetas: si un pesaje
- * es celeste en Eventos y verde en Calendario, el productor deja de confiar en
- * el color como señal. Dos copias del mismo mapa divergen — ya pasó en
- * `components/dashboard/recent-activity-list.tsx`, que mantiene su propia
- * versión con otra forma (label + dotColor, sin iconos) y que no se toca acá
- * para no mezclar un refactor de la Actividad reciente con esta feature.
- *
- * `icon` es un elemento YA renderizado a `h-4 w-4` (no un componente) porque es
- * como lo consumían los tres call sites de la página de Eventos; cambiarlo a
- * componente obligaría a editarlos sin ganar nada hoy.
- */
 export interface EventTypeConfig {
   icon: React.ReactNode;
-  /** Clase Tailwind del color de texto/icono. */
   color: string;
   label: string;
-  /**
-   * Plural. Se enumera en vez de agregarle una "s" al `label`: en castellano
-   * las palabras terminadas en consonante piden `-es` ("Paricion" →
-   * "Pariciones"), así que la regla mecánica escribiría "Paricions".
-   */
   plural: string;
-  /** Clase Tailwind del fondo de la pastilla. */
   bgColor: string;
-  /**
-   * Color CSS crudo (no clase) para el punto del calendario. Hace falta aparte
-   * porque el punto se pinta con `style={{ background }}` — Tailwind no puede
-   * generar una clase a partir de un valor que sale de un `Record` en runtime.
-   */
   dot: string;
 }
 
@@ -55,7 +28,6 @@ export const EVENT_CONFIG: Record<string, EventTypeConfig> = {
   RAIN:           { icon: <CloudRain   className="h-4 w-4" />, color: 'text-[#60a5fa]',        label: 'Lluvia',      plural: 'Lluvias',     bgColor: 'bg-[#60a5fa]/10',      dot: '#60a5fa'          },
 };
 
-/** Un tipo que no está en el mapa se muestra igual, en gris, en vez de desaparecer. */
 export const DEFAULT_CONFIG: EventTypeConfig = {
   icon: <Upload className="h-4 w-4" />,
   color: 'text-[var(--text-3)]',

@@ -1,4 +1,3 @@
-# per-device secrets (server/provision.py)
 device_key.h
 *-id.bin
 build/

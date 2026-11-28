@@ -5,10 +5,6 @@ import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll }
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { IsoRumen } from "@/components/asesor/iso-rumen";
 
-// La isla de vidrio del home de rumen360 (components/landing/nav.tsx): misma
-// entrada (la cápsula se abre desde el centro y cada pieza hace foco), mismo
-// vidrio (`.cristal` en globals.css). Como allá, aparece recién al bajar: arriba
-// manda la barra del Campo 3D, y dos barras apiladas no.
 const EASE = [0.16, 1, 0.3, 1] as const;
 const LINKS = [
   { href: "#campo", label: "El campo" },

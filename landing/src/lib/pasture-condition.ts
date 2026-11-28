@@ -1,11 +1,3 @@
-/**
- * Tipos y texto de la condición de pasturas (Pasture Intelligence, fase 1).
- *
- * Los tipos son copia a mano de `apps/api/src/pasture/use-cases/pasture-overview.service.ts`
- * y `domain/condition.ts`. La API dice `number`, pero en este repo un Decimal puede llegar
- * como string (CLAUDE.md §9.4): TODO campo numérico pasa por `toNum` antes de usarse, y un
- * valor que no es número queda en `null` — nunca en 0, que se leería como un dato.
- */
 
 export type ConditionStatus = 'NO_DATA' | 'ASSESSED';
 export type ConditionPosition = 'BELOW_RANGE' | 'WITHIN_RANGE' | 'ABOVE_RANGE';
@@ -20,7 +12,6 @@ export type NoDataReason =
   | 'POLYGON_CHANGED'
   | 'POLYGON_COLLAPSES_WITH_BUFFER';
 
-/** Umbral relajado para poder mostrar la lectura: estimación preliminar, menos precisa. */
 export type LimitReason = 'INSUFFICIENT_HISTORY' | 'STALE_OBSERVATION';
 
 export interface PaddockCondition {
@@ -29,7 +20,6 @@ export interface PaddockCondition {
   number: number | null;
   hectares: number | null;
   forageType: string | null;
-  /** Días con animales adentro desde la rotación. Dato de contexto: no entra en la condición. */
   occupiedSince?: string | null;
   daysOccupied?: number | null;
   status: ConditionStatus;
@@ -47,13 +37,11 @@ export interface PaddockCondition {
 
 export interface PastureOverview {
   establishmentId: number;
-  /** Imágenes NDVI que el mapa pide en paralelo (panel de admin, `ops.mapImagesInFlight`). */
   imagesInFlight?: number;
   asOf: string;
   summary: {
     total: number;
     assessed: number;
-    /** Lecturas con umbrales relajados; no entran en `assessed` ni en los rangos. */
     preliminary: number;
     noData: number;
     belowRange: number;
@@ -61,7 +49,6 @@ export interface PastureOverview {
     aboveRange: number;
   };
   paddocks: PaddockCondition[];
-  /** Fecha de la imagen clara más reciente entre todos los potreros; `null` si ninguno tiene. */
   lastClearOn: string | null;
 }
 
@@ -79,7 +66,6 @@ export interface PaddockSeries {
   condition: PaddockCondition | null;
 }
 
-/** Número finito o `null`. `''`, `null`, `undefined`, `NaN`, booleanos y objetos no son números. */
 export function toNum(v: unknown): number | null {
   if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
   const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
@@ -97,7 +83,6 @@ const oneOf = <T extends string>(list: readonly T[], v: unknown): T | null =>
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw | null => (v && typeof v === 'object' ? (v as Raw) : null);
 
-/** Normaliza un potrero de la API (o el `condition` de la serie, que no trae nombre). */
 export function normalizeCondition(raw: unknown): PaddockCondition {
   const r = obj(raw) ?? {};
   const b = obj(r.baseline);
@@ -172,11 +157,8 @@ export function normalizeSeries(raw: unknown): PaddockSeries {
   };
 }
 
-// ─── Texto ────────────────────────────────────────────────────────────────────
-
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-/** `2026-09-28` → `28 sep`. Sin pasar por `Date`: un `YYYY-MM-DD` se parsea en UTC y corre el día (§9.8). */
 export function fechaCorta(iso: string | null): string {
   const m = iso ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null;
   if (!m) return '';
@@ -185,7 +167,6 @@ export function fechaCorta(iso: string | null): string {
 
 export type Tono = 'ok' | 'aviso' | 'alerta' | 'neutro';
 
-/** El texto del chip. El color (ver `tonoDe`) es refuerzo: el estado se entiende sin verlo. */
 export function etiquetaEstado(p: Pick<PaddockCondition, 'status' | 'position'> & { limitedBy?: LimitReason[] }): string {
   const preliminar = p.status === 'ASSESSED' && (p.limitedBy?.length ?? 0) > 0;
   if (p.status !== 'ASSESSED') return 'Sin datos suficientes';
@@ -199,7 +180,6 @@ export function etiquetaEstado(p: Pick<PaddockCondition, 'status' | 'position'> 
   return preliminar ? `Preliminar: ${base.toLowerCase()}` : base;
 }
 
-/** Una lectura preliminar no lleva color de estado: el color diría más de lo que el dato sabe. */
 export function tonoDe(position: ConditionPosition | null, limitedBy: LimitReason[] = []): Tono {
   if (limitedBy.length > 0) return 'neutro';
   if (position === 'WITHIN_RANGE') return 'ok';
@@ -221,13 +201,11 @@ export const ETIQUETA_TENDENCIA: Record<ConditionTrend, string> = {
   UNKNOWN: 'Sin tendencia',
 };
 
-/** "aprox. 84 % de lo normal" — redondeado: es una estimación, no una medición. */
 export function textoCondicion(pct: number | null): string | null {
   if (pct === null) return null;
   return `aprox. ${Math.round(pct)} % de lo normal`;
 }
 
-/** Avisos de una lectura preliminar: qué umbral se relajó y por qué puede no ser tan precisa. */
 export function avisosLimite(
   p: Pick<PaddockCondition, 'limitedBy' | 'baseline' | 'position' | 'lastClearOn'>,
 ): string[] {
@@ -245,7 +223,6 @@ export function avisosLimite(
   return avisos;
 }
 
-/** Qué le falta a un potrero sin datos. Nunca un número inventado. */
 export function motivoSinDatos(reason: NoDataReason | null, lastClearOn: string | null): string {
   switch (reason) {
     case 'NO_CLEAR_OBSERVATION':
@@ -267,12 +244,6 @@ export function motivoSinDatos(reason: NoDataReason | null, lastClearOn: string 
   }
 }
 
-/**
- * Extremos (x1, x2) de la banda "normal" sobre el eje de fechas. El backend calcula esa banda
- * con ±15 días alrededor de la fecha de la ÚLTIMA imagen, así que sólo se dibuja sobre los
- * últimos 30 días de la serie: estirarla a todo el año diría algo que el dato no dice.
- * Devuelve valores que existen en la serie (el eje es de categorías) o `null` si no hay puntos.
- */
 export function ventanaNormal(fechas: string[], dias = 30): { x1: string; x2: string } | null {
   const ok = fechas.filter((f) => /^\d{4}-\d{2}-\d{2}/.test(f)).sort();
   if (!ok.length) return null;

@@ -1,20 +1,11 @@
-/**
- * El pasto de cerca, para que el campo no sea sólo la foto satelital: matas low-poly
- * (conos de hojas, verdes con alguna pajiza) y alguna flor suelta, que se mecen con
- * el viento. Es un mosaico que se repite: un cuadro sembrado al azar (siempre igual),
- * copiado 3×3 y corrido de a un cuadro entero para seguir a la mirada, así las matas
- * quedan quietas contra el suelo. Hacia el borde se achican, y de lejos se apagan.
- */
 import * as THREE from 'three';
 
 const CUADRO = 36, MATAS_POR_CUADRO = 620, FLORES_POR_CUADRO = 70;
-/** Más lejos que esto (distancia de la cámara a lo que mira) no se dibujan. */
 const DIST_MATAS = 190;
 
-/** Una mata: cuatro hojas en cono (tres caras cada una), de alturas distintas e inclinadas hacia afuera. Oscura en la base. */
 function mata(): THREE.BufferGeometry {
   const pos: number[] = [], col: number[] = [];
-  const hojas: [number, number, number, number][] = [ // [ángulo, separación, alto, inclinación]
+  const hojas: [number, number, number, number][] = [
     [0, 0, 0.42, 0.03], [2.1, 0.07, 0.3, 0.09], [4.2, 0.08, 0.34, 0.08], [1.1, 0.09, 0.22, 0.1],
   ];
   for (const [a, sep, alto, incl] of hojas) {
@@ -33,7 +24,6 @@ function mata(): THREE.BufferGeometry {
   return g;
 }
 
-/** Una flor de campo: cinco pétalos en estrella, chata, sobre un tallo corto. */
 function flor(): THREE.BufferGeometry {
   const pos: number[] = [], col: number[] = [], h = 0.16, r = 0.05;
   for (let k = 0; k < 5; k++) {
@@ -41,7 +31,7 @@ function flor(): THREE.BufferGeometry {
     pos.push(0, h, 0, Math.cos(a1) * r, h + 0.01, Math.sin(a1) * r, Math.cos(a2) * r * 0.5, h + 0.01, Math.sin(a2) * r * 0.5);
     col.push(0.75, 0.75, 0.75, 1, 1, 1, 1, 1, 1);
   }
-  pos.push(-0.006, 0, 0, 0.006, 0, 0, 0, h, 0); // tallo
+  pos.push(-0.006, 0, 0, 0.006, 0, 0, 0, h, 0);
   col.push(0.25, 0.4, 0.15, 0.25, 0.4, 0.15, 0.3, 0.45, 0.2);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -94,11 +84,9 @@ export function crearMatas(escena: THREE.Scene) {
     escena.add(malla);
     return malla;
   };
-  // Verdes de pastura, con alguna mata pajiza (el pasto seco que siempre queda).
   const matas = sembrar(mata(), MATAS_POR_CUADRO, ['#5e8a32', '#6f9a3a', '#7fa844', '#8aa64a', '#6a9036', '#a7a25a'], [0.55, 1.15]);
   const flores = sembrar(flor(), FLORES_POR_CUADRO, ['#f1ece0', '#f1ece0', '#e9c94a', '#f4f0e6'], [0.8, 1.3]);
   return {
-    /** Corre el mosaico hasta donde se mira (de a un cuadro entero), lo prende sólo de cerca y lleva el viento. */
     seguir(x: number, z: number, dist: number, t: number) {
       const ver = dist < DIST_MATAS;
       matas.visible = flores.visible = ver;

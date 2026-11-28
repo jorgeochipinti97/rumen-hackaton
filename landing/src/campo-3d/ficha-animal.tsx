@@ -18,25 +18,17 @@ interface Props {
   potrero: string | null;
   madre: AnimalDelCampo | undefined;
   crias: AnimalDelCampo[];
-  /** Ir a otro animal de la familia. */
   alIr: (a: AnimalDelCampo) => void;
   onCerrar: () => void;
-  /** ` sale` mientras se va, para la animación de salida. */
   clase: string;
 }
 
-/**
- * La ficha de un animal sobre el campo, como en el prototipo: quién es, cuatro
- * números, su familia y la trazabilidad. Todo sale de la actividad del animal
- * (`/analytics/activity`); la ficha completa de la app queda a un toque.
- */
 export function FichaAnimal({ animal, potrero, madre, crias, alIr, onCerrar, clase }: Props) {
   const eventos = useEvents({ animalId: animal.id, limit: 200 });
   const [hoy] = useState(() => Date.now());
-  const items = eventos.data?.items ?? []; // del más nuevo al más viejo
+  const items = eventos.data?.items ?? [];
   const edad = edadEnTexto(animal.birthDate, hoy);
 
-  // Sólo cuentan los pesajes cargados como tales: el peso de la ficha de una vaca suele ser el de su ternero al nacer.
   const pesajes = items.filter((e) => e.type === 'WEIGHING' && Number.isFinite(Number(e.weight)) && Number(e.weight) > 0);
   const ultimoPeso = pesajes[0], primerPeso = pesajes.at(-1);
   const dias = ultimoPeso && primerPeso ? (Date.parse(ultimoPeso.eventDate) - Date.parse(primerPeso.eventDate)) / DIA : 0;

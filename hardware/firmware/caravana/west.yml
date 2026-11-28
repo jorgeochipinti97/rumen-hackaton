@@ -1,4 +1,3 @@
-# Minimal Zephyr workspace: only the modules this app needs (CI pulls ~300 MB instead of ~3 GB).
 manifest:
   remotes:
     - name: zephyrproject-rtos

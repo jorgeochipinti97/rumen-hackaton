@@ -1,42 +1,6 @@
-/* DM Sans NO se importa acá.
- *
- * `layout.tsx` ya la carga con `next/font/local` y la expone como
- * `--font-dm-sans`. El `@import url(...)` de Google que había en esta línea
- * era una SEGUNDA descarga de la misma fuente, y encima por un stylesheet
- * externo que bloquea el render: el navegador tenía que ir a
- * fonts.googleapis.com antes de pintar nada.
- *
- * Con `next/font` la fuente se sirve self-hosted desde el mismo dominio, con
- * el `size-adjust` calculado para que el fallback ocupe lo mismo — que es lo
- * que evita el salto de texto al cargar (CLS).
- */
+
 @import "tailwindcss";
 
-/* ── TAMAÑO BASE DE TODA LA TIPOGRAFÍA ─────────────────────────────────────
- * Lo pidió el productor: "aumentar las letras y números, legible para gente
- * mayor". Quien usa esto son productores de 50 y 60 años, muchas veces
- * mirando el celular con el sol de frente.
- *
- * ─── POR QUÉ VA ACÁ, EN LA RAÍZ, Y NO EN EL PANEL ─────────────────────────
- * El primer intento puso la base en el `div` del dashboard y NO SIRVIÓ: las
- * clases de Tailwind (`text-sm`, `text-xs`) están en `rem`, y `rem` se mide
- * contra la raíz del documento, no contra el elemento padre. Cambiar el
- * tamaño de un contenedor sólo afecta al texto que hereda, que en este código
- * es casi nada — todo lleva su clase de tamaño.
- *
- * Se probó primero con 18px y el productor volvió a decir que seguía chica.
- * Con 20px:
- *   text-xs   12,0 → 15,0px
- *   text-sm   14,0 → 17,5px
- *   text-base 16,0 → 20,0px
- *
- * Sube también el espaciado, que en Tailwind está en `rem`: las proporciones
- * se mantienen y no se apretuja nada. Lo que NO sube es lo que esté fijado en
- * px a mano — por eso en el panel se pasaron los tamaños de texto a la escala
- * rem en vez de dejarlos en px.
- *
- * Sube también la landing, y está bien: el mismo productor la lee.
- */
 html {
   font-size: 20px;
 }
@@ -44,7 +8,7 @@ html {
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* ── Colors: Design system tokens (CSS variables) ────────────── */
+
   --color-bg:           var(--bg);
   --color-surface:      var(--surface);
   --color-surface-up:   var(--surface-up);
@@ -79,7 +43,6 @@ html {
   --color-border-default: var(--border);
   --color-border-focus:   var(--border-focus);
 
-  /* Shadcn compat */
   --color-border:      var(--border);
   --color-input:       var(--border);
   --color-ring:        var(--green);
@@ -118,61 +81,47 @@ html {
   --color-popover:            var(--surface);
   --color-popover-foreground: var(--text);
 
-  /* ── Border Radius ──────────────────────────────────────── */
   --radius-sm:  0.375rem;
   --radius-md:  0.5rem;
   --radius-lg:  0.75rem;
   --radius-xl:  1rem;
   --radius-2xl: 1.25rem;
 
-  /* ── Radios por tipo de pieza (sistema de diseño, 21/11) ─────
-     Uno por pieza: no se elige a ojo. `rounded-3xl` y `rounded-[..]` no van. */
-  --radius-thumb:   0.5rem;    /* fotos, marcas chicas */
-  --radius-control: 0.6rem;    /* 12px · botón, campo, select */
-  --radius-card:    0.8rem;    /* 16px · tarjeta, hoja */
-  --radius-pill:    9999px;    /* chip, pestañas, pastillas */
+  --radius-thumb:   0.5rem;
+  --radius-control: 0.6rem;
+  --radius-card:    0.8rem;
+  --radius-pill:    9999px;
 
-  /* ── Escala de letra (sistema de diseño, 21/11) ─────────────
-     La raíz es 20px: `text-xs` ya da 15px y `text-sm` 17,5px, por eso se
-     escribían `text-[13px]` a mano. Esta es la escala cerrada, en rem, y nada
-     baja de 12px (productores de 50-60 años, al sol). Uso: `text-chico`. */
-  --text-rotulo:  0.6rem;   /* 12px · rótulo en mayúsculas, mono, .16em */
+  --text-rotulo:  0.6rem;
   --text-rotulo--line-height: 1.3;
   --text-rotulo--letter-spacing: 0.16em;
-  --text-chico:   0.7rem;   /* 14px · meta, pies, tabla secundaria */
+  --text-chico:   0.7rem;
   --text-chico--line-height: 1.4;
-  --text-cuerpo:  0.8rem;   /* 16px · texto, botones, campos */
+  --text-cuerpo:  0.8rem;
   --text-cuerpo--line-height: 1.5;
-  --text-lead:    0.9rem;   /* 18px · título de tarjeta */
+  --text-lead:    0.9rem;
   --text-lead--line-height: 1.35;
-  --text-titulo:  1.1rem;   /* 22px · título de sección */
+  --text-titulo:  1.1rem;
   --text-titulo--line-height: 1.25;
-  --text-display: clamp(1.4rem, 1.1rem + 1.4vw, 1.8rem); /* 28→36px · h1 de pantalla */
+  --text-display: clamp(1.4rem, 1.1rem + 1.4vw, 1.8rem);
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
-  --text-dato:    1.6rem;   /* 32px · el número de una tarjeta */
+  --text-dato:    1.6rem;
   --text-dato--line-height: 1;
   --text-dato--letter-spacing: -0.03em;
-  --text-numero:  clamp(1.5rem, 1.2rem + 1.6vw, 2.2rem); /* 30→44px · KPI */
+  --text-numero:  clamp(1.5rem, 1.2rem + 1.6vw, 2.2rem);
   --text-numero--line-height: 1;
   --text-numero--letter-spacing: -0.02em;
 
-  /* ── Movimiento ─────────────────────────────────────────────
-     Toques 100-200ms, cambios de pantalla 300-500ms (cerebro apps-premium).
-     En framer: `lib/motion.ts`. */
   --ease-rumen: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-rapido: 150ms;
   --dur-medio:  240ms;
   --dur-lento:  400ms;
 
-  /* ── Font Family ────────────────────────────────────────── */
-  /* La variable la define `next/font` en <html>. El string "DM Sans" quedaría
-     apuntando a una fuente que ya no se importa por CSS. */
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  /* Geist Mono: números tabulares y rótulos (antes caía al mono del sistema). */
+
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* ── Keyframes ──────────────────────────────────────────── */
   --animate-fade-in:        fade-in 0.2s ease-out;
   --animate-slide-up:       slide-up 0.25s ease-out;
   --animate-slide-in-right: slide-in-right 0.28s ease-out;
@@ -189,8 +138,6 @@ html {
   to   { opacity: 1; }
 }
 
-/* Recorrido guiado: entrada del cartel y pulso del anillo. Sólo transform y
-   opacity; con menos movimiento se apagan (ver `motion-safe:` en el JSX). */
 @keyframes tour-entrada {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to   { opacity: 1; transform: none; }
@@ -236,14 +183,6 @@ html {
   to   { height: 0; opacity: 0; }
 }
 
-/* ── Entrada del hero ────────────────────────────────────────────────────
-   La primera pantalla se anima con CSS y no con framer-motion, para que el
-   hero no dependa de que baje y ejecute JavaScript: el HTML llega pintado y
-   el navegador lo anima solo. En un campo con señal de 3G eso es la
-   diferencia entre ver el título y ver un rectángulo vacío.
-
-   El retraso de cada elemento se pasa por `animationDelay` inline, que es la
-   única parte que cambia entre uno y otro. */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: none; }
@@ -254,8 +193,6 @@ html {
   to   { transform: none; }
 }
 
-/* Barra de avance del punto activo del carrusel. `scaleX` y no `width`: el
-   ancho reflowea en cada cuadro, la transformación la compone la GPU. */
 @keyframes carousel-progress {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
@@ -267,37 +204,9 @@ html {
   100% { opacity: 1; }
 }
 
-/* ── LA INTRO DE MARCA ES CSS, Y ESO ES TODO EL ARREGLO ─────────────────────
-   Estaba escrita con framer-motion adentro de un componente cliente, así que
-   recién se montaba al hidratar. El orden que veía el visitante era: la
-   landing pintada → una capa crema con "Rumen360" tapándola casi dos segundos
-   → la landing otra vez. Una intro que llega DESPUÉS de la película.
-
-   Y como se marca una vez por sesión, pasaba salteado: la primera visita sí,
-   la siguiente no. De ahí que se reportara como "algo raro que a veces pasa"
-   en vez de como un preloader.
-
-   Hecha con `@keyframes` el navegador la pinta en el PRIMER cuadro, junto con
-   el HTML, sin esperar un byte de JavaScript. Deja de tapar contenido ya
-   visible porque no hay nada visible todavía: es lo que se ve mientras baja el
-   resto.
-
-   Se gana además lo que no se buscaba: una animación CSS con `forwards`
-   TERMINA. La versión anterior tenía la barrita en `repeat: Infinity`, la
-   página nunca quedaba quieta y las capturas headless salían crema —está
-   documentado en `layout.tsx`, con un flag para esquivarlo—. Ahora a los 1,6s
-   no queda nada moviéndose.
-
-   Los tiempos son los de antes: 900ms quieta (56% de 1600) y 700ms de salida.
-   Sube y se va, en vez de desvanecerse, para que la página se lea como que
-   estaba abajo esperando. */
 @keyframes intro-telon {
   0%, 56% { transform: translateY(0);     opacity: 1; visibility: visible; }
-  /* `visibility` no se interpola: salta a la mitad del tramo entre los dos
-     keyframes que la declaran. Sin esta parada al 99% el telón se apagaría de
-     golpe a mitad del deslizamiento, en vez de al final. `transform` y
-     `opacity` no la nombran acá, así que siguen su curva de 56% a 100% sin
-     enterarse. */
+
   99%     { visibility: visible; }
   100%    { transform: translateY(-100%); opacity: 0; visibility: hidden; }
 }
@@ -312,9 +221,6 @@ html {
   to   { transform: translateX(100%); }
 }
 
-/* Sin capa, igual que el bloque de `prefers-reduced-motion` de más abajo y por
-   el mismo motivo: le tiene que ganar a las utilidades de Tailwind sin pelear
-   especificidad. */
 .intro-telon {
   position: fixed;
   inset: 0;
@@ -323,8 +229,7 @@ html {
   align-items: center;
   justify-content: center;
   background: var(--bg);
-  /* Nunca se come un click. Tapa 1,6s y no hay nada que apretar adentro; si
-     alguien va derecho al botón del hero en ese lapso, lo aprieta. */
+
   pointer-events: none;
   animation: intro-telon 1600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -350,12 +255,6 @@ html {
 
 .intro-marca-nombre span { color: var(--green); }
 
-/* Barra indeterminada: da la referencia de "esto termina". No muestra
-   porcentaje a propósito — inventar un número que no corresponde a nada real
-   es peor que no mostrarlo.
-
-   Dos vueltas y no infinitas: 2 × 1100ms cubre los 1600ms del telón y después
-   se detiene sola, que es lo que deja la página quieta para una captura. */
 .intro-barra {
   margin-top: 1.25rem;
   height: 1px;
@@ -373,20 +272,14 @@ html {
   animation: intro-barra 1100ms ease-in-out 2;
 }
 
-/* Una vez por sesión. Lo pone el script de `layout.tsx`, que corre antes de
-   que el telón se pinte. */
 html[data-intro-vista] .intro-telon { display: none; }
 
-/* Quien pidió menos movimiento no ve la intro: se monta directo la página. */
 @media (prefers-reduced-motion: reduce) {
   .intro-telon { display: none; }
 }
 
-/* ── Base layer ──────────────────────────────────────────────── */
 @layer base {
-  /* El cursor dice qué se puede hacer (owner 23/10). Tailwind 4 deja los
-     botones con la flecha; acá vuelve la mano en todo lo que se toca, la
-     prohibición en lo deshabilitado y la barra de texto en lo que se escribe. */
+
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary,
   label[for], select:not(:disabled), input[type="checkbox"]:not(:disabled),
   input[type="radio"]:not(:disabled), input[type="file"]:not(:disabled) {
@@ -397,10 +290,7 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
   [aria-busy="true"] { cursor: progress; }
   :root {
-    /* ── Rumen360 Design System — Light Mode (Campo) ─────────────── */
-    /* Rediseño 20/10: verde campo profundo, crema tipo papel y un acento
-       paja. El verde de antes (#1a9a45) era el de cualquier app; este es el
-       del logo y le da al texto en verde 7:1 sobre la crema. */
+
     --bg:           #f4efe4;
     --surface:      #fcf9f2;
     --surface-up:   #efe8da;
@@ -418,12 +308,9 @@ html[data-intro-vista] .intro-telon { display: none; }
     --text-4:       #1f6b3e;
     --text-dim:     #a9a593;
 
-    /* El acento de marca: paja. Para lo que pide atención sin alarmar
-       (lo que espera tu OK, lo que conviene mirar) y los detalles de marca. */
     --paja:         #c4892a;
     --paja-dim:     #f6e8cc;
-    /* Platino (21/11): la marca de Platinum es plateada sobre grafito, no
-       verde con dorado (owner: «muy grasa»). */
+
     --platino-ink:   #16191b;
     --platino-ink-2: #23282b;
     --platino:       #d9dee2;
@@ -436,67 +323,35 @@ html[data-intro-vista] .intro-telon { display: none; }
     --red:          #c43c3c;
     --emerald:      #059669;
 
-    /* ── Banda oscura ("ink") ─────────────────────────────────────────
-       Existe en los DOS temas y siempre es oscura. No es un color más:
-       es lo que le da peso a la página en modo claro.
-
-       El home venía siendo una sucesión de secciones todas sobre `--bg`
-       crema — sin un solo corte de valor de arriba a abajo. Eso es lo
-       que se lee como "muy blanca, no me dice nada": no falta color,
-       falta CONTRASTE entre secciones.
-
-       Se declara como token propio y no como `--surface` oscura porque
-       en modo oscuro `--bg` ya es oscuro y la banda tiene que seguir
-       diferenciándose: por eso en `.dark` el ink es MÁS oscuro que el
-       fondo, no más claro.
-
-       Los textos sobre ink tienen su propia escala (`--on-ink-*`): los
-       `--text-*` del tema claro son casi negros y sobre ink no se leen.
-       Verificado a 4.5:1 — `--on-ink-dim` sobre `--ink` da 5.1:1. */
-    /* La «noche» del campo: la banda oscura ahora es verde muy profundo
-       (la barra lateral, el pasaporte del animal). */
     --ink:          #0f2a1d;
     --ink-2:        #163626;
     --ink-border:   #24483a;
     --on-ink:       #eef3ea;
     --on-ink-2:     #c8d6cb;
     --on-ink-dim:   #93a99a;
-    /* El verde del tema claro sobre ink queda casi negro: se usa el claro. */
+
     --on-ink-green: #3fbf6e;
-    /* Fondo único de la landing /guias: verde más hundido que el ink, igual en los dos temas. */
+
     --ink-deep:     #0a1d13;
 
-    /* ── Recorrido guiado ─────────────────────────────────────────────
-       Velo: tinta cálida y no el fondo crema al 80%, que lavaba la página
-       entera y el objetivo no se despegaba. Con el velo oscuro, lo único
-       con luz es lo que el paso señala.
-       CTA: el verde de marca con texto claro no llega a 4,5:1 (#1a9a45
-       sobre crema da 3,6:1), así que el botón usa el verde más profundo:
-       #15803d sobre --surface da 4,8:1. */
     --velo:          color-mix(in srgb, var(--ink) 62%, transparent);
     --cta:           var(--green-hover);
     --on-cta:        var(--surface);
     --sombra-cartel: 0 20px 48px -20px rgb(28 31 22 / 0.55), 0 2px 6px rgb(28 31 22 / 0.08);
 
-    /* ── Profundidad (owner 26/10) ─────────────────────────────────────
-       Tres niveles: L0 `--bg` (fondo), L1 `--surface` + `--elev-1` (cajas
-       de contenido), L2 `--surface-2` + `--elev-2` + `--borde-2` (lo que
-       identifica o lleva el CTA). Se usan como `shadow-[var(--elev-1)]`:
-       las comas viven acá, no en la clase (ver «Ficha flotante del hero»). */
-    /* L2: un punto más claro que `--surface`, para que lo elevado se despegue sin otro color. Owner 26/10. */
     --surface-2: #fefcf8;
-    /* L1: contacto corto + ambiente suave, teñidos de ink, para cajas de contenido. Owner 26/10. */
+
     --elev-1: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 4px 12px -4px color-mix(in srgb, var(--ink) 10%, transparent);
-    /* L2: la misma idea más honda; sólo para el módulo de identidad y la caja con el CTA. Owner 26/10. */
+
     --elev-2: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--ink) 18%, transparent);
-    /* L2: borde con un toque de verde de marca, para marcar lo elevado. Owner 26/10. */
+
     --borde-2: color-mix(in srgb, var(--green) 22%, var(--border));
 
     --radius: 0.75rem;
   }
 
   .dark {
-    /* ── Rumen360 Design System — Dark Mode (Campo nocturno) ──────── */
+
     --bg:           #0f1813;
     --surface:      #15211a;
     --surface-up:   #1d2c23;
@@ -528,9 +383,6 @@ html[data-intro-vista] .intro-telon { display: none; }
     --red:          #f87171;
     --emerald:      #34d399;
 
-    /* Acá el ink es MÁS oscuro que `--bg` (#1a1c16). Si fuera más claro
-       sería una "surface" y la banda dejaría de leerse como un corte:
-       en oscuro la profundidad se gana hundiendo, no elevando. */
     --ink:          #08110c;
     --ink-2:        #0f1d15;
     --ink-border:   #22362a;
@@ -538,28 +390,21 @@ html[data-intro-vista] .intro-telon { display: none; }
     --on-ink-2:     #c8d6cb;
     --on-ink-dim:   #8fa596;
     --on-ink-green: #3fbf6e;
-    /* Fondo único de la landing /guias: verde más hundido que el ink, igual en los dos temas. */
+
     --ink-deep:     #0a1d13;
 
-    /* En oscuro el velo tiene que hundir más: el fondo ya es oscuro y al
-       62% no se distinguía del objetivo. El CTA invierte: verde claro con
-       texto de tinta, 8,2:1. */
     --velo:          color-mix(in srgb, var(--ink) 80%, transparent);
-    /* Verde profundo con texto claro (21/11): el verde claro con letra negra
-       gritaba en oscuro. #f2f6f2 sobre #237a47 da 5,2:1. */
+
     --cta:           #237a47;
     --on-cta:        #f2f6f2;
     --sombra-cartel: 0 20px 48px -16px rgb(8 9 5 / 0.7), 0 0 0 1px rgb(240 236 228 / 0.04);
 
-    /* Profundidad en oscuro (owner 26/10): la sombra casi no se ve sobre un
-       fondo oscuro, así que cada nivel suma un filo de luz arriba (inset). */
-    /* L2: un escalón más claro que `--surface` (#15211a). Owner 26/10. */
     --surface-2: #1a2820;
-    /* L1: sombra corta de ink + filo de luz tenue. Owner 26/10. */
+
     --elev-1: 0 1px 2px color-mix(in srgb, var(--ink) 60%, transparent), inset 0 1px 0 rgb(238 243 234 / 0.04);
-    /* L2: sombra honda de ink + filo de luz más marcado. Owner 26/10. */
+
     --elev-2: 0 16px 36px -12px color-mix(in srgb, var(--ink) 85%, transparent), inset 0 1px 0 rgb(238 243 234 / 0.07);
-    /* L2: borde con más verde que en claro, si no se pierde en el oscuro. Owner 26/10. */
+
     --borde-2: color-mix(in srgb, var(--green) 12%, var(--border));
   }
 
@@ -584,13 +429,11 @@ html[data-intro-vista] .intro-telon { display: none; }
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  /* ── Selection ─────────────────────────────────────────────────────── */
   ::selection {
     background-color: var(--green-muted);
     color: var(--text);
   }
 
-  /* ── Scrollbar ─────────────────────────────────────────────────────── */
   ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
@@ -611,7 +454,6 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
 }
 
-/* ── Custom utilities ────────────────────────────────────────────── */
 @utility text-balance {
   text-wrap: balance;
 }
@@ -624,11 +466,6 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
 }
 
-/* El verde iba literal (`rgba(34,197,94,.04)`), o sea el verde del tema OSCURO
-   quemado en la utilidad. Sobre el crema del tema claro un verde al 4% no se
-   ve: la retícula directamente no existía en claro. Con `--border` sigue al
-   tema y en los dos casos es una línea al borde de lo perceptible, que es lo
-   que tiene que ser. */
 @utility bg-grid-pattern {
   background-image:
     linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
@@ -640,131 +477,24 @@ html[data-intro-vista] .intro-telon { display: none; }
   box-shadow: 0 0 20px #22c55e20, 0 0 40px #22c55e10;
 }
 
-/**
- * Entrada estándar: sube y aparece.
- *
- * 0.6s y no 0.8s. Con los retardos escalonados del hero, a 0.8s el último
- * elemento terminaba de entrar recién a 1,22s — el visitante ya decidió si
- * se queda antes de que la página termine de acomodarse. La secuencia
- * completa ahora cierra cerca de los 0,9s.
- *
- * Sólo lo usa el hero (`rise-in` y `lift-in` no aparecen en ningún otro
- * archivo), así que cambiar la duración acá no tiene radio de explosión.
- */
 @utility rise-in {
   animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/**
- * Entrada del titular: SÓLO se mueve, nunca arranca transparente.
- *
- * El h1 es el elemento más grande de la primera pantalla, o sea el candidato
- * a LCP. Chrome no cuenta como pintado un elemento en `opacity: 0`, así que
- * animarle la opacidad le suma a la métrica todo lo que dure la animación —
- * se ve igual de lindo y mide medio segundo peor. Moviéndolo sin
- * transparencia, el LCP se registra en el primer frame.
- */
 @utility lift-in {
   animation: lift-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/**
- * Ficha flotante del hero: sombra de dos capas.
- *
- * Una sola sombra larga es el tell de "card genérica". Un objeto real
- * proyecta DOS: un contacto corto y duro donde se apoya, y una ambiente
- * larga y difusa. Eso es lo que hace que se lea apoyada en vez de pegada.
- *
- * Va acá y no como `shadow-[...]` en el componente por dos razones: la
- * sintaxis arbitraria con comas anidadas dentro de `rgba()` es frágil, y
- * Tailwind descarta en silencio una clase mal escrita — no falla el build,
- * simplemente no hay sombra y nadie se entera.
- *
- * En oscuro cambia el color, no sólo la opacidad: la sombra verdosa que
- * había (`rgba(20,40,20,…)`) es INVISIBLE sobre `--bg` #1a1c16, así que la
- * ficha se apoyaba únicamente en su borde. Negro real y más profunda.
- */
-/**
- * ─── EL HERO ES UNA FOTOGRAFÍA, NO UNA SUPERFICIE DE UI ────────────────────
- * Ninguno de estos tokens se redefine en `.dark`, y ésa es LA decisión: la
- * primera pantalla se ve idéntica en los dos temas. El resto del sitio sigue
- * respondiendo al tema como siempre.
- *
- * Se probó atarlo al tema el 19/08 y se revirtió por decisión del dueño: la
- * primera pantalla es una fotografía y una fotografía no cambia de clave
- * porque el visitante prefiera leer de noche. Dos versiones de la misma
- * composición son dos encuadres que afinar, y los valores que quedan bien en
- * una no sirven en la otra.
- *
- * Y como el suelo es fijo, el texto también tiene que serlo: los `--text-*`
- * del tema oscuro son casi blancos y sobre este cielo no se leerían. De ahí la
- * escala propia `--hero-on*`, igual que la banda `ink` tiene la suya.
- *
- * CONTRAPARTIDA A MIRAR: en tema oscuro esto deja una primera pantalla clara
- * arriba de una página oscura. Es el precio de que el hero sea siempre el
- * mismo, y está pagado a sabiendas.
- *
- * ─── Y NO HAY VELO ────────────────────────────────────────────────────────
- * Se probaron tres formas de plano de color encima —lineal, viñeta y una que
- * dejaba media pantalla en fondo liso— y las tres terminaron siendo un
- * rectángulo pintado arriba de la foto. Un plano liso no se integra con una
- * imagen: no comparte ni su luz ni su grano, y por más que se le baje la
- * opacidad se lee como calcomanía.
- *
- * La graduación se hace EN la foto. `rodeo-pastel` entra casi tal cual porque
- * ya trae el aire adentro: más de medio cuadro es cielo liso, que es donde se
- * apoya el texto.
- */
 :root {
-  /* ─── LA CLAVE DEL HERO LA DECIDE LA FOTO ─────────────────────────────
-     No hay un "texto del hero": hay un texto que depende de qué foto está
-     atrás. Este bloque se dio vuelta tres veces en un día por eso.
 
-     `rodeo-pastel` trae las tres cosas juntas: cielo grande y liso donde
-     apoyar el texto, CARAVANAS legibles en el rodeo —que es el argumento del
-     producto— y, por primera vez, tamaño de sobra: 1792x2400, o sea que en un
-     monitor de 1440 la foto se REDUCE a 0,80x en vez de ampliarse. Las tres
-     anteriores se estiraban entre 1,6x y 2x, y eso se ve.
-
-     Entra sin oscurecer y sin desenfoque: los dos filtros existían para
-     hacerle lugar al texto, y acá el lugar ya está en la foto.
-
-     Medido sobre el archivo, con el encuadre y los filtros reales
-     (1440x900, pos 35%/57%):
-       · cielo, 0-50% del alto ......... 10,1 → 11,5:1 con `--hero-on`
-       · degradé, 50-60% ...............  6,5:1  ·  4,5:1 con `--hero-on-2`
-       · campo y rodeo, 60-100% ........  2,2 → 1,5:1  ← ahí no va texto
-
-     El contenido arranca en `15vh` y termina antes del horizonte. La mitad de
-     abajo es de la foto, y eso es la composición, no una limitación. */
-  --hero-on:      #1c1a12;   /* 12,4:1 sobre el cielo */
+  --hero-on:      #1c1a12;
   --hero-on-2:    #3a352a;
-  --hero-on-dim:  #423d30;   /* 6,4:1 sobre el cielo · 4,5:1 pegado al horizonte */
-  --hero-accent:  #15803d;   /* el verde que SÍ se lee sobre claro */
+  --hero-on-dim:  #423d30;
+  --hero-accent:  #15803d;
   --hero-cta:     #16a34a;
-  --hero-cta-on:  #f5f7f2;   /* 4,9:1 sobre el verde */
-  --hero-ground:  #efece2;   /* detrás de la foto y en los bordes. Fijo, NO
-                                `var(--bg)`: atado al tema se daría vuelta y el
-                                hero dejaría de ser el mismo en los dos. */
+  --hero-cta-on:  #f5f7f2;
+  --hero-ground:  #efece2;
 
-  /* ─── EL VIDRIO DE LA FRANJA DE NÚMEROS ────────────────────────────────
-     La franja se apoyaba en los `--vidrio-*` generales, y esos SÍ se dan
-     vuelta con el tema (ver el bloque `.dark` más abajo). En tema oscuro el
-     piso quedaba casi blanco —`#fff 78%`— con la tipografía en `--text`, que
-     en oscuro es casi blanca: el reporte "no se lee nada" era literal, y no
-     se veía revisando en claro.
-
-     Estos viven en `:root` y `.dark` NO los toca, igual que el resto de los
-     `--hero-*`. La calibración es contra lo PEOR que hay atrás, que no es el
-     cielo sino el pasto y el rodeo del pie de la foto (#2d3a1c medido sobre
-     el archivo):
-       · piso al 0,80 sobre ese pasto ....... queda #ceceb9 · L 0,613
-       · `--hero-on`     encima ............. 11,1:1   (los números)
-       · `--hero-on-dim` encima .............  6,7:1   (la etiqueta, 10px)
-
-     El contraste lo hace la OPACIDAD, no el desenfoque: sin `backdrop-filter`
-     —Firefox con el filtro apagado, o un navegador viejo— el piso solo ya
-     cubre. El blur embellece, no sostiene. */
   --hero-vidrio-alto:   rgb(255 254 250 / 0.88);
   --hero-vidrio-bajo:   rgb(247 244 235 / 0.80);
   --hero-vidrio-borde:  rgb(28 26 18 / 0.16);
@@ -774,33 +504,23 @@ html[data-intro-vista] .intro-telon { display: none; }
   --hero-vidrio-divisor: rgb(28 26 18 / 0.13);
   --hero-vidrio-blur:   16px;
 
-  /* Encuadre y óptica */
   --hero-opacity:  1;
   --hero-scale:    1.02;
-  /* La foto es VERTICAL (825x1024) y entra casi entera en teléfono: ahí manda
-     `pos-x`. En escritorio sobra a lo alto y el que decide es `pos-y`. */
+
   --hero-pos-x:    50%;
   --hero-pos-y:    25%;
-  /* Sin desenfoque: las caravanas son detalle chico y son la prueba. Un blur
-     borra justamente eso. */
+
   --hero-blur:     0px;
 
-  /* Graduación: la foto entra tal cual. */
   --hero-mono:     0;
   --hero-sat:      1.03;
   --hero-bright:   1.02;
   --hero-contrast: 1.02;
 
-  /* Tinte de marca: apagado. Está para un duotono si alguna vez se quiere que
-     la foto tenga el color del sistema en vez del suyo. */
   --hero-tint:       0;
   --hero-tint-color: var(--hero-ground);
   --hero-blend:      normal;
 
-  /* Velo: apagado. Queda uno solo por si hiciera falta, con DIEZ paradas
-     siguiendo una curva suavizada en vez de tres — ésa es la diferencia entre
-     una banda visible y una caída que no se percibe: el ojo detecta las rampas
-     lineales de luminancia como bordes. */
   --hero-veil: 0%;
   --hero-veil-atmosfera: radial-gradient(
     125% 100% at var(--hero-pos-x) 36%,
@@ -817,9 +537,6 @@ html[data-intro-vista] .intro-telon { display: none; }
   );
   --hero-veil-image: none;
 
-
-  /* Halo CLARO: el texto es oscuro y el fondo es cielo. Un halo negro acá
-     empuja en la misma dirección que la letra y emborrona en vez de despegar. */
   --hero-lift-shadow: 0 1px 2px rgb(255 253 248 / 0.5);
   --hero-lift-shadow-display: 0 1px 2px rgb(255 253 248 / 0.3);
 
@@ -827,36 +544,11 @@ html[data-intro-vista] .intro-telon { display: none; }
 
   --hero-grain:    0;
 
-  /* ─── LA FOTO DE LA TARJETA DE PRECIO ───────────────────────────────────
-     El rodeo detrás del precio. Variables por el mismo motivo que el resto:
-     se afina mirando, no calculando.
-
-     EL TECHO DE OPACIDAD ES 0.29, y no es una preferencia. Medido sobre
-     `rodeo.webp` con este recorte y desenfoque, contra `--on-ink-2` —que es el
-     texto más flojo de la cabecera, el "por mes" y la línea de ahorro—:
-
-       0.22 → 5,61:1     0.26 → 4,96:1     0.28 → 4,66:1
-       0.30 → 4,38:1  ← ya no llega al 4,5
-
-     Por eso el slider corta en 0.29: arriba de ahí la foto se come el texto de
-     apoyo. El precio en sí aguanta bastante más (a 0.28 sigue en 6,45:1), pero
-     el piso lo pone el más débil. */
   --precio-foto-opacity: 0.22;
   --precio-foto-blur:    2px;
   --precio-foto-pos-x:   50%;
   --precio-foto-pos-y:   50%;
 
-  /* ─── EL FONDO DEL CIERRE ───────────────────────────────────────────────
-     Mismo juego de palancas que el hero y por el mismo motivo: la foto de la
-     última sección también se encuadra a ojo contra el navegador, y sin
-     variables eso es editar el componente y recargar por cada milímetro.
-
-     Los valores de arranque REPRODUCEN lo que la sección ya se veía —opacidad
-     0.25, grano 0.05 y ningún filtro— así que agregar esto no cambió nada:
-     abre la puerta, no mueve el mueble.
-
-     `--cierre-ground` es lo que asoma al bajar la opacidad, y acá es `--ink`
-     y no `--bg`: esta sección va sobre la banda oscura en los DOS temas. */
   --cierre-pos-x:    50%;
   --cierre-pos-y:    50%;
   --cierre-scale:    1;
@@ -872,175 +564,41 @@ html[data-intro-vista] .intro-telon { display: none; }
   --cierre-grain:    0.05;
 }
 
-/**
- * ─── LOS COSTADOS DE LA SECCIÓN DE PRODUCTO ────────────────────────────────
- * El mockup va centrado y quedan dos franjas a los lados. No se llenan con
- * objetos: se oscurecen los bordes y se abre el centro, así el ojo cae solo, y
- * encima cuelgan los chips que enfrentan cada problema con su respuesta.
- *
- * Estos cuatro valores son los únicos que cambian entre temas, y cambian mucho
- * más de lo que uno esperaría — un efecto pensado sobre fondo oscuro no se
- * "aclara" bajándole la opacidad, hay que darlo vuelta:
- *
- *   · La VIÑETA en oscuro es negro puro a 0.32. En claro un negro a esa alfa
- *     es barro gris, así que se usa `--ink` —el verde-negro de la marca— a 13%:
- *     lee como sombra de lente y no como suciedad.
- *   · El HALO verde necesita MÁS del doble en claro (16% contra 8%). Sobre
- *     crema, un verde al 8% directamente no existe.
- *   · El VIDRIO de los chips necesita MÁS opacidad en claro (92% contra 55%).
- *     Sobre un fondo oscuro el vidrio se ve porque deja pasar luz; sobre crema
- *     se ve porque tapa, y al 55% quedaba casi invisible contra el fondo.
- */
 :root {
   --foco-vineta: color-mix(in srgb, var(--ink) 13%, transparent);
-  /* ─── SIN HALO EN CLARO ─────────────────────────────────────────────────
-     En oscuro el halo verde se lee como profundidad: una zona apenas más cerca
-     detrás del mockup. Sobre crema no — se lee como un orbe verde flotando, un
-     objeto que nadie puso ahí. El mismo efecto, en dos fondos, dice cosas
-     distintas.
 
-     En claro la profundidad ya la da la viñeta, que oscurece los bordes. El
-     halo sobraba y encima teñía de verde todo lo que tenía cerca. */
   --foco-halo: 0%;
-  /* 42% y no 92%: el vidrio tiene que seguir siendo VIDRIO. Se probó subirlo
-     para darle fuerza en claro y el resultado fue una pastilla blanca opaca —
-     se perdió la refracción, que es lo único que hace que la barra parezca
-     material y no un rectángulo. La fuerza en claro no viene de tapar más:
-     viene del borde definido y de la sombra, dos líneas más abajo. */
-  --chip-piso: 42%;
-  /* ─── EL TINTE NO SE HACE CON EL VERDE DE MARCA ────────────────────────
-     Teñir el vidrio con `--green` saturado mezclado contra crema da barro: el
-     chip queda de un verde sucio que le contamina el color a todo. En claro el
-     tinte usa la escala PÁLIDA que el proyecto ya tiene (`--color-green-100`),
-     que es verde de verdad pero sin saturación que ensucie. Para el rojo no
-     hay escala, así que se deriva del token con blanco.
 
-     30% y no 55%: con el tinte alto la pastilla queda de un verde pálido
-     bastante saturado, y el texto verde encima —que no puede aclararse más sin
-     perder contraste, está medido en 4,6:1— se lee apagado contra él. Bajando
-     el fondo, el mismo texto respira. */
+  --chip-piso: 42%;
+
   --chip-tinte: 30%;
   --chip-verde: var(--green-hover);
   --chip-rojo: var(--red);
   --chip-verde-tinte: var(--color-green-100);
   --chip-rojo-tinte: color-mix(in srgb, var(--red) 16%, #fff);
 
-  /* ─── EL VERDE DE UN RÓTULO CHICO, SOBRE EL CREMA ───────────────────────
-     `--green-hover` sobre `--bg` da 4,49:1: falla por UNA centésima el 4,5 que
-     pide un texto de 11-13px. Es el mismo número que ya había mordido a los
-     pares de teléfono. Un 5% de negro lo lleva a 4,85 sin que se note más
-     oscuro ni cambie de matiz.
-
-     En oscuro no se toca: ahí `--green-hover` ya da 5,23:1. */
   --verde-rotulo: color-mix(in srgb, var(--green-hover) 95%, #000);
 
-  /* Acá vivían `--par-rojo` y `--par-verde`, los colores de los pares de
-     teléfono. Se fueron el 19/08 junto con el bloque que los usaba: eran
-     rojo contra verde en monoespaciada, un semáforo tipográfico en medio de la
-     landing — y además ilegible para quien no distingue esos dos colores. Los
-     reemplazó una tabla de dos columnas donde la jerarquía la hacen el peso y
-     el color de TEXTO, no el matiz. */
-
-  /* ─── EL VIDRIO ─────────────────────────────────────────────────────────
-     La barra del selector, sus pastillas y los chips comparten esta receta.
-
-     LOS BRILLOS SON BLANCOS EN LOS DOS TEMAS, y ése fue el error de la primera
-     versión: usaban `--text`, que en oscuro es casi blanco —y funcionaba— pero
-     en claro es casi negro. El "reflejo especular" se convertía en una mancha
-     sucia arriba del vidrio y el filo iluminado en un anillo oscuro.
-
-     La luz viene de arriba y es blanca. Eso no sale de un token de texto: lo
-     que cambia con el tema es CUÁNTA se ve, no de qué color es. */
-  /* ─── EL DESENFOQUE ES MENOR EN TELÉFONO ────────────────────────────────
-     28px de `backdrop-filter` sobre una pantalla de 390px es una nube: el
-     vidrio deja de leerse como vidrio y se convierte en una mancha lechosa que
-     se come el fondo. El radio del desenfoque tiene que guardar proporción con
-     la superficie que difumina, y en un teléfono esa superficie es un cuarto de
-     la de un monitor.
-
-     Y es lo más caro de la receta: `backdrop-filter` se recompone en cada
-     cuadro de scroll, y en un Android de gama media 28px se siente. */
   --vidrio-blur: 12px;
   --vidrio-brillo: rgb(255 255 255 / 0.95);
   --vidrio-especular: rgb(255 255 255 / 0.75);
   --vidrio-sombra: rgb(0 0 0 / 0.05);
-  /* En claro el borde va PLENO y la sombra tiñe con `--ink`: son los dos que
-     despegan el vidrio del crema sin quitarle transparencia. Un negro neutro
-     acá se ve como sucio; el verde-negro de la marca se ve como sombra. */
+
   --vidrio-borde: var(--border);
   --vidrio-borde-tenue: color-mix(in srgb, var(--border) 55%, transparent);
   --vidrio-sombra-ext: color-mix(in srgb, var(--ink) 24%, transparent);
 
-  /* ─── EL VIDRIO MONTADO SOBRE `--ink` ────────────────────────────────────
-     El resto del vidrio del sitio flota sobre `--surface` y por eso su piso
-     sale de ahí. Pero la cabecera de la tarjeta de precio es `--ink`, que es
-     oscuro en LOS DOS temas, y ese mismo piso ahí no funciona.
-
-     Medido — `--surface` al `--chip-piso` compuesto sobre `--ink`:
-       · claro:  #fdfbf7 42% sobre #1c1f16 → #7a7b74, se ve perfecto
-       · oscuro: #22241e 55% sobre #101208 → #1a1c14, ~10/255 por canal
-
-     En oscuro `--surface` e `--ink` son casi el mismo valor, así que el
-     relleno se evapora y queda un borde dibujado sin superficie adentro.
-
-     La salida no es tocar `--vidrio-*` —están bien donde se usan hoy— sino
-     que este piso parta de BLANCO en los dos temas, porque el sustrato es
-     oscuro en los dos. Los brillos sí se reusan tal cual: `--vidrio-brillo`
-     es blanco literal en claro y `--text` (casi blanco) en oscuro, o sea que
-     los dos caminos terminan en una línea clara, que es lo correcto acá. */
   --vidrio-piso-ink: 10%;
 
-  /* ─── LA SOMBRA DEL MOCKUP ──────────────────────────────────────────────
-     Estaba fija en `0 2px 6px / .28` + `0 28px 60px / .42`, igual en los dos
-     temas y en todos los tamaños. En un monitor eso es una notebook apoyada;
-     en un teléfono en tema claro es una mancha.
-
-     Son dos cosas distintas las que fallan al achicar la pantalla:
-
-     · La sombra NO escala con el objeto. 60px de desenfoque debajo de una
-       notebook de 1040px es un contacto; debajo de una de 358px es una nube
-       que mide un sexto del alto del mockup y se derrama sobre el contenido
-       de abajo.
-     · Sobre el crema, cualquier gris grande lee como SUCIEDAD. Sobre `--bg`
-       oscuro la misma sombra se funde con el fondo y ni se nota — por eso en
-       oscuro puede quedar más fuerte sin molestar.
-
-     Así que el valor de teléfono-claro es el más chico de todos, y va como
-     base porque es el caso más frecuente de esta landing (la mitad del
-     tráfico entra desde el campo). */
   --mockup-sombra: drop-shadow(0 1px 3px rgb(0 0 0 / 0.16))
     drop-shadow(0 6px 14px rgb(0 0 0 / 0.14));
 
-  /* Y el resto del juego para ink va con valores FIJOS, iguales en los dos
-     temas, porque el sustrato es el mismo en los dos.
-
-     Los `--vidrio-*` de arriba no sirven acá y no por poco: en claro están
-     calibrados contra el crema, donde hace falta un blanco casi pleno para que
-     el filo se lea (`--vidrio-brillo` es blanco 0.95 y `--vidrio-borde` es
-     `--border` #d4cfc3 a opacidad plena). Puestos sobre la banda oscura, ese
-     mismo par deja de ser un filo y pasa a ser un contorno duro: en claro la
-     bandeja tendría un marco crema marcado y en oscuro un rim apenas
-     insinuado, siendo el mismo control sobre el mismo fondo.
-
-     Los valores salen de la calibración OSCURA de los `--vidrio-*`, que es la
-     que ya está probada sobre fondo oscuro (la barra de `pantallas.tsx` en
-     tema oscuro). Acá quedan fijos: no hay nada que dar vuelta. */
   --vidrio-brillo-ink: rgb(255 255 255 / 0.14);
   --vidrio-especular-ink: rgb(255 255 255 / 0.16);
   --vidrio-borde-ink: rgb(255 255 255 / 0.26);
   --vidrio-borde-ink-tenue: rgb(255 255 255 / 0.05);
   --vidrio-sombra-ink: rgb(0 0 0 / 0.18);
 
-  /* Cuánto se oscurece el pie del verde de la pastilla activa. En claro el
-     verde ya es oscuro (#1a9a45), así que bajarlo más lo enturbia.
-
-     Y va en 100% —o sea, no se oscurece— por contraste, no por gusto. Con 96%
-     el fondo detrás de la caja del texto daba 4,45:1 contra `--ink`: falla el
-     4,5:1 por cinco centésimas. Medido barriendo el gradiente entre el 33% y
-     el 67% de la altura de la pastilla, que es donde cae un texto de 15px en
-     una pastilla de 44px. En 100% sube a 4,58:1.
-
-     En oscuro no hace falta: 86% ya da 7,42:1. */
   --pastilla-pie: 100%;
 }
 
@@ -1048,8 +606,7 @@ html[data-intro-vista] .intro-telon { display: none; }
   --foco-vineta: rgb(0 0 0 / 0.32);
   --foco-halo: 8%;
   --chip-piso: 55%;
-  /* En oscuro el tinte sí es el color pleno: sobre un fondo oscuro un verde
-     saturado al 8% no ensucia, ilumina. */
+
   --chip-tinte: 8%;
   --chip-verde: var(--green);
   --chip-rojo: var(--red);
@@ -1062,88 +619,32 @@ html[data-intro-vista] .intro-telon { display: none; }
   --vidrio-borde: color-mix(in srgb, var(--text) 26%, transparent);
   --vidrio-borde-tenue: color-mix(in srgb, var(--text) 5%, transparent);
   --vidrio-sombra-ext: rgb(0 0 0 / 0.55);
-  /* Sube contra el claro: `--ink` en oscuro es más negro (#101208 contra
-     #1c1f16), así que el mismo 10% se lee más apagado. */
+
   --vidrio-piso-ink: 14%;
-  /* En oscuro la sombra se funde con el fondo, así que aguanta bastante más
-     sin ensuciar: acá sí separa el mockup en vez de mancharlo. */
+
   --mockup-sombra: drop-shadow(0 2px 6px rgb(0 0 0 / 0.34))
     drop-shadow(0 14px 34px rgb(0 0 0 / 0.42));
   --pastilla-pie: 86%;
 }
 
-/* ─── ESTA MEDIA QUERY VA AL FINAL, Y NO ES UN DETALLE ──────────────────────
-   Estuvo escrita ARRIBA de los `:root` y no hacía absolutamente nada. Una media
-   query no suma especificidad: un `:root` posterior la pisa aunque la condición
-   se cumpla. O sea que el desenfoque de escritorio estuvo en los 12px del
-   teléfono desde que se escribió, y el halo nunca subió.
-
-   Los dos fallaron EN SILENCIO, que es lo peor de esta clase de error: el CSS
-   es válido, compila, no avisa, y simplemente no aplica. Acá abajo de todo,
-   gana. Si mañana se agrega otro token que cambie por ancho, va acá.
-
-   Nota: los `--hero-*` tienen su propia media query más abajo y ésa SÍ estaba
-   bien ubicada, después de su `:root`. */
 @media (min-width: 1024px) {
   :root {
     --vidrio-blur: 28px;
   }
 
-  /* El halo sube en escritorio SÓLO en tema oscuro: en claro no existe, y
-     multiplicar cero por dos sigue siendo cero — pero dejarlo en `:root` lo
-     habría revivido. */
   .dark {
-    /* El halo verde detrás del mockup sube recién en escritorio. En teléfono,
-       con la sección ocupando una pantalla entera y el mockup chico, un 16%
-       cubre casi todo el alto y se lee como una mancha borrosa alrededor de la
-       notebook en vez de como profundidad. La mitad alcanza: el halo tiene que
-       sentirse, no verse. */
+
     --foco-halo: 16%;
   }
 }
 
-
-/**
- * El encuadre de ESCRITORIO va aparte. Con la sección a `100svh` y el ancho
- * completo, el recorte se da vuelta: la foto sobra a lo alto y no a lo ancho,
- * así que el valor que sirve en un teléfono no sirve acá y viceversa. Un solo
- * juego de valores obligaba a arruinar uno de los dos encuadres.
- */
 @media (min-width: 1024px) {
   :root {
-    /* En escritorio el recorte se da vuelta: la foto vertical sobra a lo ALTO
-       (se ve el 57% del archivo), así que `pos-y` es el control real. Estos
-       números salieron de afinar contra el navegador, no de la simulación:
-       en 35%/55% el horizonte cae cerca del 58% del alto, el rodeo entra
-       entero y el toro del primer plano queda a la izquierda del titular en
-       vez de atrás.
 
-       Medido con este encuadre, texto oscuro sobre la foto:
-         · 0-50% del alto ....... 11,1 → 13,4:1 con `--hero-on`
-         · 50-60% ...............  8,5:1  ·  4,7:1 con `--hero-on-dim`
-         · 60-100% (campo) ......  2,5 → 1,4:1  ← ahí no va texto
-       El contenido termina cerca del 50%, o sea con margen sobre el piso.
-
-       Zoom en 1: el zoom existía para tapar los bordes lavados que deja el
-       desenfoque, y sin blur no tiene nada que tapar. */
     --hero-pos-x: 35%;
     --hero-pos-y: 55%;
     --hero-scale: 1;
 
-    /* ─── EL CIERRE EN ESCRITORIO ────────────────────────────────────────
-       Afinado a ojo contra el navegador el 20/08. El cambio grande es que la
-       foto pasa a OPACIDAD PLENA (1 contra 0.25 en teléfono) y lo que la
-       ordena ya no es bajarla, sino tres cosas juntas:
-
-         · `pos-y: 96%` — el recorte se va al pie de la imagen, o sea al pasto,
-           que es la zona sin cielo ni horizonte. Es lo que deja el centro del
-           cuadro parejo, y un fondo parejo es lo que permite subir la opacidad
-           sin que el texto caiga sobre una nube brillante.
-         · `blur: 3px` — poco, pero alcanza para que ningún detalle compita.
-         · `tint: 0.16` de `--ink` — el plano de marca que unifica el color.
-
-       En teléfono NO se hereda nada de esto: allá sigue en 0.25 y sin filtro,
-       porque el recorte vertical agarra otra parte de la foto. */
     --cierre-pos-x:    50%;
     --cierre-pos-y:    86%;
     --cierre-scale:    1;
@@ -1156,10 +657,6 @@ html[data-intro-vista] .intro-telon { display: none; }
     --cierre-opacity:  1;
     --cierre-grain:    0.05;
 
-    /* En escritorio la notebook mide ~1040px y tiene fondo de sobra abajo:
-       ahí la sombra larga sí es lo que la APOYA en vez de dejarla flotando
-       sobre un fondo del mismo valor. La proporción con el objeto vuelve a
-       cerrar. */
     --mockup-sombra: drop-shadow(0 2px 6px rgb(0 0 0 / 0.24))
       drop-shadow(0 24px 52px rgb(0 0 0 / 0.34));
   }
@@ -1170,33 +667,6 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
 }
 
-/**
- * ─── TEXTO SOBRE FOTOGRAFÍA ────────────────────────────────────────────────
- * El contraste de WCAG se calcula contra un color PLANO. Sobre una foto con
- * textura la misma cifra se lee peor: el ojo pelea contra la variación local,
- * no contra el promedio. Medido, el eyebrow del hero da 4,9:1 —pasa— y aun así
- * cuesta leerlo, porque abajo hay pelaje desenfocado con detalle.
- *
- * La salida NO es meterle un recuadro atrás a cada texto: eso es el mismo
- * plano de color pegado que ya se descartó tres veces. Es un halo pegado a las
- * LETRAS. Sigue la forma de cada glifo, así que sube el contraste local justo
- * donde hace falta y no existe como objeto.
- *
- * Dos capas: una corta y cerrada que define el borde del glifo, y una ancha y
- * difusa que separa el bloque del fondo. Una sola sombra fuerte se ve como
- * sombra —el tell de "texto sobre imagen" mal hecho—; dos capas suaves no se
- * perciben, sólo se nota que se lee mejor.
- *
- * Van separadas por tamaño porque una sombra en px no escala: 1px debajo de un
- * titular de 124px es invisible, y 6px debajo de un texto de 11px es una
- * mancha.
- */
-/* El halo va por token porque depende de la CLAVE de la foto, no del texto.
-   Con la foto oscura era negro: separaba el texto claro del fondo. Con el
-   contraluz, texto oscuro + halo negro = borrón — el halo empuja en la misma
-   dirección que la letra en vez de despegarla del fondo. Ahora es un velo
-   CLARO, del color del cielo, y hace el trabajo donde de verdad hace falta:
-   en los renglones que pisan el horizonte y las siluetas. */
 @utility hero-lift {
   text-shadow: var(--hero-lift-shadow);
 }
@@ -1217,109 +687,26 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
 }
 
-/* Sin capa (`@layer`) a propósito: las reglas sin capa le ganan a las
-   utilidades de Tailwind, que sí están en una. Así esto pisa lo de arriba sin
-   pelear con especificidad. */
 @media (prefers-reduced-motion: reduce) {
-  /* No se apaga la entrada: se le saca el desplazamiento, que es lo que
-     marea. Un fundido no dispara sensibilidad vestibular. */
+
   .rise-in { animation-name: fade-in; animation-duration: 0.4s; }
   .lift-in { animation: none; }
 }
 
-/* ── EL PAPEL SIEMPRE ES CLARO ───────────────────────────────────────────────
-   Sin capa, igual que el bloque de arriba y por el mismo motivo: tiene que
-   ganarle a las utilidades de Tailwind sin pelear especificidad.
-
-   ─── QUÉ PROBLEMA RESUELVE ─────────────────────────────────────────────────
-   Los documentos imprimibles (informe semanal, carnet de trazabilidad) están
-   escritos contra los tokens semánticos. Un productor con el dashboard en
-   modo OSCURO que aprieta Imprimir manda a la hoja `--text: #f0ece4` —crema—
-   sobre papel blanco: sale una hoja en blanco con la tinta gastada en nada.
-
-   La alternativa era escribir `print:text-black` en cada nodo del documento,
-   que es lo que se venía haciendo y que falla por omisión: alcanza con que un
-   componente nuevo se olvide de una clase para que ese renglón desaparezca.
-   Forzando los tokens acá, el tema oscuro deja de existir en el papel y
-   CUALQUIER componente escrito con variables sale bien sin saber nada de esto.
-
-   ─── LOS VALORES ESTÁN DUPLICADOS, A SABIENDAS ─────────────────────────────
-   Son los mismos del tema claro de `:root` (arriba). CSS no permite decirle a
-   `.dark` "volvé a lo que valía en :root" —`revert` opera sobre orígenes de
-   cascada, no sobre reglas— así que la única forma de forzar el tema claro es
-   volver a escribir los valores. Si se cambia la paleta clara, HAY QUE
-   CAMBIARLA ACÁ TAMBIÉN. Es el precio de que el papel no dependa del tema.
-
-   `--verde-rotulo` se recalcula en vez de copiarse porque en claro es un
-   `color-mix` sobre `--green-hover`: copiar el resultado lo desincronizaría de
-   la fórmula del tema. */
-/* El margen inferior reserva el lugar del pie repetido, que va `fixed`. Sin
-   esto el pie se dibuja ENCIMA de la ultima fila del contenido. */
 @page {
   margin: 12mm 10mm 18mm;
 }
 
 @media print {
-  /* ── EL PDF TIENE QUE SER IGUAL A LA VISTA PREVIA ──────────────────────
-     Aca habia un bloque que forzaba la paleta clara sobre `:root` y `.dark`,
-     mas una pila de utilidades `print:` que cambiaban colores y convertian la
-     banda de marca en otra cosa. El resultado era un documento que no se
-     parecia al que el productor veia en pantalla, y lo pidio al reves:
-     "quiero que se vea tal cual lo mostramos en vista previa".
 
-     `print-color-adjust: exact` es lo que hace falta para eso: por defecto el
-     navegador DESCARTA fondos y colores al imprimir, y era justamente por eso
-     que se habia armado la version clara. Con esto imprime lo que se ve.
-
-     Contrapartida honesta: si el productor tiene el tema oscuro, el PDF sale
-     oscuro y gasta tinta. Es lo que pidio, y es su decision. */
   html {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 }
 
-/* ─── EL CIERRE EN TELEFONO ────────────────────────────────────────────────
-   En escritorio (`@media (min-width: 1024px)`, más arriba) el cierre ya está
-   afinado: foto a opacidad 1, blur 3, tinte 0,16 y el recorte al pie. Abajo de
-   eso heredaba los `:root` —foto a 0,25, sin filtro, encuadre al medio— y en un
-   teléfono eso da una lápida negra con una vaca adentro que no se ve.
-
-   El titular es el otro problema, y es el mismo error de unidad que tenía el
-   hero: `text-[2.1rem]` parece 34px y en este proyecto la raíz es 20px, así
-   que son **42**. Con eso "Traé el archivo de la balanza. La carga la hacemos
-   nosotros." rompe en CINCO renglones y el remate se lee como un muro, que es
-   justo lo que el comentario del componente dice que hay que evitar.
-
-   Los valores de abajo los eligió el dueño moviéndolos en vivo, con un panel
-   de sliders que escribía en esta misma media query —o sea que no podía tocar
-   el escritorio ni por accidente—. El panel era un andamio y ya no está; si
-   hay que volver a acomodarlo, está en el historial de git.
-
-   Dos cosas que salieron de mirar y no habrían salido de calcular:
-     · El titular quedó en **24px**, bastante más chico que los 32 que parecían
-       razonables. Con 24 las dos oraciones entran en DOS renglones, uno cada
-       una, que es la estructura que el componente necesita —el pedido primero,
-       la promesa después—; el remate de la página no necesita gritar,
-       necesita terminar.
-
-       Los 24px son el TECHO, no un valor fijo, y esa es la única parte que no
-       eligió el dueño: se eligieron mirando un teléfono de 393px, y medido
-       después, a 360 el titular se iba a tres renglones y a 320 a cuatro —o
-       sea que la estructura de dos frases se perdía justo en los teléfonos
-       más angostos. El `clamp(19.5px, 6.1vw, 24px)` mantiene 24 de 393 para
-       arriba, que es lo que se vio, y baja lo justo abajo de eso: dos
-       renglones de 320 a 430.
-     · La foto sube de 0,25 a **0,55** y el recorte baja al 72%. En 0,25 el
-       teléfono mostraba una lápida negra con una vaca adentro — la foto
-       estaba pero no se veía, que es lo peor de los dos mundos: pesa lo mismo
-       y no aporta nada.
-
-   Las `--c-*` son nuevas; las `--cierre-*` ya existían y acá sólo se pisan
-   para el teléfono. */
 :root {
-  /* Punto medio del velo. Vive en `:root` porque el degradado es inline y se
-     pinta en todos los anchos; el teléfono lo pisa abajo. */
+
   --c-velo: 55%;
 }
 
@@ -1339,36 +726,15 @@ html[data-intro-vista] .intro-telon { display: none; }
   }
 }
 
-/* ── Recorrido guiado abierto ──────────────────────────────────────────────
-   Sin capa, para ganarle a las utilidades. El botón flotante de soporte y el
-   indicador de desarrollo de Next quedaban por encima del velo, brillando al
-   lado del cartel. Mientras dura el recorrido no se muestran. */
 html[data-recorrido] [data-oculto-en-recorrido],
 html[data-recorrido] nextjs-portal {
   visibility: hidden;
 }
 
-/* Dibujando o editando un potrero, el botón de soporte tapaba "Guardar
-   potrero" en el teléfono (los dos abajo a la derecha). `paddocks/page.tsx`
-   pone el atributo mientras dura. */
 html[data-dibujando-potrero] [data-oculto-en-recorrido] {
   visibility: hidden;
 }
 
-/* ── Resumen del admin: esqueletos con brillo y entrada escalonada ──────────
-   Sin capa, como los bloques de arriba: tiene que ganarle a las utilidades.
-
-   `.adm-hueso` es una pieza del esqueleto: el color de base es `--surface-up`
-   y un brillo la cruza de izquierda a derecha. Se anima `background-position`
-   y no un pseudo-elemento con `transform` porque los huesos son chicos y
-   muchos: así no hace falta `position: relative` + `overflow: hidden` en cada
-   uno. El brillo es más claro que el hueso en los dos temas: en el claro va
-   hacia `--surface`, en el oscuro hacia `--text`.
-
-   `.adm-entra` (fundido + subida de 6px) y `.adm-crece` (barra de 0 a su ancho
-   con `scaleX`, nunca `width`, para no reflowear) llevan el retraso por
-   `--adm-retraso`, que se pone inline: es lo único que cambia entre uno y
-   otro. Corren al montar: un refetch no remonta, así que no se repiten. */
 .adm-hueso {
   --adm-brillo: var(--surface);
   background-color: var(--surface-up);
@@ -1412,21 +778,12 @@ html[data-dibujando-potrero] [data-oculto-en-recorrido] {
   to   { transform: none; }
 }
 
-/* Quien pidió menos movimiento ve todo quieto: los datos aparecen y el
-   esqueleto no brilla. */
 @media (prefers-reduced-motion: reduce) {
   .adm-hueso { animation: none; background-image: none; }
   .adm-entra,
   .adm-crece { animation: none; }
 }
 
-/* ── Curva de crecimiento: se construye por pasos ───────────────────────────
-   1) la grilla se traza de izquierda a derecha, una línea tras otra;
-   2) aparecen los números de los ejes, escalonados;
-   3) la línea se dibuja de izquierda a derecha (se recorta y se destapa);
-   4) el área de abajo se llena;
-   5) aparece el punto de hoy con un pulso y su total arriba.
-   Se apoya en las clases que pone recharts. */
 .curva-pulso { opacity: 0; }
 
 .curva-construye .recharts-cartesian-grid-horizontal line {
@@ -1487,8 +844,6 @@ html[data-dibujando-potrero] [data-oculto-en-recorrido] {
   to   { opacity: 0; transform: scale(3.2); }
 }
 
-/* Un bloque que todavía no entró en pantalla (`EnVista`) deja sus animaciones
-   pausadas en el primer cuadro: invisibles hasta que uno llega. */
 [data-visto='no'] *,
 [data-visto='no'] *::before {
   animation-play-state: paused !important;
@@ -1499,15 +854,6 @@ html[data-dibujando-potrero] [data-oculto-en-recorrido] {
   .curva-construye .recharts-area { animation: none !important; }
 }
 
-/* ── El resto del admin: la misma entrada que el Resumen ────────────────────
-   Las listas (Usuarios, Feedback, Sponsors) y las pantallas sin lista
-   (Invitaciones) no saben cuántos hijos van a tener, así que el escalón no va
-   inline como en el Resumen: lo pone el contenedor por `nth-child`. Del décimo
-   en adelante entran juntos — una lista de 200 filas no puede tardar 8 s.
-   Una fila que aparece por un filtro entra sola con su fundido; las que ya
-   estaban conservan su `key` y no se mueven.
-   `--adm-base` corre todo el escalón: una lista que entra debajo de otro
-   control (Usuarios, abajo del selector de vista) arranca después de él. */
 .adm-escalona > * {
   animation: adm-entra 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--adm-base, 0ms) + 360ms);
@@ -1521,19 +867,13 @@ html[data-dibujando-potrero] [data-oculto-en-recorrido] {
 .adm-escalona > :nth-child(7) { animation-delay: calc(var(--adm-base, 0ms) + 240ms); }
 .adm-escalona > :nth-child(8) { animation-delay: calc(var(--adm-base, 0ms) + 280ms); }
 .adm-escalona > :nth-child(9) { animation-delay: calc(var(--adm-base, 0ms) + 320ms); }
-/* Un modal colgado del contenedor (el formulario de Sponsors) abre cuando se lo
-   pide, no con el escalón de la pantalla. */
+
 .adm-escalona > .fixed { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .adm-escalona > * { animation: none; }
 }
 
-/* ─── RUMEN IA ────────────────────────────────────────────────────────────
-   El chat de entrada. El isotipo flota, el halo respira, los circuitos de la
-   vaca laten y una órbita gira alrededor; cuando piensa, todo va más rápido.
-   Fondo: grilla tenue con una luz verde que se mueve despacio. Todo con
-   transform/opacity (sin layout) y apagado con prefers-reduced-motion. */
 @keyframes ria-flota {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -1597,13 +937,6 @@ html[data-dibujando-potrero] [data-oculto-en-recorrido] {
   .ria-flota, .ria-halo, .ria-orbita, .ria-orbita-lenta, .ria-circuitos, .ria-luz, .ria-entra, .ria-punto, .ria-marca { animation: none; }
 }
 
-/* ── Vida (rediseño 20/10: «darle vida; que el uso sea para gente que no
-   quiere leer ni escribir») ───────────────────────────────────────────────
-   Tres gestos chicos y siempre iguales, para que se entienda sin leer:
-   - lo que se toca se hunde un poco (`rumen-tocable`);
-   - lo que te invita a hablar late (`rumen-latido`);
-   - cada pantalla entra subiendo apenas (`rumen-entra`).
-   Los títulos van con la tipografía de la marca. */
 h1, h2 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
@@ -1626,18 +959,11 @@ h1, h2 {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-/* `backwards`, no `both`: si el transform queda puesto al terminar, todo lo
-   `fixed` de adentro (la barra de acciones de Hacienda) se pega al final del
-   contenido en vez de al borde de la ventana. */
+
 .rumen-entra {
   animation: rumen-entra 0.28s ease-out backwards;
 }
-/* Después del «Abriendo tu panel…», los bloques de la pantalla entran de a
-   uno, de derecha a izquierda, con 200 ms entre cada uno; adentro de cada
-   bloque, las tarjetas de una grilla también de a una (80 ms). Arranca recién
-   cuando llegaron los datos (`data-listo`, lo pone el layout): si no, se
-   animaban cajas vacías y después todo aparecía de golpe (owner 23/10).
-   `backwards` por lo mismo que arriba: al terminar no queda transform. */
+
 @keyframes rumen-cascada {
   from { opacity: 0; transform: translateX(56px) scale(0.985); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
@@ -1648,9 +974,7 @@ h1, h2 {
   animation: rumen-cascada 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--bloque, 0) * 200ms + var(--celda, 0) * 80ms);
 }
-/* Lo que se abre o se suma con un toque (el formulario de un producto, una
-   foto elegida) aparece ya: con la cascada, una celda nueva de una `.grid`
-   esperaba hasta un segundo y medio invisible. */
+
 .rumen-cascada .rumen-sin-cascada,
 .rumen-cascada .rumen-sin-cascada * {
   animation: none !important;
@@ -1666,12 +990,7 @@ h1, h2 {
 .rumen-cascada > * > * .grid > :nth-child(3) { --celda: 2; }
 .rumen-cascada > * > * .grid > :nth-child(4) { --celda: 3; }
 .rumen-cascada > * > * .grid > :nth-child(n + 5) { --celda: 4; }
-/* Tercer nivel, los átomos: adentro de cada bloque y de cada tarjeta, las
-   filas de una tabla, los ítems de una lista y los renglones apilados entran
-   también de a uno (50 ms), con un movimiento más corto y sin desenfoque
-   (owner 23/10: «cascada en jerarquía y en elementos»). Sólo mientras la
-   pantalla entra (`data-entrando`, lo saca el layout a los 3 s): una fila que
-   aparece después —un filtro, un mensaje nuevo— no espera su turno. */
+
 @keyframes rumen-cascada-atomo {
   from { opacity: 0; transform: translateX(20px); }
   to { opacity: 1; transform: none; }
@@ -1689,8 +1008,7 @@ h1, h2 {
 .rumen-cascada > * > * :is(li, tbody > tr, [class*='space-y-'] > *):nth-child(6) { --atomo: 5; }
 .rumen-cascada > * > * :is(li, tbody > tr, [class*='space-y-'] > *):nth-child(7) { --atomo: 6; }
 .rumen-cascada > * > * :is(li, tbody > tr, [class*='space-y-'] > *):nth-child(n + 8) { --atomo: 7; }
-/* Lo mismo para una pieza suelta (la entrada de Rumen IA): `--bloque` en el
-   estilo y, si es una de varias hermanas (palabra, píldora), `--celda`. */
+
 .rumen-cascada-item {
   animation: rumen-cascada 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--bloque, 0) * 200ms + var(--celda, 0) * 90ms);
@@ -1702,7 +1020,7 @@ h1, h2 {
   .rumen-cascada[data-listo] > * > *,
   .rumen-cascada[data-listo] > * > * .grid > * { animation: none; }
 }
-/* Las barras de los gráficos crecen desde la izquierda al aparecer. */
+
 @keyframes rumen-crece {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -1716,11 +1034,6 @@ h1, h2 {
   .rumen-latido, .rumen-entra, .rumen-crece { animation: none; }
 }
 
-/* ── TÍTULOS DE PANTALLA, TODOS IGUALES (rediseño 20/10) ────────────────────
-   Había once formas de escribir el h1 de una pantalla (text-lg, text-xl,
-   semibold, bold…). Esta regla, sin capa, les gana a todas: el título de cada
-   pantalla del panel sale grande y con la tipografía de la marca. Lo que tiene
-   que ser distinto (el número del pasaporte) lleva `rumen-h1-libre`. */
 .rumen-panel h1:not(.rumen-h1-libre) {
   font-family: var(--font-display);
   font-size: 28px;
@@ -1735,9 +1048,6 @@ h1, h2 {
   .rumen-panel h1:not(.rumen-h1-libre) { font-size: 22px; }
 }
 
-/* ── CONFIRMACIONES CON LA MARCA ─────────────────────────────────────────────
-   Un «Listo» de verdad: borde verde a la izquierda y el tilde que salta. El
-   error, en rojo. Pensado para quien no lee: el color y el gesto dicen si salió. */
 [data-sonner-toast].rumen-toast-ok { border-left: 5px solid var(--green) !important; }
 [data-sonner-toast].rumen-toast-error { border-left: 5px solid var(--red) !important; }
 [data-sonner-toast].rumen-toast-ok [data-icon] { color: var(--green); animation: rumen-tilde 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -1750,10 +1060,6 @@ h1, h2 {
   [data-sonner-toast].rumen-toast-ok [data-icon] { animation: none; }
 }
 
-/* ─── «Mis estadísticas» (owner, 04/11: «brandearlo mejor… como Rumen IA pero
-   no igual»; la primera versión, cuadriculada, «parece Excel de 2008»). Verde
-   claro y luminoso (owner: «usá verde»); Rumen IA es tinta oscura. La línea del ejemplo se
-   dibuja sola y el último punto late: dice «gráfico» antes de leer nada. */
 .est-linea {
   stroke-dasharray: 420;
   stroke-dashoffset: 420;
@@ -1779,17 +1085,9 @@ h1, h2 {
   .est-latido { animation: none; }
 }
 
-/* ── Landing /guias ───────────────────────────────────────────────────────
-   Vidrio líquido: superficie apenas tintada, desenfoque de lo que pasa por
-   detrás, y dos luces que lo hacen leer como vidrio y no como una caja con
-   borde: un filo brillante arriba (la luz pega en el canto) y un reflejo
-   difuso en la esquina superior. El borde es un degradé por máscara, más
-   claro arriba que abajo, como un canto real. */
-/* En `@layer components` para que las utilidades (`fixed`, `absolute`) le ganen al `position: relative`. */
 @layer components {
 .vidrio {
-  /* Sin `position`: cada uso pone `relative` o `fixed`, y el ::before se
-     apoya en cualquiera de los dos. */
+
   isolation: isolate;
   background:
     linear-gradient(180deg, rgb(238 243 234 / 0.085), rgb(238 243 234 / 0.025) 55%),
@@ -1824,7 +1122,6 @@ h1, h2 {
 }
 }
 
-/* Reflejo sobre la tapa: franja de luz en diagonal. */
 .tapa-brillo::after {
   content: '';
   position: absolute;
@@ -1834,8 +1131,6 @@ h1, h2 {
   pointer-events: none;
 }
 
-/* Botones de compra: vidrio líquido. Un brillo fijo arriba (el borde que
-   agarra la luz) y un destello que cruza el botón cada pocos segundos. */
 .destello { position: relative; overflow: hidden; isolation: isolate; }
 .destello::before {
   content: '';
@@ -1866,13 +1161,9 @@ h1, h2 {
   .destello::after { animation: none; opacity: 0; }
 }
 
-/* Carrusel del teléfono: sin barra de scroll, como apple.com. */
 .carrusel { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .carrusel::-webkit-scrollbar { display: none; }
 
-/* Cambio de tema con círculo (ver `theme-toggle.tsx`). Sin el fundido por
-   defecto del navegador, con el tema nuevo arriba, y sin transiciones de
-   color mientras corre: si no, cada elemento anima por su lado. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -1883,11 +1174,6 @@ h1, h2 {
 html.theme-transitioning * {
   transition: none !important;
 }
-
-/* ─── Cristal (vidrio líquido del login y del header) ─────────────────────────────────────────────────────────
-   Tarjeta del login y header de la landing. Blanco esmerilado en claro, verde
-   noche en oscuro. Redefine adentro los tokens que ya usan los componentes
-   (`--text`, `--surface`, `--border`…) para no reestilar cada uno. */
 
 .cristal {
   --surface: rgb(255 255 255 / 0.55);
@@ -1929,8 +1215,7 @@ html.theme-transitioning * {
     inset 0 -1px 0 rgb(255 255 255 / 0.05),
     0 40px 90px -24px rgb(0 0 0 / 0.7);
 }
-/* Canto líquido: un borde de 1 px que cambia de luz a lo largo del contorno,
-   como el filo de un vidrio grueso. */
+
 .cristal-canto {
   padding: 1px;
   background: conic-gradient(from 210deg at 50% 50%,
@@ -1942,10 +1227,7 @@ html.theme-transitioning * {
   mask-composite: exclude;
 }
 .dark .cristal-canto { opacity: 0.45; }
-/* Header de la landing: OPACO y del MISMO verde en los dos temas (owner,
-   20/11): la isla flota sobre texto y fotos, y transparente se leía lo de
-   abajo. El verde (#2c6b47) se despega tanto del crema como del verde noche;
-   crema sobre ese verde da ~5,7:1. Los tokens pasan a los de fondo oscuro. */
+
 .cristal.cristal-verde {
   --text: var(--on-ink);
   --text-2: var(--on-ink-2);
@@ -1954,7 +1236,7 @@ html.theme-transitioning * {
   --surface-up: rgb(255 255 255 / 0.14);
   --border: rgb(255 255 255 / 0.18);
   --green: var(--on-ink-green);
-  /* El botón principal: pastilla crema. Verde sobre verde se perdía. */
+
   --cta-bg: var(--on-ink);
   --cta-hover: #ffffff;
   --cta-texto: #0f2a1d;
@@ -1967,9 +1249,7 @@ html.theme-transitioning * {
     0 20px 50px -20px rgb(8 17 12 / 0.6);
 }
 .dark .cristal-verde .cristal-canto { opacity: 0.6; }
-/* Tarjeta del login: SÓLIDA (owner, 20/11) — sobre la foto, el vidrio dejaba
-   ver las vacas detrás del formulario. Claro: crema casi blanco. Oscuro: verde
-   noche, el mismo `--ink` de la app. */
+
 .cristal.cristal-solido {
   background: linear-gradient(155deg, #ffffff, #f6f2e8);
   backdrop-filter: none;
@@ -1979,10 +1259,6 @@ html.theme-transitioning * {
   background: linear-gradient(155deg, #1a3a2a, #11291d 45%, #0e2318);
 }
 
-/* ── Pestañas de sección en vidrio (owner, 21/11) ──────────────────────────
-   Una pista de vidrio y una gota que se desliza a la pestaña activa
-   (framer-motion `layoutId` en seccion-tabs.tsx). La gota lleva un brillo
-   arriba (::before) y un reflejo que cruza cuando llega (::after). */
 .rumen-vidrio-pista {
   background: color-mix(in oklab, var(--surface-up) 70%, transparent);
   border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
@@ -2010,7 +1286,7 @@ html.theme-transitioning * {
   animation: rumen-reflejo 0.8s ease-out 0.05s both;
   pointer-events: none;
 }
-/* Gota de vidrio del menú lateral (sobre el verde noche, en los dos temas). */
+
 .rumen-vidrio-menu {
   background: linear-gradient(180deg, color-mix(in oklab, var(--on-ink) 26%, transparent) 0%, color-mix(in oklab, var(--on-ink) 13%, transparent) 100%);
   border: 1px solid color-mix(in oklab, var(--on-ink) 28%, transparent);
@@ -2044,5 +1320,4 @@ html.theme-transitioning * {
 @media (prefers-reduced-motion: reduce) {
   .rumen-vidrio-gota::after { animation: none; display: none; }
 }
-
 

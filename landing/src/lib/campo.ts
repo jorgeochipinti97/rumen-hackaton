@@ -1,6 +1,3 @@
-// Campo simulado sobre los potreros reales de San Alfonso (La Cara Negra).
-// Los animales, las bolsas y las lecturas son simulados: todo es función del
-// tiempo y de una semilla fija, así el mapa y los paneles muestran lo mismo.
 import { SAN_ALFONSO } from "./san-alfonso";
 
 type Anillo = number[][];
@@ -64,8 +61,6 @@ function puntoAdentro(p: Potrero, r: () => number): [number, number] {
 
 const RAZAS: Animal["raza"][] = ["Angus negro", "Angus negro", "Angus negro", "Angus colorado", "Hereford"];
 
-// Dónde está la hacienda con caravana: potrero 7 tiene el rodeo de cría (es el
-// único con animales cargados en Rumen), Toros los toros, y la recría en los verdeos.
 const GRUPOS: { potrero: string; cuantos: number; categoria: (i: number) => Animal["categoria"]; kg: [number, number] }[] = [
   { potrero: "7", cuantos: 46, categoria: () => "Vaca", kg: [395, 480] },
   { potrero: "Toros", cuantos: 6, categoria: () => "Toro", kg: [680, 790] },
@@ -97,7 +92,6 @@ function armarRodeo(): Animal[] {
       });
     }
   }
-  // El kit con metano trae 5 medidores: van en vacas del 7.
   [2, 9, 17, 25, 33].forEach((i) => (animales[i].metano = true));
   return animales;
 }
@@ -105,11 +99,10 @@ function armarRodeo(): Animal[] {
 export const ANIMALES = armarRodeo();
 export const VACA_ALERTA = ANIMALES[12].caravana;
 
-// Cuatro bolsas en el 14, paralelas, de unos 60 m.
 function armarBolsas(): Bolsa[] {
   const [lon, lat] = centro(potrero("14"));
-  const largo = 0.00066; // ~60 m de longitud a esta latitud
-  const sep = 0.00018; // ~20 m entre bolsas
+  const largo = 0.00066;
+  const sep = 0.00018;
   const datos: [Bolsa["grano"], number][] = [["Soja", 198], ["Soja", 204], ["Maíz", 187], ["Maíz", 191]];
   return datos.map(([grano, toneladas], i) => {
     const y = lat + (i - 1.5) * sep;
@@ -122,7 +115,6 @@ export const BOLSA_ALERTA = "Bolsa 3";
 
 const ruido = (t: number, fase: number) => Math.sin(t * 0.7 + fase) * 0.5 + Math.sin(t * 1.9 + fase * 2.3) * 0.5;
 
-/** Posición del animal: deambula unos 25 m alrededor de su lugar. */
 export function posicion(a: Animal, t: number, alerta: boolean): [number, number] {
   if (alerta && a.caravana === VACA_ALERTA) return [a.lon, a.lat];
   const ang = t * a.vel + a.fase;
@@ -151,7 +143,6 @@ export function lecturaBolsa(b: Bolsa, t: number, alerta: boolean) {
     co2,
     humedad: mala ? 74 + ruido(t, fase) : 61 + ruido(t, fase) * 1.5,
     temperatura: mala ? 31 + ruido(t, fase) * 0.4 : 19.5 + ruido(t, fase) * 0.8,
-    // INTA: CO2 por encima de ~4-5 % indica actividad biológica en la bolsa.
     estado: co2 > 4 ? ("alerta" as const) : ("ok" as const),
   };
 }

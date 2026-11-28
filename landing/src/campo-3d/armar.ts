@@ -3,11 +3,6 @@ import { ideVisible } from '@/lib/animal-ids';
 import type { FichaPotrero } from './campo-escena';
 import { marcaDe, modeloDe, pelajeDe, tamanoDe, type AnimalDelCampo } from './clasificar';
 
-/**
- * Los datos de la escena, armados igual para la pantalla y para el render que
- * el bot manda por WhatsApp (`/render/campo-3d`): si uno cambia, cambian los dos.
- */
-
 export interface PotreroParaEscena {
   id: number;
   name: string;
@@ -22,7 +17,6 @@ export interface PotreroParaEscena {
   daysOccupied?: number | null;
 }
 
-/** La forma del campo (perímetro y potreros dibujados) y la ficha de cada potrero. */
 export function formaDelCampo(perimetro: GeoJSON.Feature | Record<string, unknown> | null | undefined, potreros: PotreroParaEscena[]) {
   const dibujados = potreros.filter((p) => p.isActive && p.geoJson);
   const forma: DatosCampo = {
@@ -31,7 +25,7 @@ export function formaDelCampo(perimetro: GeoJSON.Feature | Record<string, unknow
   };
   const fichas = new Map<number, FichaPotrero>(
     dibujados.map((p) => {
-      const ha = Number(p.hectares); // los Decimal llegan como texto
+      const ha = Number(p.hectares);
       return [
         p.id,
         {
@@ -39,7 +33,6 @@ export function formaDelCampo(perimetro: GeoJSON.Feature | Record<string, unknow
           nombre: p.name.trim(),
           hectareas: p.hectares !== null && Number.isFinite(ha) && ha > 0 ? ha : null,
           recurso: p.forageType,
-          // Los animales que hay adentro, no el contador que se ajusta a mano.
           cabezas: p.animalesAdentro ?? p.animalCount,
           categorias: (p.categorias ?? []).map((c) => ({ nombre: c.categoria ?? 'Sin categoría', cabezas: c.cabezas })),
           dias: p.daysOccupied ?? null,
@@ -50,17 +43,15 @@ export function formaDelCampo(perimetro: GeoJSON.Feature | Record<string, unknow
   return { forma, clave: JSON.stringify(forma), fichas };
 }
 
-/** La hacienda para el mapa: sin las madres fantasma `GEN-` y sin los que no tienen potrero. */
 export function rodeoDe<T extends AnimalDelCampo>(animales: T[], hoy: number) {
   const lista = animales.filter((a) => !a.electronicId.startsWith('GEN-'));
   const rodeo: AnimalEscena[] = [];
   for (const a of lista) {
-    if (a.currentPaddockId === null) continue; // sin potrero asignado no hay dónde ponerlo
+    if (a.currentPaddockId === null) continue;
     const modelo = modeloDe(a.senasaCategory);
     rodeo.push({
       id: a.id, potreroId: a.currentPaddockId, modelo, color: pelajeDe(a.breed), marca: marcaDe(a.breed), madreId: a.motherId ?? null,
       tam: tamanoDe(modelo, a.senasaCategory, a.birthDate, hoy),
-      // Lo que se lee arriba del animal: su número, o el final de la caravana si no tiene.
       rotulo: a.visualId?.trim() || (ideVisible(a.electronicId) ? `…${ideVisible(a.electronicId)!.slice(-4)}` : ''),
     });
   }

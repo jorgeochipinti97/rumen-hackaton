@@ -1,6 +1,5 @@
-// u-blox MAX-M10S (GNSS), chip a medida para Velxio: manda $GPGGA y $GPRMC por UART a 9600 baudios, 1 vez por segundo.
-// La posición sale de los controles lat/lon y da una vuelta lenta (~200 m), como una vaca pastando.
-// La hora NMEA cuenta desde el arranque: el firmware toma la hora real de la red.
+
+
 #include "velxio-chip.h"
 #include <math.h>
 #include <stdint.h>
@@ -12,10 +11,10 @@ typedef struct {
   vx_uart uart;
   vx_attr lat, lon;
   vx_timer tick;
-  uint32_t n;  // segundos desde el arranque (un tick por segundo)
+  uint32_t n;
 } chip_t;
 
-static void dm(char *o, double v, int width) {  // grados decimales -> (d)ddmm.mmmm
+static void dm(char *o, double v, int width) {
   v = fabs(v);
   int d = (int)v;
   sprintf(o, width == 2 ? "%02d%07.4f" : "%03d%07.4f", d, (v - d) * 60.0);
@@ -31,7 +30,7 @@ static void sentence(chip_t *c, const char *body) {
 
 static void on_tick(void *u) {
   chip_t *c = u;
-  double t = (double)c->n++;  // ponytail: contador propio; el reloj del simulador no avanza en el runtime del ESP32
+  double t = (double)c->n++;
   double lat = vx_attr_read(c->lat) + 0.0009 * sin(t / 600.0);
   double lon = vx_attr_read(c->lon) + 0.0009 * cos(t / 600.0);
   int s = (int)t;
@@ -45,7 +44,7 @@ static void on_tick(void *u) {
   sentence(c, body);
 }
 
-static void on_rx(void *u, uint8_t b) { (void)u; (void)b; }  // comandos UBX: ignorados
+static void on_rx(void *u, uint8_t b) { (void)u; (void)b; }
 static void on_tx_done(void *u) { (void)u; }
 
 void chip_setup(void) {

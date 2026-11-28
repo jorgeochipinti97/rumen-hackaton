@@ -1,12 +1,6 @@
 import { cn } from '@/lib/utils';
 import { ISO_RUMEN } from './iso-rumen-trazos';
 
-/**
- * El isotipo de Rumen vivo, para RUMEN IA: la vaca flota, el halo respira,
- * los circuitos laten y dos órbitas giran. `pensando` acelera todo mientras
- * contesta. El aro y los circuitos van en el verde de la marca; la vaca, en el
- * color del texto (oscura en claro, crema en oscuro).
- */
 export function IsoRumen({
   tamano = 140,
   pensando = false,
@@ -15,7 +9,6 @@ export function IsoRumen({
 }: {
   tamano?: number;
   pensando?: boolean;
-  /** Sin halo ni órbitas: el avatar chico de cada respuesta. */
   quieto?: boolean;
   className?: string;
 }) {

@@ -1,8 +1,5 @@
 import postgres from "postgres";
 
-// Los formularios van a una Postgres con DATABASE_URL (la del docker-compose,
-// u otra). La tabla se crea sola la primera vez. SSL sólo si la URL lo pide
-// (`?sslmode=require`): la base del compose va por la red interna, sin SSL.
 const URL_DB = process.env.DATABASE_URL;
 const sql = URL_DB ? postgres(URL_DB, { max: 3, ssl: /sslmode=require/.test(URL_DB) ? "require" : false }) : null;
 let tablaLista = false;
@@ -12,7 +9,6 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return Response.json({ error: "No llegó el formulario." }, { status: 400 });
-  // Campo trampa: los bots lo completan, las personas no lo ven.
   if (body.web) return Response.json({ ok: true });
 
   const txt = (k: string, max: number) => String(body[k] ?? "").trim().slice(0, max);
@@ -52,11 +48,6 @@ export async function POST(req: Request) {
   return Response.json({ ok: true });
 }
 
-/**
- * Lista los formularios recibidos, sólo con la clave de ADMIN_KEY en el
- * encabezado `x-clave`. Sin ADMIN_KEY configurada no responde nada: así nunca
- * queda abierta por accidente.
- */
 export async function GET(req: Request) {
   const clave = process.env.ADMIN_KEY;
   if (!clave || clave.length < 24 || req.headers.get("x-clave") !== clave) return new Response(null, { status: 404 });

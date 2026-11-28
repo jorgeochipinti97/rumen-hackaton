@@ -1,4 +1,3 @@
-# Landing Rumen TAC. Los NEXT_PUBLIC_* se meten en el código al compilar: van como build args.
 FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable
@@ -16,5 +15,4 @@ RUN corepack enable
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app ./
 EXPOSE 6969
-# 0.0.0.0 y no 127.0.0.1: si no, el proxy del servidor no la alcanza.
 CMD ["pnpm", "next", "start", "-H", "0.0.0.0", "-p", "6969"]

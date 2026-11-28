@@ -2,13 +2,8 @@ import { enCastellano, RESULTADOS_DE_TACTO, SEXO_DE_CRIA } from '@/lib/etiquetas
 import type { ActivityItem } from '@/types/api.types';
 
 const numero = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
-/** Los Decimal de la API llegan como texto: se pasan a número antes de mostrarlos. */
 const kilos = (v: unknown) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : `${numero.format(Number(v))} kg`);
 
-/**
- * Lo que pasó en un evento, en una línea. Sólo junta lo que la API ya trae, con
- * las mismas traducciones que el resto de la app (un tacto no sale «PREGNANT»).
- */
 export function detalleDeEvento(e: ActivityItem): string {
   const partes: (string | null | undefined)[] = [];
   if (e.type === 'MOVEMENT') partes.push(e.paddockName ? `${e.paddockFrom ? `de ${e.paddockFrom} ` : ''}a ${e.paddockName}` : null);

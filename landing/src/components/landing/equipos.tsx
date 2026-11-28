@@ -3,7 +3,6 @@ import { SectionLabel } from "@/components/landing/landing-ui";
 import { Reveal } from "@/components/landing/reveal";
 import { Producto3D, type Producto } from "@/components/landing/producto-3d";
 
-// Qué mide cada equipo: hardware/README.md. Sin precios: la landing es para pedir información.
 const EQUIPOS: Producto[] = [
   {
     equipo: "caravana",
@@ -78,7 +77,6 @@ export function Equipos() {
   return (
     <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-5 sm:pb-28 sm:pt-20 lg:pb-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
-        {/* En el teléfono esto asoma debajo del 3D: la flecha dice que se sigue bajando por acá. */}
         <a href="#equipos" aria-hidden="true" tabIndex={-1} className="mx-auto mb-3 flex h-6 w-10 items-center justify-center text-[var(--text-3)] sm:hidden">
           <svg viewBox="0 0 24 24" className="h-5 w-5 animate-bounce" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
         </a>

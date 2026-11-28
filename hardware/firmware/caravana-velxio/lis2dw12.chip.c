@@ -1,7 +1,5 @@
-// ST LIS2DW12 (acelerómetro 3 ejes), chip a medida para Velxio. I2C 0x19.
-// Registros con puntero y auto-incremento: WHO_AM_I (0x0F) = 0x44, CTRL1..CTRL7 (0x20..0x26) se guardan,
-// OUT_X_L..OUT_Z_H (0x28..0x2D) salen de los controles ax/ay/az en g (±2 g: 1 g = 16384, alineado a la izquierda).
-// Vaca quieta: az = 1. Moverla: subir ax.
+
+
 #include "velxio-chip.h"
 #include <stdint.h>
 #include <stdlib.h>
@@ -11,10 +9,9 @@ typedef struct {
   vx_pin ain;
   uint8_t reg[0x40];
   uint8_t ptr;
-  bool first;  // primer byte escrito = puntero de registro
+  bool first;
 } chip_t;
 
-// Perilla: un potenciómetro en AIN (0-3,3 V) mueve el valor en vivo; sin cable, vale el atributo.
 static double perilla(vx_pin ain, vx_attr a, double lo, double hi) {
   if (!vx_pin_wired(ain)) return vx_attr_read(a);
   double v = vx_pin_read_analog(ain) / 3.3;
@@ -24,15 +21,14 @@ static double perilla(vx_pin ain, vx_attr a, double lo, double hi) {
 static void sample(chip_t *c) {
   vx_attr a[3] = {c->ax, c->ay, c->az};
   for (int i = 0; i < 3; i++) {
-    double g = i == 0 ? perilla(c->ain, c->ax, 0, 2) : vx_attr_read(a[i]);  // perilla mueve ax
+    double g = i == 0 ? perilla(c->ain, c->ax, 0, 2) : vx_attr_read(a[i]);
     g = g > 1.99 ? 1.99 : g < -2 ? -2 : g;
     int16_t raw = (int16_t)(g * 16384.0);
     c->reg[0x28 + 2 * i] = raw & 0xFF;
     c->reg[0x29 + 2 * i] = (uint16_t)raw >> 8;
   }
-  c->reg[0x27] = 0x01;  // STATUS: DRDY
+  c->reg[0x27] = 0x01;
 }
-
 
 static bool on_connect(void *u, uint8_t addr, bool read) {
   chip_t *c = u;
