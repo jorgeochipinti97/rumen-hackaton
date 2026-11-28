@@ -19,6 +19,18 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 - El precio de venta es el costo de fábrica más un 6 % de ganancia. El costo de fábrica no incluye importación ni envío.
 - Aparte, una sola vez: molde de inyección, USD 3.000 a 10.000 (**estimado**).
 
+## En kilos de novillo
+
+Novillo en el Mercado Agroganadero de Cañuelas: $ 4.061 por kilo vivo, promedio de la rueda del 27/11/2026 ([RuralNet](https://ruralnet.com.ar/mercado-ganadero-27-noviembre-2026-precios/)). Dólar Banco Nación, venta: $ 1.625 ([La Nación](https://www.lanacion.com.ar/economia/dolar/dolar-hoy-y-dolar-blue-en-vivo-a-cuanto-cotiza-el-oficial-y-cual-es-el-precio-del-paralelo-este-nid27112026/)). Un kilo de novillo equivale a USD 2,50.
+
+| | USD | Kilos de novillo |
+|---|---|---|
+| Caravana | 64 | 26 |
+| Sonda | 127 | 51 |
+| Antena | 318 | 127 |
+| Kit hacienda | 958 | 383 |
+| Kit grano | 699 | 280 |
+
 ## Kits
 
 | Kit | Qué trae | Costo de fábrica | Precio de venta |
