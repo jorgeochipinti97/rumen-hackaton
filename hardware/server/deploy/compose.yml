@@ -2,7 +2,7 @@
 # Only the server is published, on localhost (4269 sonda, 4270 caravana), for cloudflared. Renode's monitor (port 1234)
 # can run arbitrary Python, so it stays on the internal compose network.
 #
-#   ./renode/      Renode portable  (builds.renode.io/renode-latest.linux-portable-dotnet.tar.gz)
+#   ./renode/      Renode portable  (github.com/renode/renode/releases v1.17.1+, linux-portable (>= 1.17 needed: nRF TWI SUSPEND))
 #   ./sim/         zephyr.elf (CI release caravana-fw) + caravana-id.bin (provision.py)
 #   .env           DATABASE_URL=..., WOKWI_URL=...
 name: aleph-demo
@@ -15,7 +15,7 @@ services:
     environment:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
     command: >
-      /renode/renode --disable-xwt --console --port 1234
+      /renode/renode --disable-xwt --port 1234
       -e "$$elf=@/sim/zephyr.elf; $$id=@/sim/caravana-id.bin; include @caravana.resc"
     volumes:
       - ./renode:/renode:ro

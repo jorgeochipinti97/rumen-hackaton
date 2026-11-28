@@ -205,8 +205,8 @@ def renode_console():
 
 
 CMDS = {  # whitelisted: the page can only do these
-    "mover": ["sysbus.twi0.accel DefaultAccelerationX 1.2"],
-    "quieta": ["sysbus.twi0.accel DefaultAccelerationX 0"],
+    "mover": ["sysbus.twi0.accel AccelerationX 1.2", "sysbus.twi0.accel DefaultAccelerationX 1.2"],
+    "quieta": ["sysbus.twi0.accel AccelerationX 0", "sysbus.twi0.accel DefaultAccelerationX 0"],
     "fiebre": ["sysbus.twi0.temp Temperature 40.6"],
     "normal": ["sysbus.twi0.temp Temperature 38.5"],
 }
