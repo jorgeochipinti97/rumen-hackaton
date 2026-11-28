@@ -1,0 +1,43 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+
+export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo";
+export type Cotizacion = {
+  cuit: string; productor: string; destino: string;
+  hacienda: { pesos: number; kg: number }; kit: { usd: number; pesos: number; kg: number };
+  total: { pesos: number; usd: number; kg: number };
+  garantia: { que: string; pesos: number; kg: number; cobertura: number };
+  plazo: number; pago: string; novillo: number; dolar: number; fecha: string;
+  verificacion: { fuente: string; estado: "ok" | "alerta"; texto: string }[];
+  huella: string; sello: { ok: boolean; recibo: string | null; texto: string };
+};
+export type Pedido = {
+  id: number; cuit: string; productor: string; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
+  cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; cuotaKg: number; totalKg: number } | null;
+  eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
+};
+export type Animal = { numero: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local" | "muestra"; firma: boolean };
+export type Garantia = { animales: Animal[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
+
+async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
+  const r = await fetch(`${API}${ruta}`, cuerpo === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+  const texto = await r.text();
+  const j = texto ? JSON.parse(texto) : null;
+  if (!r.ok) throw new Error(Array.isArray(j?.message) ? j.message.join(". ") : (j?.message ?? "No se pudo completar"));
+  return j as T;
+}
+
+export const usePedido = () => useQuery({ queryKey: ["pedido"], queryFn: () => pedir<Pedido | null>("/pedidos/actual"), refetchInterval: 2000 });
+export const useGarantia = (cantidad: number, activo: boolean) =>
+  useQuery({ queryKey: ["garantia", cantidad], queryFn: () => pedir<Garantia>(`/garantia?cantidad=${cantidad}`), refetchInterval: 3000, enabled: activo });
+
+/** Una acción sobre el pedido: manda el POST y refresca el estado. */
+export function useAccion<T = void>(ruta: (v: T) => string, cuerpo: (v: T) => unknown = () => ({})) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: T) => pedir(ruta(v), cuerpo(v)), onSuccess: () => qc.invalidateQueries() });
+}
+
+export const nf = (n: number, d = 0) => n.toLocaleString("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+export const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });

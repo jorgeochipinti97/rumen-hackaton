@@ -6,8 +6,28 @@ Proyecto para el Aleph Hackathon Rosario (28/11/2026), track Finanzas.
 
 Le llevamos a quien presta, banco o privado, un productor ya calificado, y le mostramos su garantía (hacienda y grano) todos los días.
 
+- Aplicación: `apps/api` (NestJS + Prisma + Postgres) y `apps/web` (Next.js)
 - Hardware: `hardware/`
 - Pitch: `pitch/pitch.pdf`
+
+## Correr la aplicación
+
+```bash
+pnpm install
+docker compose up -d db
+cp apps/api/.env.example apps/api/.env
+pnpm --filter api db:push
+pnpm dev:api   # http://localhost:4000/api
+pnpm dev:web   # http://localhost:3000
+```
+
+Tres roles, uno por pestaña (o `?rol=productor`, `?rol=tac`, `?rol=presta`):
+
+1. **Productor:** pide el crédito para comprar vientres, con su CUIT.
+2. **Rumen TAC:** consulta la central de deudores del Banco Central, arma la cotización en kilos de novillo y la sella en Blockchain Federal Argentina.
+3. **Quien presta:** aprueba con tasa y plazo, y ve la garantía: cada animal con su caravana, sobre el mapa, con avisos.
+
+En la garantía, la primera caravana lee el firmware simulado (lecturas firmadas); las demás son lecturas de muestra y salen marcadas así.
 
 ## Qué venía de antes
 

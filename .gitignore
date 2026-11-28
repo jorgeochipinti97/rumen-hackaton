@@ -10,3 +10,6 @@ __pycache__/
 TASKS.md
 SESSION.md
 .DS_Store
+dist/
+.next/
+*.tsbuildinfo

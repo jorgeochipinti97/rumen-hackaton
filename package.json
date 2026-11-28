@@ -1,0 +1,10 @@
+{
+  "name": "rumen-tac",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "db": "docker compose up -d db",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev"
+  }
+}

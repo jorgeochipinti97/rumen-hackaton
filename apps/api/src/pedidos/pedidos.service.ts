@@ -1,0 +1,96 @@
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { PrismaService } from '../prisma.service';
+import { BcraService } from '../integraciones/bcra.service';
+import { BfaService } from '../integraciones/bfa.service';
+import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, aKilos } from '../mercado';
+import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
+
+const conEventos = { eventos: { orderBy: { ts: 'asc' as const } } };
+
+@Injectable()
+export class PedidosService {
+  constructor(private db: PrismaService, private bcra: BcraService, private bfa: BfaService) {}
+
+  /** El pedido en curso: el último que se cargó. */
+  actual() {
+    return this.db.pedido.findFirst({ orderBy: { id: 'desc' }, include: conEventos });
+  }
+
+  async crear(dto: CrearPedidoDto) {
+    return this.db.pedido.create({
+      data: {
+        ...dto,
+        kit: dto.kit ?? true,
+        productor: `CUIT ${dto.cuit}`,
+        eventos: { create: { paso: 'pedido', quien: 'Productor', texto: `Pidió crédito para comprar ${dto.cantidad} vientres` } },
+      },
+      include: conEventos,
+    });
+  }
+
+  /** Rumen TAC: verifica al productor, valúa la garantía y sella la cotización. */
+  async cotizar(id: number) {
+    const p = await this.en(id, 'pedido');
+    const deudas = await this.bcra.deudas(p.cuit);
+    const hacienda = p.cantidad * p.precio;
+    const kitUsd = p.kit ? ANTENA_USD + CARAVANA_USD * p.cantidad : 0;
+    const kit = kitUsd * DOLAR;
+    const total = hacienda + kit;
+    const base = {
+      cuit: p.cuit,
+      productor: deudas.denominacion ?? p.productor,
+      destino: `Comprar ${p.cantidad} vientres`,
+      hacienda: { pesos: hacienda, kg: aKilos(hacienda) },
+      kit: { usd: kitUsd, pesos: kit, kg: aKilos(kit) },
+      total: { pesos: total, usd: Math.round(total / DOLAR), kg: aKilos(total) },
+      garantia: { que: `${p.cantidad} vientres, cada uno con su caravana`, pesos: hacienda, kg: aKilos(hacienda), cobertura: Math.round((hacienda / total) * 100) },
+      plazo: p.plazo,
+      pago: 'Con los terneros de cada año',
+      novillo: NOVILLO,
+      dolar: DOLAR,
+      fecha: new Date().toISOString(),
+      verificacion: [{ fuente: 'Banco Central', estado: deudas.ok ? 'ok' : 'alerta', texto: deudas.texto }],
+    };
+    const huella = createHash('sha256').update(JSON.stringify(base)).digest('hex');
+    const sello = await this.bfa.sellar(huella);
+    return this.pasar(id, 'cotizado', 'Rumen TAC', 'Verificó al productor y selló la cotización', {
+      productor: base.productor,
+      cotizacion: { ...base, huella, sello },
+    });
+  }
+
+  async enviar(id: number) {
+    await this.en(id, 'cotizado');
+    return this.pasar(id, 'enviado', 'Rumen TAC', 'Mandó la cotización a quien presta');
+  }
+
+  async resolver(id: number, dto: ResolverDto) {
+    const p = await this.en(id, 'enviado');
+    if (!dto.aprobado) return this.pasar(id, 'rechazado', 'Quien presta', 'Rechazó el pedido');
+    const tasa = dto.tasa ?? 0;
+    const plazo = dto.plazo ?? p.plazo;
+    const capital = (p.cotizacion as any).total.kg as number;
+    const i = tasa / 100;
+    const cuotaKg = Math.round(i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo);
+    return this.pasar(id, 'aprobado', 'Quien presta', `Aprobó: ${tasa} % anual en kilos de novillo, a ${plazo} años`, {
+      oferta: { tasa, plazo, cuotaKg, totalKg: cuotaKg * plazo },
+    });
+  }
+
+  async aceptar(id: number) {
+    await this.en(id, 'aprobado');
+    return this.pasar(id, 'activo', 'Productor', 'Aceptó la oferta. Crédito activo');
+  }
+
+  private async en(id: number, paso: string) {
+    const p = await this.db.pedido.findUnique({ where: { id } });
+    if (!p) throw new NotFoundException('No existe ese pedido');
+    if (p.paso !== paso) throw new ConflictException(`El pedido está en «${p.paso}», no en «${paso}»`);
+    return p;
+  }
+
+  private pasar(id: number, paso: string, quien: string, texto: string, data: object = {}) {
+    return this.db.pedido.update({ where: { id }, data: { ...data, paso, eventos: { create: { paso, quien, texto } } }, include: conEventos });
+  }
+}
