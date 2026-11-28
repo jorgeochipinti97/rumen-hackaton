@@ -49,26 +49,14 @@ Una primera versión de la caravana, sobre ESP32, cuenta pasos con un aceleróme
 | Movimiento | MPU6050 (I2C) | Cuenta pasos en el prototipo. | [Amazon](https://www.amazon.com/s?k=MPU6050+module) |
 | Indicador | LED + resistencia de 220 Ω | Muestra la actividad. | [Amazon](https://www.amazon.com/s?k=LED+resistor+kit+220+ohm) |
 
-## Medidor de metano
-
-Va cerca del morro del animal. El metano sale en eructos: el equipo cuenta cada pico y cuánto gas hubo.
-
-| Función | Pieza | Para qué | Comprar |
-|---|---|---|---|
-| Placa | ESP32 DevKit C v4 | La misma del prototipo de la caravana. | [Amazon](https://www.amazon.com/s?k=ESP32+DevKitC+V4) |
-| Metano | MQ-4 (salida analógica) | Sensor de metano de bajo costo. | [Amazon](https://www.amazon.com/s?k=MQ-4+methane+sensor+module) |
-| Indicador | LED + resistencia de 220 Ω | Se prende con cada eructo. | [Amazon](https://www.amazon.com/s?k=LED+resistor+kit+220+ohm) |
-
-La lectura se pasa a ppm con la curva del MQ-4 de la librería abierta [MQUnifiedsensor](https://github.com/miguel5612/MQSensorsLib) (licencia MIT). El antecedente más cercano con MQ-4 es el equipo de la Universidad de Antioquia que mide el metano de vacas lecheras en el comedero, con el código publicado en el artículo ([Ramirez-Agudelo y otros, 2025](https://revistas.udea.edu.co/index.php/rccp/article/view/358533)).
-
 ## Correr la demo
 
-Tres prototipos sobre ESP32, cada uno en su carpeta (`sonda/`, `caravana/`, `metano/`), y un tablero que muestra las lecturas en vivo.
+Dos prototipos sobre ESP32, cada uno en su carpeta (`sonda/`, `caravana/`), y un tablero que muestra las lecturas en vivo.
 
 1. Abrir `tablero/index.html` en el navegador.
 2. En [wokwi.com/projects/new/esp32](https://wokwi.com/projects/new/esp32), pegar `sketch.ino` y `diagram.json` de la carpeta, y sumar en el Library Manager las librerías de `libraries.txt`.
 3. Darle play. Cada 5 s sale una lectura y aparece en el tablero.
-4. Con la simulación corriendo, hacer clic en el sensor y mover el valor: humedad o gas en la sonda, aceleración en X a 1 g en la caravana, gas en el medidor de metano.
+4. Con la simulación corriendo, hacer clic en el sensor y mover el valor: humedad o gas en la sonda, aceleración en X a 1 g en la caravana.
 
 La sonda clasifica la bolsa con los valores de INTA:
 

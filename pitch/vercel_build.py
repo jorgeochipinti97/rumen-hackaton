@@ -202,7 +202,7 @@ SP = f'''<div class="s">{FONDO}
     <div class="g">
       <div class="pn3" style="text-transform:uppercase">De dónde salen los datos</div>
       <h3>Servidor MCP</h3>
-      <div class="tls"><div class="tl"><span><img class="ftg" src="renders/sonda-cabezal.png"></span><div><code>leer_sonda</code><p>CO2 y humedad de la bolsa.</p></div></div><div class="tl"><span><img class="ftg" src="renders/caravana.png"></span><div><code>leer_caravana</code><p>Posición y actividad del animal.</p></div></div><div class="tl"><span><img src="logos/copernicus240.png" style="width:50px"></span><div><code>imagen_satelital</code><p>La bolsa en su lote.</p></div></div><div class="tl"><span><i style="width:44px"><img src="logos/arca.png" style="height:15px"></i></span><div><code>consultar_padron</code><p>Quién es el productor.</p></div></div><div class="tl"><span><img src="logos/bcra.svg" style="height:46px"></span><div><code>consultar_deudas</code><p>Qué debe en el sistema financiero.</p></div></div></div>
+      <div class="tls" style="zoom:.72;margin-top:26px"><div class="tl"><span><img class="ftg" src="renders/sonda-cabezal.png"></span><div><code>leer_sonda</code><p>CO2 y humedad de la bolsa.</p></div></div><div class="tl"><span><img class="ftg" src="renders/caravana.png"></span><div><code>leer_caravana</code><p>Posición y actividad del animal.</p></div></div><div class="tl"><span><img src="logos/copernicus240.png" style="width:50px"></span><div><code>imagen_satelital</code><p>La bolsa en su lote.</p></div></div><div class="tl"><span><i style="width:44px"><img src="logos/arca.png" style="height:15px"></i></span><div><code>consultar_padron</code><p>Quién es el productor.</p></div></div><div class="tl"><span><img src="logos/bcra.svg" style="height:46px"></span><div><code>consultar_deudas</code><p>Qué debe en el sistema financiero.</p></div></div><div class="tl"><span><img src="logos/senasa.jpg" style="height:44px"></span><div><code>consultar_senasa</code><p>Qué hacienda tiene declarada.</p></div></div><div class="tl"><span><img src="logos/bfa.svg" style="height:40px"></span><div><code>sellar_cotizacion</code><p>Sello en Blockchain Federal.</p></div></div></div>
     </div>
   </div>
   <div style="position:absolute;left:104px;right:104px;bottom:54px;display:flex;align-items:center;gap:24px">
@@ -270,14 +270,14 @@ S5 = f'''<div class="s">{FONDO}
     </div>
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Argentina · grano · 2024</div>
-      <div class="num" style="font-size:52px;margin-top:26px">US$ 600.000</div>
+      <div class="num" style="font-size:52px;margin-top:26px">USD 600.000</div>
       <p style="font-size:18.5px;margin-top:10px">prestó Galicia contra 19 silobolsas monitoreadas por SiloReal, que ya informa 80 créditos.</p>
       <div class="lgr" style="margin-top:auto"><span style="padding:0;background:#ff6600"><img src="logos/galicia.png" style="height:34px"></span><span class="sq"><img src="logos/siloreal.png"></span></div>
       <div class="f" style="margin-top:12px;white-space:nowrap;letter-spacing:-.02em">Agrofy, 14/03/2024 · Forbes Argentina, 10/2026</div>
     </div>
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Argentina · warrants · 2025</div>
-      <div class="num" style="font-size:52px;margin-top:26px">US$ 2.079 M</div>
+      <div class="num" style="font-size:52px;margin-top:26px">USD 2.079 M</div>
       <p style="font-size:18.5px;margin-top:10px">emitidos en un año, récord: 93 % más que en 2024.</p>
       <div class="lgr" style="margin-top:auto"><span><img src="logos/argentina.svg" style="height:24px"></span></div>
       <div class="f" style="margin-top:12px">SAGyP, vía Infocampo, 29/01/2026</div>

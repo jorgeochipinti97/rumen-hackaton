@@ -70,18 +70,6 @@
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Pasos, últimas lecturas"><polyline></polyline></svg>
     <p class="hace"></p>
   </article>
-  <article id="metano">
-    <h2>Metano</h2>
-    <p class="que">Eructos del animal, medidos en el morro.</p>
-    <span class="estado">Sin lecturas</span>
-    <dl>
-      <dt>Metano medio</dt><dd data-campo="ppm">–</dd>
-      <dt>Pico</dt><dd data-campo="pico">–</dd>
-      <dt>Eructos desde que abriste</dt><dd data-campo="total">–</dd>
-    </dl>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Pico de metano, últimas lecturas"><polyline></polyline></svg>
-    <p class="hace"></p>
-  </article>
 </main>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -101,11 +89,6 @@
       serie: d => d.pasos, max: 2000,
       campos: d => ({ pasos: num(d.pasos), posicion: num(d.lat, 4) + ' · ' + num(d.lon, 4), bateria: num(d.bateria) + ' %' }),
       estado: d => d.estado === 'posible celo' ? ['Posible celo', 'alerta'] : ['Pastoreo', 'ok'],
-    },
-    metano: {
-      serie: d => d.pico, max: 2000, total: 0,
-      campos(d) { this.total += d.eructos; return { ppm: num(d.ppm) + ' ppm', pico: num(d.pico) + ' ppm', total: num(this.total) }; },
-      estado: d => d.eructos > 0 ? ['Eructo detectado', 'alerta'] : ['Respirando', 'ok'],
     },
   };
   const ultima = {}, series = {};
