@@ -36,7 +36,7 @@ export function Sellos({ c }: { c: Cotizacion }) {
   return (
     <div className="divide-y divide-white/10 border-y border-white/10">
       {filas(c).map((f) => (
-        <div key={f.fuente} className="grid items-center gap-x-6 py-3.5" style={{ gridTemplateColumns: "230px minmax(0, 1fr) auto" }}>
+        <div key={f.fuente} className="grid items-center gap-x-6 py-3.5" style={{ gridTemplateColumns: "230px minmax(0, 1fr) 150px" }}>
           <div className="flex items-center gap-3">
             <Logo fuente={f.fuente} />
             <div className="min-w-0">
@@ -52,7 +52,7 @@ export function Sellos({ c }: { c: Cotizacion }) {
               </div>
             ))}
           </dl>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-end gap-3">
             {f.imagen && <img src={f.imagen} alt="" width={64} height={64} className="size-9 rounded-md object-cover" />}
             <span className={`flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider ${f.ok ? "text-verde" : "text-ambar"}`}>
               <span className={`size-1.5 rounded-full ${f.ok ? "bg-verde" : "bg-ambar"}`} />

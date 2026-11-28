@@ -6,7 +6,7 @@ import type { Campo, Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
 import { Conexiones } from "./Sistema";
-import { Verificaciones } from "./Verificaciones";
+import { Sellos, Verificaciones } from "./Verificaciones";
 import { Segmento } from "./ds";
 import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
@@ -17,7 +17,7 @@ const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
 const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
-const COLUMNAS = "56px minmax(0, 1.5fr) 1fr 1fr 0.9fr minmax(0, 1.3fr) 120px";
+const COLUMNAS = "56px minmax(0, 2fr) 0.9fr 0.9fr 0.8fr minmax(0, 1.3fr) 250px";
 const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -45,9 +45,11 @@ export function Inicio() {
   const { data: pedidos, isLoading } = usePedidos();
   const { data: enCurso = null } = usePedido();
   const aceptar = useAccion<number>((id) => `/pedidos/${id}/aceptar`);
+  const [ver, setVer] = useState<number | null | undefined>(undefined);
   if (isLoading || !yo) return <><Hueco alto="h-[340px]" /><Hueco alto="h-40" /></>;
 
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
+  const verId = ver === undefined ? activos[0]?.id ?? null : ver;
   const abierta = enCurso && ["pedido", "cotizado", "enviado", "aprobado"].includes(enCurso.paso) ? enCurso : null;
 
   return (
@@ -83,7 +85,8 @@ export function Inicio() {
               {activos.map((p) => {
                 const c = p.cotizacion!, o = p.oferta!;
                 return (
-                  <Link key={p.id} href={`/productor/creditos?id=${p.id}`} className="group grid items-center gap-x-6 px-5 py-4 transition hover:bg-white/[0.06]" style={{ gridTemplateColumns: COLUMNAS }}>
+                  <div key={p.id}>
+                  <div className="grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: COLUMNAS }}>
                     <img src={campoDe(p, yo.campos)?.foto} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
                     <div className="min-w-0">
                       <div className="truncate text-lg font-semibold tracking-tight">{p.titulo}</div>
@@ -105,8 +108,18 @@ export function Inicio() {
                       <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
                       <div className="truncate text-sm text-suave"><Reportando id={p.id} /></div>
                     </div>
-                    <span className="flex items-center gap-2 justify-self-end whitespace-nowrap font-medium text-verde">Ver en vivo <span className="transition group-hover:translate-x-1">→</span></span>
-                  </Link>
+                    <div className="flex items-center gap-2 justify-self-end">
+                      <button onClick={() => setVer(verId === p.id ? null : p.id)} aria-expanded={verId === p.id} className={`whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium transition active:scale-[0.97] ${verId === p.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>Verificaciones <span className={`inline-block transition ${verId === p.id ? "rotate-180" : ""}`}>⌄</span></button>
+                      <Link href={`/productor/creditos?id=${p.id}`} className="whitespace-nowrap rounded-full bg-verde px-4 py-2 text-[15px] font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.97]">En vivo →</Link>
+                    </div>
+                  </div>
+                  {verId === p.id && (
+                    <div className="entra border-t border-white/10 bg-black/20 px-5 pb-5 pt-4">
+                      <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Lo que se consultó para darte este préstamo · {new Date(c.fecha).toLocaleDateString("es-AR")}</div>
+                      <Sellos c={c} />
+                    </div>
+                  )}
+                  </div>
                 );
               })}
             </div>
