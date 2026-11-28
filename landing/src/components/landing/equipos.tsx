@@ -75,16 +75,13 @@ const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.035em" } 
 
 export function Equipos() {
   return (
-    <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-5 sm:pb-28 sm:pt-20 lg:pb-32">
+    <section id="equipos" className="relative scroll-mt-4 bg-[var(--bg)] pb-20 pt-16 sm:pb-28 sm:pt-24 lg:pb-32">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-10">
-        <a href="#equipos" aria-hidden="true" tabIndex={-1} className="mx-auto mb-3 flex h-6 w-10 items-center justify-center text-[var(--text-3)] sm:hidden">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 animate-bounce" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-        </a>
         <Reveal className="text-center">
-          <SectionLabel className="justify-center">Los equipos</SectionLabel>
+          <SectionLabel className="justify-center">Cómo se mide</SectionLabel>
           <h2 className="mt-6 text-[1.85rem] font-bold leading-[1.05] tracking-tight text-[var(--text)] sm:text-4xl lg:text-[3.4rem]" style={titulo}>
-            Lo que acabás de ver,
-            <span className="text-[var(--text-3)]"> lo miden estos dos.</span>
+            Tu garantía se mide sola.
+            <span className="text-[var(--text-3)]"> Con estos dos equipos.</span>
           </h2>
         </Reveal>
 

@@ -49,7 +49,7 @@ function Lectura({ lectura }: { lectura: Producto["lectura"] }) {
 export function Producto3D({ producto, indice, invertido }: { producto: Producto; indice: number; invertido: boolean }) {
   const tramo = useRef<HTMLElement>(null);
   const caja = useRef<HTMLDivElement>(null);
-  const origen = useRef<HTMLSpanElement>(null);
+  const filas = useRef(new Map<string, HTMLLIElement>());
   const linea = useRef<SVGPolylineElement>(null);
   const punto = useRef<SVGGElement>(null);
   const escena = useRef<Escena | null>(null);
@@ -74,19 +74,21 @@ export function Producto3D({ producto, indice, invertido }: { producto: Producto
     if (!el) return;
     let vivo = true;
     const ancho = window.matchMedia("(min-width: 1024px)");
-    const alinear = () => escena.current?.correr(ancho.matches ? (invertido ? -1 : 1) : 0, ancho.matches ? 0 : 0.19);
+    const alinear = () => escena.current?.correr(ancho.matches ? (invertido ? -1 : 1) : 0, ancho.matches ? 0 : 0.2);
     import("@/components/landing/escena-equipo")
       .then(({ montar }) => {
         if (!vivo) return;
         escena.current = montar(el, producto.equipo, (medidos) => {
           const p = activa.current ? medidos[activa.current] : null;
+          const fila = activa.current ? filas.current.get(activa.current) : null;
           if (!punto.current || !linea.current) return;
           punto.current.style.opacity = p ? "1" : "0";
-          linea.current.style.opacity = p ? "1" : "0";
-          if (!p || !origen.current) return;
+          linea.current.style.opacity = p && fila ? "1" : "0";
+          if (!p) return;
           punto.current.setAttribute("transform", `translate(${p.x} ${p.y})`);
-          const marco = el.getBoundingClientRect(), o = origen.current.getBoundingClientRect();
-          const x = o.left - marco.left, y = o.top - marco.top, codo = x + (invertido ? -40 : 40);
+          if (!fila) return;
+          const marco = el.getBoundingClientRect(), r = fila.getBoundingClientRect();
+          const x = (invertido ? r.left - 14 : r.right + 14) - marco.left, y = r.top + r.height / 2 - marco.top, codo = x + (invertido ? -36 : 36);
           linea.current.setAttribute("points", `${x},${y} ${codo},${y} ${p.x},${p.y}`);
         });
         escena.current.avanzar(scrollYProgress.get());
@@ -125,13 +127,15 @@ export function Producto3D({ producto, indice, invertido }: { producto: Producto
           </svg>
         </div>
 
-        <header className="absolute inset-x-0 top-[4.5rem] z-10 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6 lg:top-24 lg:px-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[54%] bg-gradient-to-t from-[var(--bg)] from-70% to-transparent lg:hidden" />
+
+        <header className="absolute inset-x-0 top-[88px] z-10 mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6 lg:top-24 lg:px-10">
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--text-3)] sm:text-[11px]">
             <span className="text-[var(--green)]">0{indice + 1}</span>
             <span className="mx-2.5 inline-block h-px w-6 bg-[var(--border)] align-middle" />
             {producto.nombre}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-sm:hidden">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--green)] opacity-70" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
@@ -140,9 +144,9 @@ export function Producto3D({ producto, indice, invertido }: { producto: Producto
           </div>
         </header>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto flex h-[44%] max-w-[1200px] px-5 pb-6 sm:px-6 lg:inset-y-0 lg:h-auto lg:items-center lg:px-10 lg:pb-0">
-          <div className={`relative w-full lg:w-[29rem] ${invertido ? "lg:ml-auto" : ""}`}>
-            <span ref={origen} aria-hidden="true" className={`absolute top-[0.45rem] hidden lg:block ${invertido ? "-left-5" : "-right-5"}`} />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto flex h-[47%] max-w-[1200px] items-end px-5 pb-[84px] sm:px-6 lg:inset-y-0 lg:h-auto lg:items-center lg:px-10 lg:pb-0">
+          <div className={`w-full lg:w-[580px] ${invertido ? "lg:ml-auto" : ""}`}>
+            <div className="flex flex-col justify-end lg:min-h-[330px]">
               <motion.div
                 key={paso === 0 ? "inicio" : spec ? spec.funcion : "cierre"}
                 initial={{ opacity: 0, y: 22, filter: "blur(6px)" }}
@@ -152,52 +156,63 @@ export function Producto3D({ producto, indice, invertido }: { producto: Producto
                 {spec ? (
                   <>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--green)]">
-                      {String(paso).padStart(2, "0")} / {String(producto.specs.length).padStart(2, "0")} · {spec.funcion}
+                      {String(paso).padStart(2, "0")} / {String(producto.specs.length).padStart(2, "0")} · Qué ganás
                     </p>
-                    <h3 className="mt-4 text-[2.1rem] font-bold leading-[0.98] text-[var(--text)] sm:text-[3rem] lg:text-[3.8rem]" style={titulo}>
-                      {spec.pieza.replace(/-/g, "\u2011")}
+                    <h3 className="mt-3 text-[26px] font-bold leading-[1.02] text-[var(--text)] sm:text-[40px] lg:mt-4 lg:text-[54px]" style={titulo}>
+                      {spec.beneficio}
                     </h3>
-                    <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--text-3)] lg:mt-4 lg:text-[17px]">{spec.detalle}</p>
-                    <div className="mt-4 max-w-sm border-l-2 border-[var(--green)] pl-4 lg:mt-6">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--green)]">Qué ganás</p>
-                      <p className="mt-1.5 text-[17px] font-semibold leading-snug text-[var(--text)] lg:text-[21px]">{spec.beneficio}</p>
-                    </div>
+                    <p className="mt-4 max-w-md text-[16px] leading-relaxed text-[var(--text-3)] max-lg:hidden">
+                      {spec.pieza.replace(/-/g, "‑")} · {spec.detalle}
+                    </p>
                   </>
                 ) : (
                   <>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--green)]">{producto.para}</p>
-                    <h3 className="mt-4 text-[2.3rem] font-bold leading-[0.95] text-[var(--text)] sm:text-[3.2rem] lg:text-[4.4rem]" style={titulo}>
+                    <h3 className="mt-3 text-[34px] font-bold leading-[0.95] text-[var(--text)] sm:text-[56px] lg:mt-4 lg:text-[84px]" style={titulo}>
                       {producto.titular}
                     </h3>
                     {paso === 0 ? (
-                      <>
-                        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-[var(--text-2)] lg:mt-5 lg:text-[17px]">{producto.que}</p>
-                        <p className="mt-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-3)]">
-                          <span className="h-6 w-px animate-pulse bg-[var(--green)]" />
-                          Seguí bajando: se abre
-                        </p>
-                      </>
+                      <p className="mt-3 line-clamp-2 max-w-md text-[15px] leading-relaxed text-[var(--text-2)] lg:mt-5 lg:line-clamp-none lg:text-[18px]">{producto.que}</p>
                     ) : (
-                      <>
-                        <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-3)]">
-                          {producto.mide.map((m) => (
-                            <li key={m} className="flex items-center gap-2">
-                              <span className="h-1 w-1 rounded-full bg-[var(--green)]" />
-                              {m}
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="pointer-events-auto">
-                          <BotonInteres interes={producto.interes}>{producto.cta}</BotonInteres>
-                        </div>
-                      </>
+                      <div className="pointer-events-auto max-lg:[&>a]:mt-4">
+                        <BotonInteres interes={producto.interes}>{producto.cta}</BotonInteres>
+                      </div>
                     )}
                   </>
                 )}
               </motion.div>
+            </div>
+
+            <ul className="mt-4 flex flex-wrap gap-1.5 lg:hidden" aria-label="Componentes">
+              {producto.specs.map((s) => (
+                <li
+                  key={s.funcion}
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-300 ${
+                    s === spec ? "border-[var(--green)] bg-[var(--green)] text-white" : "border-[var(--border)] text-[var(--text-3)]"
+                  }`}
+                >
+                  {s.funcion}
+                </li>
+              ))}
+            </ul>
+
+            <ul className="mt-9 hidden w-fit lg:block" aria-label="Componentes">
+              {producto.specs.map((s) => (
+                <li
+                  key={s.funcion}
+                  ref={(n) => {
+                    if (n) filas.current.set(s.funcion, n);
+                  }}
+                  className={`flex items-baseline gap-4 py-[5px] transition-colors duration-300 ${s === spec ? "text-[var(--text)]" : "text-[var(--text-3)]"}`}
+                >
+                  <span className={`h-1.5 w-1.5 shrink-0 -translate-y-[2px] rounded-full transition-colors duration-300 ${s === spec ? "bg-[var(--green)]" : "bg-[var(--border)]"}`} />
+                  <span className={`w-[118px] shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] ${s === spec ? "text-[var(--green)]" : ""}`}>{s.funcion}</span>
+                  <span className={`text-[15px] ${s === spec ? "font-semibold" : ""}`}>{s.pieza}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-
       </div>
     </article>
   );

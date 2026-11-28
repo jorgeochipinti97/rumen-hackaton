@@ -7,6 +7,8 @@ export type Punto = { x: number; y: number };
 export type Escena = {
   avanzar: (progreso: number) => void;
   correr: (lado: number, arriba: number) => void;
+  rotar: (si: boolean) => void;
+  acercar: (factor: number) => void;
   desmontar: () => void;
 };
 
@@ -237,6 +239,7 @@ export function montar(caja3d: HTMLElement, equipo: Equipo, alMedir: (puntos: Re
   const camara = new THREE.PerspectiveCamera(24, 1, 0.1, 2000);
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let ancho = 1, alto = 1, lado = 0, ladoMeta = 0, arriba = 0, arribaMeta = 0, progreso = 0;
+  let libre = false, vuelta = 0, cerca = 1;
   let abierto = 0, giro = armado.giro + 1.6, inclinacion = 0.12, visible = false, cuadro = 0, antes = performance.now();
 
   const medir = () => {
@@ -249,7 +252,7 @@ export function montar(caja3d: HTMLElement, equipo: Equipo, alMedir: (puntos: Re
     const mitad = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
     const porAlto = armado.alto / 2 / mitad, porAncho = armado.alto / 2 / (mitad * camara.aspect);
     const apertura = 1 + abierto * (equipo === "caravana" ? 0.6 : 0.5);
-    camara.position.set(0, 0, Math.max(porAlto * (1.3 + Math.abs(arriba) * 4.2), porAncho * 0.85) * apertura);
+    camara.position.set(0, 0, Math.max(porAlto * (1.3 + Math.abs(arriba) * 4.2), porAncho * 0.85) * apertura * cerca);
     camara.setViewOffset(ancho, alto, -lado * ancho * 0.23, arriba * alto, ancho, alto);
     camara.updateProjectionMatrix();
   };
@@ -262,8 +265,9 @@ export function montar(caja3d: HTMLElement, equipo: Equipo, alMedir: (puntos: Re
     const k = quieto ? 1 : 1 - Math.exp(-dt * 6);
     const abrir = suave(0.1, 0.24, progreso) * (1 - suave(0.86, 0.97, progreso));
     const giroMeta = THREE.MathUtils.lerp(armado.giro + (1 - suave(0, 0.12, progreso)) * 1.6 + suave(0.86, 1, progreso) * 0.9, armado.giroDespiece + (progreso - 0.55) * 0.5, abrir);
+    if (libre && !quieto) vuelta = ((vuelta + dt * 0.4 + Math.PI) % (2 * Math.PI)) - Math.PI;
     abierto += (abrir - abierto) * k;
-    giro += (giroMeta - giro) * k;
+    giro += (giroMeta + vuelta * (1 - abrir) - giro) * (libre && abrir < 0.5 ? 1 : k);
     inclinacion += (0.12 + abrir * 0.1 - inclinacion) * k;
     lado += (ladoMeta - lado) * k;
     arriba += (arribaMeta - arriba) * k;
@@ -296,6 +300,8 @@ export function montar(caja3d: HTMLElement, equipo: Equipo, alMedir: (puntos: Re
   return {
     avanzar: (p) => { progreso = p; },
     correr: (l, a) => { ladoMeta = l; arribaMeta = a; },
+    rotar: (si) => { libre = si; },
+    acercar: (f) => { cerca = f; },
     desmontar: () => {
       visible = false;
       cancelAnimationFrame(cuadro);
