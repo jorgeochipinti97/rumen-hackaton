@@ -435,3 +435,15 @@
    (el resto de las hojas se acomoda solo porque mide `--barra`). «Quiero info»
    ya está en la navbar. */
 
+@media (min-width: 721px) {
+  .raiz :global(#atajos) { left: var(--s3); right: var(--s3); translate: none; max-width: none; flex-wrap: wrap; justify-content: center; overflow: visible; }
+}
+@media (max-width: 720px) {
+  .raiz :global(#buscarBtn), .raiz :global(#toggle) { display: none; }
+  .raiz :global(.campoSel) { order: 1; }
+  .raiz :global(#salir) { order: 2; }
+  .raiz :global(#resumen) { display: block; order: 3; flex: 1 1 100%; text-align: left; }
+  .raiz :global(#vistas) { order: 4; }
+  .raiz:global(.con-hoja) :global(#resumen) { display: none; }
+  .raiz :global(#atajos) { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+}
