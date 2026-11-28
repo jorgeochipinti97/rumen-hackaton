@@ -92,7 +92,7 @@ SI = f'''<div class="s">{FONDO}
     <div><div class="num">433</div><p>campos</p></div>
     <div><div class="num v">147.622</div><p>cabezas, animal por animal</p></div>
   </div>
-  <div style="position:absolute;left:104px;right:104px;bottom:76px;display:flex;align-items:center;justify-content:space-between;gap:24px"><div style="display:flex;align-items:center;gap:24px"><span class="rsv" style="font-size:18px;padding:11px 22px"><span class="dot" style="background:#06201a;box-shadow:none"></span>Hoy sumamos el crédito</span><p style="font-size:24px;white-space:nowrap">Esa hacienda, ya cargada, pasa a ser garantía a la vista de quien presta.</p></div><div class="f">Rumen360, 28/11/2026</div></div>
+  <div style="position:absolute;left:104px;right:104px;bottom:76px;display:flex;align-items:center;justify-content:space-between;gap:24px"><div></div><div class="f">Rumen360, 28/11/2026</div></div>
 </div></div>'''
 
 S2 = f'''<div class="s alt">{FONDO}
