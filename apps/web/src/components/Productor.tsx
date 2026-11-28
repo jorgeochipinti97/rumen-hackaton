@@ -6,7 +6,7 @@ import type { Campo, Pedido } from "@/lib/api";
 import { nf, useAccion, useGarantia, usePedido, usePedidos, usePerfil } from "@/lib/api";
 import { Garantia } from "./Garantia";
 import { Conexiones } from "./Sistema";
-import { Sellos, Verificaciones } from "./Verificaciones";
+import { Verificaciones } from "./Verificaciones";
 import { Segmento } from "./ds";
 import { ESTADO } from "@/lib/estados";
 import { Linea } from "./Linea";
@@ -17,6 +17,7 @@ const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
 const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
+const COLUMNAS = "56px minmax(0, 1.5fr) 1fr 1fr 0.9fr minmax(0, 1.3fr) 120px";
 const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -66,39 +67,52 @@ export function Inicio() {
         </Foto>
       )}
 
-      {activos.map((p) => {
-        const c = p.cotizacion!, o = p.oferta!, dado = p.eventos.find((e) => e.paso === "activo");
-        return (
-          <article key={p.id} className="vidrio vidrio-verde grid grid-cols-[420px_1fr] overflow-hidden rounded-[28px] transition duration-300 hover:-translate-y-0.5">
-            <div className="relative min-h-[300px]">
-              <img src={campoDe(p, yo.campos)?.foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#06140f]/90 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <div className="font-mono text-xs uppercase tracking-wider text-verde">Garantía en este campo</div>
-                <div className="text-xl font-semibold tracking-tight">{p.campo}</div>
-              </div>
+      {activos.length > 0 && (
+        <>
+          <div className="vidrio grid grid-cols-3 divide-x divide-white/10 rounded-[26px]">
+            <div className="p-6"><Dato rotulo="Préstamos vigentes" valor={activos.length} nota={`en ${new Set(activos.map((p) => p.campo)).size} campos`} /></div>
+            <div className="p-6"><Dato rotulo="Te prestaron" valor={`${nf(activos.reduce((s, p) => s + p.cotizacion!.total.kg, 0))} kg`} nota={`$ ${nf(activos.reduce((s, p) => s + p.cotizacion!.total.pesos, 0))} · en kilos de novillo`} /></div>
+            <div className="p-6"><Dato rotulo="Próximos pagos" valor={`${nf(activos.reduce((s, p) => s + p.oferta!.cuotaKg, 0))} kg`} nota="sumando la próxima cuota de cada uno" /></div>
+          </div>
+
+          <div className="vidrio overflow-hidden rounded-[26px]">
+            <div className="grid items-center gap-x-6 border-b border-white/10 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-suave" style={{ gridTemplateColumns: COLUMNAS }}>
+              <span /><span>Préstamo</span><span>Monto</span><span>Próximo pago</span><span>Plazo y tasa</span><span>Garantía</span><span />
             </div>
-            <div className="flex flex-col p-7">
-              <div className="flex items-center justify-between">
-                <Rotulo>Préstamo {p.id} · {c.destino}</Rotulo>
-                <span className="inline-flex items-center gap-2 rounded-full bg-verde/15 px-3 py-1 font-mono text-xs uppercase tracking-wide text-verde"><span className="size-1.5 rounded-full bg-verde" />{ESTADO.activo[0]}</span>
-              </div>
-              <div className="mt-3 text-5xl font-semibold tracking-tighter">$ {nf(c.total.pesos)}</div>
-              <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · te lo dieron el {dado ? new Date(dado.ts).toLocaleDateString("es-AR") : "—"}</p>
-              <div className="mt-6 grid grid-cols-3 gap-6 border-t border-linea pt-5">
-                <Dato rotulo={o.cuotas > 1 ? "Próxima cuota" : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={vence(p, 1)} />
-                <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
-                <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={<Reportando id={p.id} />} />
-              </div>
-              <div className="mt-6">
-                <div className="mb-3 font-mono text-xs uppercase tracking-wider text-verde">Lo que se verificó para darte este préstamo</div>
-                <Sellos c={c} />
-              </div>
-              <div className="mt-6"><Link href={`/productor/creditos?id=${p.id}`} className="w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link></div>
+            <div className="divide-y divide-white/10">
+              {activos.map((p) => {
+                const c = p.cotizacion!, o = p.oferta!;
+                return (
+                  <Link key={p.id} href={`/productor/creditos?id=${p.id}`} className="group grid items-center gap-x-6 px-5 py-4 transition hover:bg-white/[0.06]" style={{ gridTemplateColumns: COLUMNAS }}>
+                    <img src={campoDe(p, yo.campos)?.foto} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
+                    <div className="min-w-0">
+                      <div className="truncate text-lg font-semibold tracking-tight">{p.titulo}</div>
+                      <div className="truncate text-sm text-suave">N.° {p.id} · {p.campo}</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-semibold tabular-nums">{nf(c.total.kg)} kg</div>
+                      <div className="text-sm tabular-nums text-suave">$ {nf(c.total.pesos)}</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-semibold tabular-nums">{nf(o.cuotaKg)} kg</div>
+                      <div className="text-sm text-suave">{vence(p, 1)}</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-semibold">{o.plazoTexto}</div>
+                      <div className="text-sm text-suave">{o.tasa} % anual</div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-lg font-semibold">{nf(p.cantidad)} {p.unidad}</div>
+                      <div className="truncate text-sm text-suave"><Reportando id={p.id} /></div>
+                    </div>
+                    <span className="flex items-center gap-2 justify-self-end whitespace-nowrap font-medium text-verde">Ver en vivo <span className="transition group-hover:translate-x-1">→</span></span>
+                  </Link>
+                );
+              })}
             </div>
-          </article>
-        );
-      })}
+          </div>
+        </>
+      )}
 
       {abierta && (
         <Tarjeta realce={abierta.paso === "aprobado"}>
@@ -144,7 +158,15 @@ export function Creditos() {
           <h1 className="mt-1 text-4xl font-semibold tracking-tighter">{p.titulo}</h1>
           <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · {o.plazoTexto} al {o.tasa} % anual</p>
         </div>
-        {activos.length > 1 && <Segmento opciones={activos.map((x) => [String(x.id), `Préstamo ${x.id} · ${x.unidad}`] as [string, string])} valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} />}
+        <div className="flex items-center gap-3">
+          <Link href="/productor" className="vidrio rounded-full px-4 py-2 text-[15px] font-medium text-suave transition hover:text-tinta">← Todos los préstamos</Link>
+          {activos.length > 1 && activos.length <= 3 && <Segmento opciones={activos.map((x) => [String(x.id), `Préstamo ${x.id} · ${x.unidad}`] as [string, string])} valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} />}
+          {activos.length > 3 && (
+            <select value={p.id} onChange={(e) => setElegido(Number(e.target.value))} className="vidrio rounded-full px-4 py-2 text-[15px] font-medium outline-none">
+              {activos.map((x) => <option key={x.id} value={x.id} className="bg-fondo">Préstamo {x.id} · {x.titulo}</option>)}
+            </select>
+          )}
+        </div>
       </div>
 
       <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
