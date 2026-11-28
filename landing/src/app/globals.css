@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Tokens: oscuro = el del pitch (verde campo + menta); claro = crema Rumen. */
+:root {
+  --fondo: #f4efe4;
+  --fondo-2: #ebe4d4;
+  --tarjeta: #fbf8f1;
+  --texto: #0f2a1d;
+  --suave: #4f5e52;
+  --borde: #d9d0bd;
+  --acento: #1f6b3e;
+  --acento-texto: #f4efe4;
+  --paja: #a86f1c;
+  --alerta: #b3401f;
+  --cielo: #dfe9e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0a1a12;
+    --fondo-2: #0f2419;
+    --tarjeta: #12291d;
+    --texto: #eef3ec;
+    --suave: #9fb3a5;
+    --borde: #1f3a2b;
+    --acento: #4fd88f;
+    --acento-texto: #0a1a12;
+    --paja: #e0a94a;
+    --alerta: #f08a63;
+    --cielo: #0f2419;
+  }
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-fondo-2: var(--fondo-2);
+  --color-tarjeta: var(--tarjeta);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-borde: var(--borde);
+  --color-acento: var(--acento);
+  --color-acento-texto: var(--acento-texto);
+  --color-paja: var(--paja);
+  --color-alerta: var(--alerta);
+  --font-display: var(--font-jakarta);
+  --font-sans: var(--font-dm);
+  --font-mono: var(--font-mono-jb);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-dm), system-ui, sans-serif;
+}
