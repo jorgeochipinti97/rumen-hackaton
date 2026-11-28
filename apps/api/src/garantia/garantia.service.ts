@@ -57,10 +57,10 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
     return { accion };
   }
 
-  async ver(campo: { lat: number; lon: number } | null) {
+  async ver(campo: { lat: number; lon: number } | null, tipo: 'hacienda' | 'grano' | null, desde: number, cuantos: number) {
     const c = campo ?? ORIGEN;
     const o = this.orden;
-    const animales = (await this.lecturas()).map((l, k) => {
+    const animales = (tipo === 'hacienda' ? await this.lecturas() : []).map((l, k) => {
       let a = { ...l.data, ts: l.ts, fuente: 'simulador' as 'simulador' | 'local', firma: true };
       if (k === 0 && o && new Date(l.ts).getTime() < o.ts && Date.now() - o.ts > 6000) {
         const f = o.accion === 'fiebre', m = o.accion === 'mover';
@@ -69,9 +69,10 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
       const rumen = perfil().animales?.[k];
       return { numero: rumen?.numero ?? `AR 032 ${String(410077 + k).padStart(6, '0')}`, rumen: rumen ?? null, equipo: l.device, ...a, lat: c.lat + (l.data.lat - ORIGEN.lat), lon: c.lon + (l.data.lon - ORIGEN.lon) };
     });
-    const avisos = animales.filter((x) => x.estado === 'fiebre' || x.temp_c >= 39.5).map((x) => ({ numero: x.numero, texto: `Fiebre: ${String(x.temp_c).replace('.', ',')} °C`, ts: x.ts, fuente: x.fuente }));
-    const bolsas = await this.bolsas();
+    const propios = animales.slice(desde, desde + cuantos);
+    const avisos = propios.filter((x) => x.estado === 'fiebre' || x.temp_c >= 39.5).map((x) => ({ numero: x.numero, texto: `Fiebre: ${String(x.temp_c).replace('.', ',')} °C`, ts: x.ts, fuente: x.fuente }));
+    const bolsas = (tipo === 'grano' ? (await this.bolsas()).slice(desde, desde + cuantos) : []).map((b, k) => ({ ...b, lote: `Lote ${desde + k + 1}`, lat: c.lat - 0.00013 - k * 0.00007, lon: c.lon - 0.00017 }));
     for (const b of bolsas) if (b.estado !== 'segura') avisos.push({ numero: `Sonda ${b.equipo.slice(-4)}`, texto: `Bolsa ${b.estado}: CO2 ${String(b.co2).replace('.', ',')} %`, ts: b.ts, fuente: 'simulador' });
-    return { centro: c, animales, bolsas, avisos };
+    return { centro: c, tipo, animales: propios, bolsas, avisos };
   }
 }

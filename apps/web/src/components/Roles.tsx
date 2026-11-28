@@ -198,7 +198,7 @@ export function Presta() {
                 <h2 className="mt-1 text-3xl font-semibold tracking-tight">{p.productor} · {destinoDe(p)}</h2>
               </div>
               <Linea pedido={p} />
-              {p.paso === "activo" && <Garantia comprometidos={p.cantidad} campo={p.campo} />}
+              {p.paso === "activo" && <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />}
               {p.cotizacion && <Ficha c={p.cotizacion} />}
             </section>
           )}

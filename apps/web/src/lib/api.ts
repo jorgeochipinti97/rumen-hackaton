@@ -22,8 +22,8 @@ export type Rumen = { numero: string; visual: string | null; raza: string; categ
 export type Animal = { numero: string; rumen: Rumen | null; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
 export type Campo = { id: number; nombre: string; localidad: string; foto: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
 export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
-export type Bolsa = { equipo: string; ts: string; co2: number; humedad: number; temp_c: number; estado: string };
-export type Garantia = { centro: { lat: number; lon: number }; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
+export type Bolsa = { equipo: string; lote: string; lat: number; lon: number; ts: string; co2: number; humedad: number; temp_c: number; estado: string };
+export type Garantia = { centro: { lat: number; lon: number } | null; tipo: "hacienda" | "grano" | null; animales: Animal[]; bolsas: Bolsa[]; avisos: { numero: string; texto: string; ts: string; fuente: string }[] };
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
   const r = await fetch(`${API}${ruta}`, cuerpo === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -35,7 +35,7 @@ async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
 
 export const usePedidos = () => useQuery({ queryKey: ["pedidos"], queryFn: () => pedir<Pedido[]>("/pedidos"), refetchInterval: 2000 });
 export const usePedido = () => useQuery({ queryKey: ["pedido"], queryFn: () => pedir<Pedido | null>("/pedidos/actual"), refetchInterval: 2000 });
-export const useGarantia = () => useQuery({ queryKey: ["garantia"], queryFn: () => pedir<Garantia>("/garantia"), refetchInterval: 3000 });
+export const useGarantia = (id?: number) => useQuery({ queryKey: ["garantia", id ?? 0], queryFn: () => pedir<Garantia>(`/garantia${id ? `?id=${id}` : ""}`), refetchInterval: 3000 });
 export const API_URL = API;
 export const useCampo3d = () => useQuery({ queryKey: ["campo3d"], queryFn: () => pedir<{ disponible: boolean }>("/campo3d/estado"), staleTime: Infinity });
 export const usePerfil = () => useQuery({ queryKey: ["perfil"], queryFn: () => pedir<Perfil>("/pedidos/productor"), staleTime: Infinity });

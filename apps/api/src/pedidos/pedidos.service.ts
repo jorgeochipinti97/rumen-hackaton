@@ -23,6 +23,12 @@ export class PedidosService implements OnApplicationBootstrap {
       await this.enviar(id);
       await this.resolver(id, { aprobado: true, tasa: 8, plazo: 5 });
       await this.aceptar(id);
+      const campoGrano = perfil().campos[2] ?? perfil().campos[0];
+      const grano = await this.crear({ campoId: campoGrano.id, destino: 'grano', cantidad: 1, precio: 20000000, plazo: 9, kit: true });
+      await this.cotizar(grano.id);
+      await this.enviar(grano.id);
+      await this.resolver(grano.id, { aprobado: true, tasa: 8, plazo: 9 });
+      await this.aceptar(grano.id);
     } catch (e) {
       new Logger('Pedidos').warn(`No se pudo cargar el crédito inicial: ${(e as Error).message}`);
     }

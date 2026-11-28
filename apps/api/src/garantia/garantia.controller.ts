@@ -1,14 +1,19 @@
-import { BadRequestException, Body, Controller, Get, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { GarantiaService } from './garantia.service';
 import { PrismaService } from '../prisma.service';
+import { DESTINOS } from '../destinos';
 
 @Controller('garantia')
 export class GarantiaController {
   constructor(private garantia: GarantiaService, private db: PrismaService) {}
 
-  @Get() async ver() {
-    const p = await this.db.pedido.findFirst({ where: { paso: 'activo' }, orderBy: { id: 'desc' } });
-    return this.garantia.ver(p?.lat != null && p?.lon != null ? { lat: p.lat, lon: p.lon } : null);
+  @Get() async ver(@Query('id') id?: string) {
+    const activos = await this.db.pedido.findMany({ where: { paso: 'activo' }, orderBy: { id: 'asc' } });
+    const p = activos.find((x) => x.id === Number(id)) ?? activos[activos.length - 1];
+    if (!p) return { centro: null, tipo: null, animales: [], bolsas: [], avisos: [] };
+    const tipo = DESTINOS[p.destino]?.kit ?? null;
+    const antes = activos.filter((x) => x.id < p.id && (DESTINOS[x.destino]?.kit ?? null) === tipo).reduce((s, x) => s + x.cantidad, 0);
+    return this.garantia.ver(p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : null, tipo, antes, p.cantidad);
   }
 
   @Post('simular') simular(@Body('accion') accion: string) {

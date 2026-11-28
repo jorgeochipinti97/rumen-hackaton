@@ -27,8 +27,9 @@ function Campo3D({ datos }: { datos: Datos | undefined }) {
   );
 }
 
-export function Garantia({ comprometidos, campo, conControles = false }: { comprometidos: number; campo: string | null; conControles?: boolean }) {
-  const { data } = useGarantia();
+export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles = false }: { pedidoId: number; comprometidos: number; unidad: string; campo: string | null; conControles?: boolean }) {
+  const { data } = useGarantia(pedidoId);
+  const grano = data?.tipo === "grano";
   const { data: campo3d } = useCampo3d();
   const simular = useAccion<string>(() => "/garantia/simular", (accion) => ({ accion }));
   const animales = data?.animales ?? [], bolsas = data?.bolsas ?? [], avisos = data?.avisos ?? [];
@@ -49,7 +50,7 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
             </div>
           )}
         </div>
-        {campo3d?.disponible ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
+        {data?.tipo === null ? <div className="flex h-[560px] items-center justify-center rounded-xl bg-panel px-10 text-center text-suave">Esta garantía se sigue por satélite, no con equipos en el campo.</div> : campo3d?.disponible && !grano ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
       </Tarjeta>
 
       <div className="space-y-5">
@@ -69,6 +70,7 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
           )}
         </Tarjeta>
 
+        {!grano && data?.tipo !== null && (
         <Tarjeta>
           <div className="flex items-baseline justify-between">
             <Rotulo>Caravanas reportando</Rotulo>
@@ -94,6 +96,7 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
             {animales.length === 0 && <li className="text-suave">Todavía no reporta ninguna caravana.</li>}
           </ul>
         </Tarjeta>
+        )}
 
         {animales.filter((a) => a.rumen).map((a) => (
           <Tarjeta key={`t${a.equipo}`}>
@@ -116,14 +119,14 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
           </Tarjeta>
         ))}
 
-        {bolsas.length > 0 && (
+        {grano && (
           <Tarjeta>
-            <Rotulo>Silobolsas con sonda</Rotulo>
+            <div className="flex items-baseline justify-between"><Rotulo>Sondas reportando</Rotulo><span className="text-3xl font-semibold tracking-tight">{bolsas.length}<span className="text-lg text-suave"> de {comprometidos}</span></span></div>
             <ul className="mt-4 space-y-3">
               {bolsas.map((b) => (
                 <li key={b.equipo} className="rounded-xl border border-linea p-4">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[15px]">Sonda {b.equipo.slice(-4)}</span>
+                    <span className="text-[15px]"><b className="font-medium">{b.lote}</b> <span className="font-mono text-suave">· sonda {b.equipo.slice(-4)}</span></span>
                     <Pastilla tono={b.estado === "segura" ? "verde" : b.estado === "riesgosa" ? "ambar" : "rojo"}>{b.estado}</Pastilla>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
@@ -131,6 +134,7 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
                     <div><div className="text-suave">Humedad</div><div className="text-xl font-semibold">{coma(b.humedad)} %</div></div>
                     <div><div className="text-suave">Lectura</div><div className="text-xl font-semibold">{hora(b.ts)}</div></div>
                   </div>
+                  <div className="mt-3 border-t border-linea pt-3 text-sm text-suave">Ubicación: {campo} · <span className="font-mono">{b.lat.toFixed(5)}, {b.lon.toFixed(5)}</span></div>
                 </li>
               ))}
             </ul>

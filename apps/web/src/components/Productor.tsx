@@ -27,17 +27,23 @@ function Foto({ src, alto, children, className = "" }: { src?: string; alto: str
   );
 }
 
+function Reportando({ id }: { id: number }) {
+  const { data } = useGarantia(id);
+  if (!data) return <>Cargando…</>;
+  const equipos = data.tipo === "grano" ? data.bolsas.length : data.animales.length;
+  if (data.tipo === null) return <>Seguimiento por satélite</>;
+  return <>{equipos} {data.tipo === "grano" ? "sondas" : "caravanas"} reportando{data.avisos.length ? " · hay avisos" : ""}</>;
+}
+
 export function Inicio() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
   const { data: enCurso = null } = usePedido();
-  const { data: garantia } = useGarantia();
   const aceptar = useAccion<number>((id) => `/pedidos/${id}/aceptar`);
   if (isLoading || !yo) return <><Hueco alto="h-[340px]" /><Hueco alto="h-40" /></>;
 
   const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
   const abierta = enCurso && ["pedido", "cotizado", "enviado", "aprobado"].includes(enCurso.paso) ? enCurso : null;
-  const avisos = garantia?.avisos ?? [];
 
   return (
     <>
@@ -78,7 +84,7 @@ export function Inicio() {
               <div className="mt-6 grid grid-cols-3 gap-6 border-t border-linea pt-5">
                 <Dato rotulo={o.cuotas > 1 ? "Próxima cuota" : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={vence(p, 1)} />
                 <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
-                <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={`${garantia?.animales.length ?? 0} caravanas reportando${avisos.length ? " · hay avisos" : ""}`} />
+                <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={<Reportando id={p.id} />} />
               </div>
               <Link href={`/productor/creditos?id=${p.id}`} className="mt-6 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.98]">Ver la garantía en vivo</Link>
             </div>
@@ -137,7 +143,7 @@ export function Creditos() {
         ))}
       </div>
 
-      <Garantia comprometidos={p.cantidad} campo={p.campo} />
+      <Garantia pedidoId={p.id} comprometidos={p.cantidad} unidad={p.unidad} campo={p.campo} />
 
       <div className="grid grid-cols-[1fr_1.6fr] gap-5">
         <Tarjeta>

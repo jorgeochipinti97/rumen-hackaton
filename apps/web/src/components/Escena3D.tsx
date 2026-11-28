@@ -69,7 +69,7 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
     scene.background = new THREE.Color(0xa9c9d6);
     scene.fog = new THREE.Fog(0xa9c9d6, 90, 380);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
-    camera.position.set(9, 5.5, 11);
+    camera.position.set(22, 11, 26);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 4; controls.maxDistance = 160;
     controls.autoRotate = true; controls.autoRotateSpeed = 0.45; controls.target.set(0, 1, 0);
@@ -146,7 +146,8 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
       if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 
       if (d) {
-        if (!centro) cargarSuelo(d.centro);
+        if (!centro && d.centro) cargarSuelo(d.centro);
+        if (!centro) { renderer.render(scene, camera); return; }
         const presentes = new Set<string>();
         d.animales.forEach((a) => {
           presentes.add(a.equipo);
@@ -160,10 +161,10 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
         d.bolsas.forEach((b, i) => {
           presentes.add(b.equipo);
           const c = cosas.get(b.equipo) ?? nueva(b.equipo, hacerBolsa(), 3);
-          c.destino.set(-16, 0, -14 - i * 8); c.estado = b.estado; c.aro.scale.setScalar(0);
+          c.destino.copy(aMetros(b.lat, b.lon)); c.estado = b.estado; c.aro.scale.setScalar(0);
           const col = tono(b.estado);
           (c.haz.material as THREE.MeshBasicMaterial).color.set(col);
-          c.rotulo.innerHTML = `<b>Silobolsa · sonda ${b.equipo.slice(-4)}</b><br>CO2 ${String(b.co2).replace(".", ",")} % · humedad ${String(b.humedad).replace(".", ",")} % · ${b.estado}`;
+          c.rotulo.innerHTML = `<b>${b.lote} · sonda ${b.equipo.slice(-4)}</b><br>CO2 ${String(b.co2).replace(".", ",")} % · humedad ${String(b.humedad).replace(".", ",")} % · ${b.estado}`;
           c.rotulo.style.borderColor = `#${col.toString(16)}`;
         });
         for (const [k, c] of cosas) if (!presentes.has(k)) { scene.remove(c.grupo); c.rotulo.remove(); cosas.delete(k); }
@@ -183,7 +184,7 @@ export default function Escena3D({ datos }: { datos: Garantia | undefined }) {
         if (mueve) c.grupo.children[0].rotation.y += dt * 0.6;
         const fiebre = c.estado === "fiebre";
         c.aro.scale.setScalar(c.aro.scale.x === 0 ? 0 : 1 + Math.sin(t * (fiebre ? 9 : 3)) * (fiebre ? 0.22 : 0.07));
-        if (!foco && c.aro.scale.x !== 0) foco = c.grupo.position;
+        if (!foco) foco = c.grupo.position;
         p.copy(c.grupo.position).setY(c.aro.scale.x === 0 ? 3.6 : 2.3).project(camera);
         c.rotulo.style.display = p.z < 1 ? "block" : "none";
         c.rotulo.style.left = `${((p.x + 1) / 2) * w}px`; c.rotulo.style.top = `${((1 - p.y) / 2) * h}px`;
