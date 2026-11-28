@@ -4,6 +4,7 @@ import { LandingPhoto } from "@/components/landing/landing-photo";
 import { Grain, SectionLabel } from "@/components/landing/landing-ui";
 import { Logo } from "@/components/landing/logo";
 import { Reveal } from "@/components/landing/reveal";
+import { LINK_WHATSAPP, UNIDADES_PREVENTA, WHATSAPP_DUDAS as WHATSAPP } from "@/lib/preventa";
 
 // Los cuatro de la lámina de reservas del pitch (pitch/vercel_build.py).
 const RESERVARON = [
@@ -13,8 +14,6 @@ const RESERVARON = [
   { nombre: "Mariano Lanz", donde: "Corrientes", foto: "/sat/mariano.jpg", cabezas: "10.927" },
 ];
 
-// WhatsApp para dudas: 11 2298-4742 (se puede cambiar en el deploy con NEXT_PUBLIC_WHATSAPP_DUDAS).
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_DUDAS || "5491122984742").replace(/\D/g, "");
 
 const titulo = { fontFamily: "var(--font-display)", letterSpacing: "-0.04em" } as const;
 
@@ -29,7 +28,13 @@ export function Cierre() {
 
       <div className="relative mx-auto grid max-w-[1200px] gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:py-32">
         <Reveal className="lg:sticky lg:top-12 lg:self-start">
-          <SectionLabel onInk>Información</SectionLabel>
+          <div className="flex flex-wrap items-center gap-3">
+            <SectionLabel onInk>Información</SectionLabel>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#e0a84a] px-3 py-1 text-[12px] font-bold text-[#1c1a12]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1c1a12]" />
+              Preventa: solo {UNIDADES_PREVENTA} unidades
+            </span>
+          </div>
           <h2 className="mt-6 text-[2.2rem] font-bold leading-[1] tracking-tight sm:text-5xl lg:text-[4rem]" style={titulo}>
             Tu campo,
             <br />
@@ -58,7 +63,7 @@ export function Cierre() {
 
           {WHATSAPP && (
             <a
-              href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, tengo una duda sobre el kit Rumen TAC")}`}
+              href={LINK_WHATSAPP}
               target="_blank"
               rel="noreferrer"
               className="mt-8 inline-flex min-h-[52px] items-center gap-3 rounded-xl border border-[var(--ink-border)] bg-white/[0.06] px-5 text-[15px] font-semibold transition hover:bg-white/10"

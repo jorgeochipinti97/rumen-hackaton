@@ -431,3 +431,8 @@
   .raiz :global(#bajar) { bottom: calc(env(safe-area-inset-bottom) + 252px); }
   .raiz:global(.con-hoja) :global(#bajar) { display: none; }
 }
+/* La navbar de la landing va arriba de todo: la barra del 3D baja debajo de ella
+   (el resto de las hojas se acomoda solo porque mide `--barra`). «Quiero info»
+   ya está en la navbar. */
+.raiz :global(#panel) { top: calc(80px + env(safe-area-inset-top)); }
+.raiz :global(#salir) { display: none; }
