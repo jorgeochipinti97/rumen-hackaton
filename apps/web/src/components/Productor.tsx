@@ -188,10 +188,11 @@ export function Inicio() {
 export function Creditos() {
   const { data: yo } = usePerfil();
   const { data: pedidos, isLoading } = usePedidos();
-  const activos = (pedidos ?? []).filter((p) => p.paso === "activo" || fin(p));
   const [elegido, setElegido] = useState<number | null>(() => (typeof location === "undefined" ? null : Number(new URLSearchParams(location.search).get("id")) || null));
+  const activos = (pedidos ?? []).filter((p) => p.paso === "activo");
+  const terminado = (pedidos ?? []).find((x) => fin(x) && x.id === elegido);
   if (isLoading) return <><Hueco alto="h-32" /><Hueco alto="h-[560px]" /></>;
-  if (!activos.length)
+  if (!activos.length && !terminado)
     return (
       <Foto src="/img/ganado.jpg" alto="h-80">
         <h1 className="text-4xl font-semibold tracking-tighter">No tenés créditos vigentes.</h1>
@@ -199,9 +200,9 @@ export function Creditos() {
         <Link href="/productor/solicitar" className="mt-5 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a]">Solicitar crédito</Link>
       </Foto>
     );
-  const p = activos.find((x) => x.id === elegido) ?? activos[0];
+  const p = terminado ?? activos.find((x) => x.id === elegido) ?? activos[0];
   const o = p.oferta!, c = p.cotizacion!;
-  const selector = activos.length > 1 && (
+  const selector = !terminado && activos.length > 1 && (
     <Desplegable oscuro rotulo="Elegir préstamo" className="w-[min(340px,62vw)]" valor={String(p.id)} onCambio={(v) => setElegido(Number(v))} opciones={activos.map((x) => [String(x.id), `N.° ${x.id} · ${x.titulo}`, fin(x) ? "terminado" : undefined] as [string, string, string?])} />
   );
   const volver = <Link href="/productor" aria-label="Todos los préstamos" className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#0c241a]/85 px-4 text-[15px] font-medium backdrop-blur-xl transition hover:bg-[#0c241a]">← <span className="max-md:hidden">Préstamos</span></Link>;
