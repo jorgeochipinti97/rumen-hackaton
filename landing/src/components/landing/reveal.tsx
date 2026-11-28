@@ -12,7 +12,8 @@ interface RevealProps {
   className?: string;
   /** Segundos de retraso. Para escalonar hermanos, no para frenar la página. */
   delay?: number;
-  /** Cuánto sube al entrar, en px. */
+  /** Cuánto sube al entrar, en px. 28 y no 20: a 20 el desplazamiento se
+   *  confunde con el fundido y la entrada se lee como un simple fade. */
   y?: number;
 }
 
@@ -32,7 +33,7 @@ interface RevealProps {
  * Se mantiene el mismo árbol de DOM en los dos casos (mismo `motion.div`,
  * distintas variantes) para que activar el sistema no remonte medio home.
  */
-export function Reveal({ children, className, delay = 0, y = 20 }: RevealProps) {
+export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) {
   const reduce = useReducedMotion();
 
   const variants = reduce
@@ -52,9 +53,28 @@ export function Reveal({ children, className, delay = 0, y = 20 }: RevealProps) 
       whileInView="show"
       // `once` para que no se re-anime al hacer scroll para arriba: repetir la
       // entrada convierte el scroll en un parpadeo.
-      // El margen negativo la dispara un toque antes de entrar del todo, así
-      // el elemento nunca se ve terminando de aparecer.
-      viewport={{ once: true, margin: '-80px' }}
+      //
+      //
+      // ─── EL MARGEN VA AL REVÉS DE LO QUE PARECE ────────────────────────
+      // Esto es `rootMargin` de IntersectionObserver, no un umbral de
+      // "cuánto se ve", y el signo hace lo contrario de lo que uno espera:
+      //
+      //   · POSITIVO abajo AGRANDA la caja hacia abajo → dispara ANTES, con
+      //     el elemento todavía fuera de pantalla.
+      //   · NEGATIVO abajo ACHICA la caja → dispara DESPUÉS, con el elemento
+      //     ya un rato adentro.
+      //
+      // Pasó por los dos extremos en un día. Arrancó en `-80px` con un
+      // comentario que decía que disparaba antes: disparaba tarde, y se
+      // agarraba la animación a mitad del scroll. Se corrigió a `25%`
+      // positivo y se pasó de largo para el otro lado: las secciones
+      // terminaban de entrar antes de asomar, así que el efecto existía y no
+      // se veía nunca.
+      //
+      // -12% es el punto medio: el elemento arranca cuando ya entró un 12%
+      // de pantalla, o sea con su borde bien adentro del cuadro. Se ve
+      // entrar, que es el punto, y no se lo agarra a medio camino.
+      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
       variants={variants}
     >
       {children}

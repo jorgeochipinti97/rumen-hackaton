@@ -15,7 +15,7 @@ export function Reservaron() {
     <section className="border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto max-w-[1400px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10 lg:py-28">
         <Reveal>
-          <SectionLabel index="05">Ya reservaron</SectionLabel>
+          <SectionLabel index="04">Ya reservaron</SectionLabel>
           <h2
             className="mt-6 max-w-3xl text-[1.85rem] font-bold leading-[1.05] tracking-tight sm:text-4xl lg:text-[clamp(2.5rem,3.4vw,3.4rem)]"
             style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.035em" }}

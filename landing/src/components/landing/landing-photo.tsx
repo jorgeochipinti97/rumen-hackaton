@@ -14,6 +14,42 @@ interface LandingPhotoProps {
   priority?: boolean;
   /** Oscurecido encima, para que el texto de arriba se lea siempre. */
   scrim?: boolean;
+  /**
+   * `object-position` del recorte. Default `center`.
+   *
+   * Existe como prop porque el `style` inline de abajo le gana a cualquier
+   * clase `object-*` de Tailwind: sin esto, reencuadrar desde el consumidor
+   * es imposible.
+   */
+  objectPosition?: string;
+  /**
+   * `sizes` de `next/image`. El default sirve a las fotos que ocupan media
+   * columna en escritorio; una foto A SANGRE tiene que pasar `100vw`, o el
+   * navegador elige un archivo de la mitad del ancho y lo estira.
+   */
+  sizes?: string;
+  /**
+   * `object-fit`. `cover` para fotografía —llena el cuadro y recorta—;
+   * `contain` para una imagen con forma propia y fondo transparente (un
+   * mockup, un logo), donde recortar sería mutilarla.
+   */
+  objectFit?: 'cover' | 'contain';
+  /**
+   * Miniatura en línea que se muestra desenfocada mientras baja la foto.
+   *
+   * Sólo la pasa el hero, y ahí no es un adorno: es la única foto que se ve
+   * ANTES de que el visitante scrollee, así que es la única cuya demora se
+   * lee como "la página está rota". Las demás entran ya cargadas porque están
+   * abajo del pliegue.
+   *
+   * Se pasa a mano —ver `hero-blur.ts`— porque `next/image` sólo lo genera
+   * para imágenes importadas, y acá el `src` es texto a propósito.
+   *
+   * Va junto con `objectPosition`: el desenfoque usa el MISMO encuadre que la
+   * foto, así que la línea del horizonte no se mueve cuando una reemplaza a la
+   * otra.
+   */
+  blurDataURL?: string;
 }
 
 /**
@@ -39,6 +75,10 @@ export function LandingPhoto({
   fallback = null,
   priority = false,
   scrim = true,
+  objectPosition = 'center',
+  sizes = '(max-width: 768px) 100vw, 50vw',
+  objectFit = 'cover',
+  blurDataURL,
 }: LandingPhotoProps) {
   const [failed, setFailed] = useState(false);
 
@@ -54,9 +94,13 @@ export function LandingPhoto({
         // El contenedor manda: `fill` necesita un padre posicionado y con alto
         // propio, así el hueco existe desde el primer frame y la foto no empuja
         // nada al entrar.
-        sizes="(max-width: 768px) 100vw, 50vw"
+        sizes={sizes}
         className={className}
-        style={{ objectFit: 'cover', objectPosition: 'center' }}
+        // `next/image` lee `objectFit` y `objectPosition` de este mismo style
+        // para encuadrar el desenfoque, así que las dos imágenes caen en el
+        // mismo lugar sin que haya que repetir los valores.
+        style={{ objectFit, objectPosition }}
+        {...(blurDataURL ? { placeholder: 'blur' as const, blurDataURL } : {})}
         onError={() => setFailed(true)}
       />
       {scrim && (
