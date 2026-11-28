@@ -36,7 +36,7 @@ export default function Kit() {
         <div className="relative space-y-6">
           <div>
             <div className="font-mono text-[13px] uppercase tracking-wider text-verde">Sistema de diseño · Rumen TAC</div>
-            <h1 className="mt-1 text-6xl font-semibold tracking-tighter">Vidrio líquido, <span className="text-verde">verde campo.</span></h1>
+            <h1 className="mt-1 text-4xl md:text-6xl font-semibold tracking-tighter">Vidrio líquido, <span className="text-verde">verde campo.</span></h1>
             <p className="mt-3 max-w-2xl text-lg text-suave">Una sola familia de piezas para los tres roles. Todo lo que ves acá se puede tocar.</p>
           </div>
           <div className="sticky top-[84px] z-10 w-fit">
@@ -44,7 +44,7 @@ export default function Kit() {
           </div>
 
           <Titulo id="Base" n="01" nota="Geist para leer, Geist Mono para rótulos y números técnicos. Un solo acento.">Color y letra</Titulo>
-          <div className="grid grid-cols-[1.2fr_1fr] gap-5">
+          <div className="grid md:grid-cols-[1.2fr_1fr] gap-5">
             <Vidrio>
               <div className="grid grid-cols-3 gap-3">
                 {COLORES.map(([n, c]) => (
@@ -56,7 +56,7 @@ export default function Kit() {
               </div>
             </Vidrio>
             <Vidrio>
-              <div className="text-5xl font-semibold tracking-tighter">6.539 kg</div>
+              <div className="text-4xl md:text-5xl font-semibold tracking-tighter">6.539 kg</div>
               <div className="mt-2 text-2xl font-semibold tracking-tight">Crédito al ritmo del campo</div>
               <p className="mt-2 text-suave">Hacienda y grano, a la vista del prestamista.</p>
               <div className="mt-3 font-mono text-[13px] uppercase tracking-wider text-verde">Rótulo · en vivo</div>
@@ -95,7 +95,7 @@ export default function Kit() {
           </Vidrio>
 
           <Titulo id="Carga" n="04" nota="Cada espera tiene su forma: una acción, una lista, una pantalla entera.">Carga</Titulo>
-          <div className="grid grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-3 gap-5">
             <Vidrio className="space-y-6">
               <Fila><Anillo className="text-verde" medida={28} /><Puntos /><span className="text-suave">Consultando el Banco Central</span></Fila>
               <Barra />
@@ -114,7 +114,7 @@ export default function Kit() {
           </div>
 
           <Titulo id="Formularios" n="05" nota="Campos grandes, con unidad y con el error dicho en criollo.">Formularios</Titulo>
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 gap-5">
             <Vidrio className="space-y-5">
               <Campo rotulo="Precio por vientre" unidad="$" defaultValue="2.500.000" ayuda="Se convierte a kilos de novillo al precio de Cañuelas." />
               <Campo rotulo="CUIT" defaultValue="30-1234" error="El CUIT tiene 11 números." />
@@ -128,7 +128,7 @@ export default function Kit() {
               <Deslizador rotulo="Plazo" valor={plazo} min={1} max={10} unidad="años" onCambio={setPlazo} />
               <div className="border-t border-verde/25 pt-5">
                 <div className="font-mono text-xs uppercase tracking-wider text-verde">Vas a pedir</div>
-                <div className="text-5xl font-semibold tracking-tighter">{Math.round((cabezas * 2500000) / 4061).toLocaleString("es-AR")}<span className="ml-2 text-xl text-suave">kg de novillo</span></div>
+                <div className="text-4xl md:text-5xl font-semibold tracking-tighter">{Math.round((cabezas * 2500000) / 4061).toLocaleString("es-AR")}<span className="ml-2 text-xl text-suave">kg de novillo</span></div>
               </div>
             </Vidrio>
           </div>
@@ -163,9 +163,9 @@ export default function Kit() {
             <div className="absolute -top-14 right-0 flex gap-2">
               {[-1, 1].map((s) => <Accion key={s} variante="vidrio" tamano="chico" className="!w-9 !px-0" aria-label={s < 0 ? "Anterior" : "Siguiente"} onClick={() => carril.current?.scrollBy({ left: s * 380, behavior: "smooth" })}>{s < 0 ? "←" : "→"}</Accion>)}
             </div>
-            <div ref={carril} className="carril -mx-8 flex gap-5 overflow-x-auto px-8 pb-6">
+            <div ref={carril} className="carril -mx-4 md:-mx-8 flex gap-5 overflow-x-auto px-4 md:px-8 pb-6">
               {[["Préstamo 1", "768 kg", "Comprar vientres · 5 años", "/img/ganado.jpg"], ["Préstamo 2", "5.103 kg", "Guardar el grano · 9 meses", "/img/silobolsa.jpg"], ["Caravana", "38,5 °C", "Tranquila · firma válida", "/img/caravana.jpg"], ["Sonda", "CO2 2,1 %", "Bolsa segura", "/img/sonda.jpg"], ["Cosecha", "180 días", "Sembrar · se paga con la cosecha", "/img/soja.jpg"]].map(([r, v, d, f]) => (
-                <article key={r} className="group relative h-64 w-[360px] shrink-0 overflow-hidden rounded-[28px] border border-white/15 transition duration-300 hover:-translate-y-1">
+                <article key={r} className="group relative h-64 w-[min(360px,84vw)] shrink-0 overflow-hidden rounded-[28px] border border-white/15 transition duration-300 hover:-translate-y-1">
                   <img src={f} alt="" width={1600} height={900} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
                   <div className="vidrio vidrio-oscuro absolute inset-x-3 bottom-3 rounded-[20px] px-5 py-4">
                     <div className="font-mono text-xs uppercase tracking-wider text-verde">{r}</div>
@@ -179,7 +179,7 @@ export default function Kit() {
           </div>
 
           <Titulo id="Avisos" n="09" nota="Lo que pasa en el campo llega como aviso. Lo que hay que decidir, como una hoja.">Avisos y hojas</Titulo>
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 gap-5">
             <div className="space-y-3">
               {mostrar && <Aviso tono="rojo" titulo="Fiebre: 40,6 °C" onCerrar={() => setMostrar(false)}>Animal 032010002494716 · San Alfonso</Aviso>}
               <Aviso tono="ambar" titulo="Bolsa riesgosa: CO2 8,6 %">Lote 1 · Los Jazmines</Aviso>

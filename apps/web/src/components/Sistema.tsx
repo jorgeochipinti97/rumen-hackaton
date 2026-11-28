@@ -28,7 +28,7 @@ function Carril({ children, paso }: { children: React.ReactNode; paso: number })
   const mover = (signo: number) => caja.current?.scrollBy({ left: signo * paso, behavior: "smooth" });
   return (
     <div className="relative">
-      <div ref={caja} className="carril -mx-8 flex gap-5 overflow-x-auto px-8 pb-6 pt-1">{children}<div className="w-3 shrink-0" /></div>
+      <div ref={caja} className="carril -mx-4 md:-mx-8 flex gap-5 overflow-x-auto px-4 md:px-8 pb-6 pt-1">{children}<div className="w-3 shrink-0" /></div>
       <div className="absolute -top-12 right-0 flex gap-2">
         {[-1, 1].map((s) => (
           <button key={s} onClick={() => mover(s)} aria-label={s < 0 ? "Anterior" : "Siguiente"} className="vidrio flex size-10 items-center justify-center rounded-full text-lg transition hover:bg-white/15 active:scale-95">{s < 0 ? "←" : "→"}</button>
@@ -45,7 +45,7 @@ export function Conexiones() {
   return (
     <Carril paso={380}>
       {data.map((c) => (
-        <article key={c.nombre} className="vidrio flex h-60 w-[360px] shrink-0 flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1">
+        <article key={c.nombre} className="vidrio flex h-60 w-[min(360px,84vw)] shrink-0 flex-col rounded-3xl p-6 transition duration-300 hover:-translate-y-1">
           <div className="flex items-start justify-between gap-3">
             <div className="font-mono text-xs uppercase tracking-wider text-suave">{c.tipo}</div>
             <Pastilla tono={ESTADO[c.estado][1]}>{ESTADO[c.estado][0]}</Pastilla>
@@ -69,18 +69,18 @@ export function Sistema() {
         <div className="flex items-end justify-between gap-8">
           <div>
             <Rotulo>Todos ven lo mismo</Rotulo>
-            <h1 className="mt-1 text-5xl font-semibold tracking-tighter">Cómo está armado el sistema</h1>
+            <h1 className="mt-1 text-4xl md:text-5xl font-semibold tracking-tighter">Cómo está armado el sistema</h1>
             <p className="mt-3 max-w-2xl text-lg text-suave">El productor, Rumen TAC y el prestamista miran las mismas fuentes, con el mismo estado.</p>
           </div>
           <div className="vidrio rounded-3xl px-7 py-5 text-right">
-            <div className="text-5xl font-semibold tracking-tighter text-verde">{conectadas}<span className="text-2xl text-suave"> de {data.length}</span></div>
+            <div className="text-4xl md:text-5xl font-semibold tracking-tighter text-verde">{conectadas}<span className="text-2xl text-suave"> de {data.length}</span></div>
             <div className="font-mono text-xs uppercase tracking-wider text-suave">conexiones activas</div>
           </div>
         </div>
 
         <div className="pt-8">
           <Carril paso={560}>
-            <section className="vidrio flex min-h-[470px] w-[540px] shrink-0 flex-col rounded-[28px] p-8">
+            <section className="vidrio flex min-h-[470px] w-[min(540px,88vw)] shrink-0 flex-col rounded-[28px] p-5 md:p-8">
               <Rotulo>1 · De dónde sale cada dato</Rotulo>
               <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5">
                 {GRUPOS.map((g) => (
@@ -95,7 +95,7 @@ export function Sistema() {
                 ))}
               </div>
             </section>
-            <section className="vidrio vidrio-verde flex min-h-[470px] w-[540px] shrink-0 flex-col rounded-[28px] p-8">
+            <section className="vidrio vidrio-verde flex min-h-[470px] w-[min(540px,88vw)] shrink-0 flex-col rounded-[28px] p-5 md:p-8">
               <Rotulo>2 · Qué hace Rumen TAC</Rotulo>
               <ol className="mt-5 space-y-5">
                 {HACE.map(([que, como], k) => (
@@ -107,7 +107,7 @@ export function Sistema() {
               </ol>
               <p className="mt-auto border-t border-verde/25 pt-4 font-mono text-xs uppercase tracking-wider text-verde">API · servidor MCP · base de datos</p>
             </section>
-            <section className="vidrio flex min-h-[470px] w-[540px] shrink-0 flex-col rounded-[28px] p-8">
+            <section className="vidrio flex min-h-[470px] w-[min(540px,88vw)] shrink-0 flex-col rounded-[28px] p-5 md:p-8">
               <Rotulo>3 · Quién lo ve</Rotulo>
               <ul className="mt-5 space-y-5">
                 {VEN.map(([quien, que]) => (

@@ -37,7 +37,7 @@ export function Indicadores({ principal, resto, foto }: { principal: Indicador; 
         <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/70 to-[#06140f]/20" />
         <div className="absolute inset-0 flex flex-col justify-end p-6">
           <div className="font-mono text-xs uppercase tracking-wider text-verde">{principal.rotulo}</div>
-          <div className="mt-1 text-5xl font-semibold tracking-tighter">
+          <div className="mt-1 text-4xl md:text-5xl font-semibold tracking-tighter">
             {principal.valor}
             {principal.unidad && <span className="ml-2 text-xl font-medium tracking-tight text-suave">{principal.unidad}</span>}
           </div>
@@ -135,7 +135,7 @@ export const Esqueleto = () => (
 );
 
 export const SinConexion = ({ onReintentar }: { onReintentar: () => void }) => (
-  <div className="rounded-2xl border border-rojo/50 bg-rojo/[0.07] p-8">
+  <div className="rounded-2xl border border-rojo/50 bg-rojo/[0.07] p-5 md:p-8">
     <h2 className="text-2xl font-semibold tracking-tight">No pudimos traer los créditos.</h2>
     <p className="mt-1 text-suave">El servidor de Rumen TAC no respondió. Fijate que esté corriendo y volvé a probar.</p>
     <Boton tono="borde" className="mt-5" onClick={onReintentar}>Volver a probar</Boton>
@@ -146,7 +146,7 @@ export const Portada = ({ foto, titulo, texto }: { foto: string; titulo: string;
   <div className="relative h-80 overflow-hidden rounded-2xl border border-linea bg-panel">
     <img src={foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
     <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/50 to-transparent" />
-    <div className="absolute inset-0 flex flex-col justify-end p-8">
+    <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-8">
       <h2 className="text-4xl font-semibold tracking-tighter">{titulo}</h2>
       <p className="mt-2 max-w-[60ch] text-lg text-suave">{texto}</p>
     </div>

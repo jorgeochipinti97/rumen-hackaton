@@ -47,3 +47,16 @@ body { -webkit-font-smoothing: antialiased; }
 .pista > .globo.abajo { bottom: auto; top: calc(100% + 10px); }
 
 .selector { appearance: none; -webkit-appearance: none; padding-right: 2.75rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23a9c4b6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1.1rem center; cursor: pointer; }
+
+@media (max-width: 767px) {
+  .apila { grid-template-columns: minmax(0, 1fr) !important; }
+  .apila2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .fila-m { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; row-gap: 14px; }
+  .fila-m > :nth-child(1) { display: none; }
+  .fila-m > :nth-child(2), .fila-m > :last-child { grid-column: 1 / -1; }
+  .fila-m > :last-child { justify-self: stretch; }
+  .fila-m > [data-r]::before { content: attr(data-r); display: block; margin-bottom: 2px; font: 500 10px var(--font-geist-mono), ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--color-suave, #a9c4b6); }
+  html, body { overflow-x: hidden; }
+}
+
+.sin-barra { scrollbar-width: none; } .sin-barra::-webkit-scrollbar { display: none; }

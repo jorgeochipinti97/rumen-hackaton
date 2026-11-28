@@ -37,7 +37,7 @@ function Novedades() {
         {nuevas > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-verde px-1 text-[11px] font-semibold text-[#06201a]">{nuevas}</span>}
       </button>
       {abierto && (
-        <div className="entra absolute right-0 top-11 z-30 w-[400px] overflow-hidden rounded-3xl border border-white/15 bg-[#0c241a]/95 shadow-[0_24px_60px_rgba(0,0,0,.55)] backdrop-blur-xl">
+        <div className="entra absolute right-0 top-11 z-30 w-[400px] overflow-hidden max-md:fixed max-md:inset-x-3 max-md:top-14 max-md:w-auto rounded-3xl border border-white/15 bg-[#0c241a]/95 shadow-[0_24px_60px_rgba(0,0,0,.55)] backdrop-blur-xl">
           <div className="border-b border-white/10 px-5 py-3 font-mono text-xs uppercase tracking-wider text-verde">Novedades de los créditos</div>
           <ul className="max-h-[420px] divide-y divide-white/10 overflow-y-auto">
             {eventos.length === 0 && <li className="px-5 py-6 text-suave">Todavía no pasó nada.</li>}
@@ -61,6 +61,7 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
   useLayoutEffect(() => {
     const el = caja.current?.querySelector<HTMLAnchorElement>('[aria-current="page"]');
     setGota(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    el?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [ruta, nav.length]);
   const extra = (href: string, nombre: string) => (
     <Link href={href} className={`rounded-full px-3.5 py-1.5 font-medium transition ${ruta === href ? "bg-white/12 text-tinta" : "text-verde hover:bg-white/8"}`}>{nombre}</Link>
@@ -70,28 +71,28 @@ export function Shell({ rol, nav = [], children }: { rol: string; nav?: [string,
     <div className="min-h-[100dvh]">
       <Fondo />
       <header className="sticky top-0 z-20 border-b border-white/10 bg-fondo/55 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between px-8">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="text-2xl font-semibold tracking-tighter">Rumen <span className="text-verde">TAC</span></Link>
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-y-2 px-3 py-2.5 md:h-[68px] md:flex-nowrap md:px-8 md:py-0">
+          <div className="flex items-center gap-8 max-md:contents">
+            <Link href="/" className="text-xl font-semibold tracking-tighter md:text-2xl">Rumen <span className="text-verde">TAC</span></Link>
             {nav.length > 0 && (
-              <nav ref={caja} className="vidrio relative flex rounded-full p-1">
+              <nav ref={caja} className="vidrio sin-barra relative flex rounded-full p-1 max-md:order-3 max-md:w-full max-md:overflow-x-auto">
                 {gota && <span className="absolute bottom-1 top-1 rounded-full bg-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_6px_18px_rgba(0,0,0,.3)]" style={{ left: gota.left, width: gota.width, transition: "left .45s cubic-bezier(0.16,1,0.3,1), width .45s cubic-bezier(0.16,1,0.3,1)" }} />}
                 {nav.map(([href, nombre]) => (
-                  <Link key={href} href={href} aria-current={ruta === href ? "page" : undefined} className={`relative z-10 rounded-full px-4 py-1.5 text-[15px] font-medium transition-colors ${ruta === href ? "text-tinta" : "text-suave hover:text-tinta"}`}>{nombre}</Link>
+                  <Link key={href} href={href} aria-current={ruta === href ? "page" : undefined} className={`relative z-10 whitespace-nowrap rounded-full px-4 py-1.5 text-[15px] font-medium transition-colors max-md:px-3 max-md:text-sm ${ruta === href ? "text-tinta" : "text-suave hover:text-tinta"}`}>{nombre}</Link>
                 ))}
               </nav>
             )}
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-1.5 text-sm md:gap-2">
             <Novedades />
-            {extra("/sistema", "Sistema")}
-            {extra("/kit", "Diseño")}
-            <span className="ml-2 text-suave">Entraste como <b className="font-medium text-tinta">{rol}</b></span>
+            <span className="max-md:hidden">{extra("/sistema", "Sistema")}</span>
+            <span className="max-md:hidden">{extra("/kit", "Diseño")}</span>
+            <span className="ml-2 text-suave max-lg:hidden">Entraste como <b className="font-medium text-tinta">{rol}</b></span>
             <Link href="/" className="vidrio ml-2 rounded-full px-3.5 py-1.5 text-suave transition hover:text-tinta">Cambiar</Link>
           </div>
         </div>
       </header>
-      <main className="entra mx-auto max-w-[1360px] space-y-5 px-8 py-7">{children}</main>
+      <main className="entra mx-auto max-w-[1360px] space-y-5 px-4 py-5 md:px-8 md:py-7">{children}</main>
     </div>
   );
 }

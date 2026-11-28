@@ -16,13 +16,13 @@ export function Ficha({ c }: { c: Cotizacion }) {
         <Pastilla tono={c.sello.ok ? "verde" : "ambar"}>{c.sello.ok ? "Sellada" : "Sin sello"}</Pastilla>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-6 border-t border-linea pt-6">
+      <div className="mt-6 grid md:grid-cols-3 gap-6 border-t border-linea pt-6">
         <Dato rotulo="Pide" valor={`${nf(c.total.kg)} kg de novillo`} nota={`$ ${nf(c.total.pesos)} · USD ${nf(c.total.usd)}`} />
         <Dato rotulo="Plazo" valor={c.plazoTexto} nota={c.pago} />
         <Dato rotulo="Garantía" valor={`${c.garantia.cobertura} %`} nota={c.garantia.que} />
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-x-10 gap-y-2 border-t border-linea pt-5 text-[15px]">
+      <div className="mt-6 grid md:grid-cols-2 gap-x-10 gap-y-2 border-t border-linea pt-5 text-[15px]">
         <Fila a="Monto pedido" b={`${nf(c.hacienda.kg)} kg · $ ${nf(c.hacienda.pesos)}`} />
         <Fila a="Kit de equipos, en cuotas" b={c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)}` : "No incluido"} />
         <Fila a="Novillo en Cañuelas" b={`$ ${nf(c.novillo)} por kilo vivo`} />

@@ -11,7 +11,7 @@ const ETAPAS = [
 
 export function Linea({ pedido }: { pedido: Pedido | null }) {
   return (
-    <ol className="grid grid-cols-4 gap-3">
+    <ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {ETAPAS.map((e, i) => {
         const evento = pedido?.eventos.find((x) => x.paso === e.hecha);
         const enCurso = !evento && !!pedido && e.enCurso.includes(pedido.paso);

@@ -8,7 +8,7 @@ import { Boton, Pastilla, Rotulo, Tarjeta } from "./ui";
 const Escena3D = dynamic(() => import("./Escena3D"), { ssr: false });
 const coma = (n: number) => String(n).replace(".", ",");
 
-function Campo3D({ datos }: { datos: Datos | undefined }) {
+function Campo3D({ datos, lleno = false }: { datos: Datos | undefined; lleno?: boolean }) {
   const marco = useRef<HTMLIFrameElement>(null);
   const [listo, setListo] = useState(false);
   useEffect(() => {
@@ -19,15 +19,30 @@ function Campo3D({ datos }: { datos: Datos | undefined }) {
   useEffect(() => {
     if (listo && datos) marco.current?.contentWindow?.postMessage({ campoId: datos.campoId, animales: datos.animales, bolsas: datos.bolsas }, "*");
   }, [listo, datos]);
+  const caja = useRef<HTMLDivElement>(null);
+  const [completa, setCompleta] = useState(false);
+  useEffect(() => {
+    const cambio = () => setCompleta(document.fullscreenElement === caja.current);
+    document.addEventListener("fullscreenchange", cambio);
+    return () => document.removeEventListener("fullscreenchange", cambio);
+  }, []);
   return (
-    <div className="relative h-[560px] w-full overflow-hidden rounded-xl bg-[#cfdde2]">
-      <iframe ref={marco} src={`${API_URL}/campo3d/index.html`} title="Campo 3D" className="absolute inset-0 size-full border-0" />
+    <div ref={caja} className={lleno ? "absolute inset-0 bg-[#cfdde2]" : "relative h-[78dvh] min-h-[520px] w-full overflow-hidden rounded-[20px] bg-[#cfdde2] max-md:h-[72dvh] max-md:min-h-[440px]"}>
+      {!lleno && <button onClick={() => (completa ? document.exitFullscreen() : caja.current?.requestFullscreen())} className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/25 bg-[#0c241a]/80 px-4 py-2 text-sm font-medium text-tinta backdrop-blur transition hover:bg-[#0c241a] max-md:hidden">{completa ? "Salir de pantalla completa" : "Pantalla completa"}</button>}
+      <iframe ref={marco} allow="fullscreen" src={`${API_URL}/campo3d/index.html`} title="Campo 3D" className="absolute inset-0 size-full border-0" />
       {!listo && <div className="absolute inset-0 flex items-center justify-center bg-panel text-suave">Cargando el campo…</div>}
     </div>
   );
 }
 
-export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles = false }: { pedidoId: number; comprometidos: number; unidad: string; campo: string | null; conControles?: boolean }) {
+export function Vivo3D({ pedidoId }: { pedidoId: number }) {
+  const { data } = useGarantia(pedidoId);
+  const { data: campo3d } = useCampo3d();
+  if (data?.tipo === null) return <div className="absolute inset-0 flex items-center justify-center bg-panel px-10 text-center text-suave">Esta garantía se sigue por satélite, no con equipos en el campo.</div>;
+  return campo3d?.disponible ? <Campo3D datos={data} lleno /> : <div className="absolute inset-0"><Escena3D datos={data} /></div>;
+}
+
+export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles = false, soloDatos = false }: { pedidoId: number; comprometidos: number; unidad: string; campo: string | null; conControles?: boolean; soloDatos?: boolean }) {
   const { data } = useGarantia(pedidoId);
   const grano = data?.tipo === "grano";
   const { data: campo3d } = useCampo3d();
@@ -35,8 +50,8 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
   const animales = data?.animales ?? [], bolsas = data?.bolsas ?? [], avisos = data?.avisos ?? [];
 
   return (
-    <div className="grid grid-cols-[1.7fr_1fr] gap-5">
-      <Tarjeta className="!p-3">
+    <div className="space-y-5">
+      {!soloDatos && <Tarjeta className="!p-3">
         <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-3 pt-2">
           <div className="flex items-center gap-3">
             <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-verde opacity-70" /><span className="relative inline-flex size-2.5 rounded-full bg-verde" /></span>
@@ -51,9 +66,9 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
           )}
         </div>
         {data?.tipo === null ? <div className="flex h-[560px] items-center justify-center rounded-xl bg-panel px-10 text-center text-suave">Esta garantía se sigue por satélite, no con equipos en el campo.</div> : campo3d?.disponible ? <Campo3D datos={data} /> : <Escena3D datos={data} />}
-      </Tarjeta>
+      </Tarjeta>}
 
-      <div className="space-y-5">
+      <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
         <Tarjeta className={avisos.length ? "!border-rojo/60 !bg-rojo/[0.08]" : ""}>
           <Rotulo>Avisos</Rotulo>
           {avisos.length === 0 ? (

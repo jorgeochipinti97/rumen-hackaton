@@ -87,6 +87,18 @@ const CAPA = `
     requestAnimationFrame(cuadro);
     if (!window.__listo) { try { if (estado && estado.A && estado.A.length) { window.__listo = true; campoActual = estado.campo.id; parent.postMessage({ campo3d: 'listo' }, '*'); aplicar(); } } catch (e) {} return; }
     if (estado.campo.id !== campoActual) { campoActual = estado.campo.id; limpiar(); aplicar(); }
+    const n = $('nombres');
+    if (n && n.checked) { n.checked = false; n.dispatchEvent(new Event('change')); }
+    controls.enablePan = false; controls.minDistance = 10; controls.maxDistance = 150;
+    const s = marcas[0] && marcas[0].an;
+    if (s && !vuelo) {
+      const dx = (s.x - controls.target.x) * 0.08, dz = (-s.y - controls.target.z) * 0.08;
+      controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
+    }
+    if (!s && bolsas[0] && !vuelo) {
+      const dx = (bolsas[0].g.position.x - controls.target.x) * 0.08, dz = (bolsas[0].g.position.z - controls.target.z) * 0.08;
+      controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
+    }
     for (const m of marcas) {
       if (!m.an) continue;
       m.aro.position.set(m.an.x, 0.15, -m.an.y); m.haz.position.set(m.an.x, 0, -m.an.y);

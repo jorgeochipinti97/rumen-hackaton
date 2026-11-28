@@ -68,10 +68,10 @@ export function Segmento<T extends string>({ opciones, valor, onCambio }: { opci
     if (el) setGota({ left: el.offsetLeft, width: el.offsetWidth });
   }, [valor, opciones.length]);
   return (
-    <div ref={caja} role="tablist" className="vidrio relative inline-flex rounded-full p-1.5">
+    <div ref={caja} role="tablist" className="vidrio relative inline-flex max-w-full overflow-x-auto rounded-full p-1.5">
       <span className="absolute bottom-1.5 top-1.5 rounded-full bg-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_6px_18px_rgba(0,0,0,.3)]" style={{ left: gota.left, width: gota.width, transition: `left .45s ${suave}, width .45s ${suave}` }} />
       {opciones.map(([v, nombre]) => (
-        <button key={v} data-v={v} role="tab" aria-selected={v === valor} onClick={() => onCambio(v)} className={`relative z-10 rounded-full px-5 py-2 text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-verde/70 ${v === valor ? "text-tinta" : "text-suave hover:text-tinta"}`}>{nombre}</button>
+        <button key={v} data-v={v} role="tab" aria-selected={v === valor} onClick={() => onCambio(v)} className={`relative z-10 whitespace-nowrap rounded-full px-5 py-2 text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-verde/70 ${v === valor ? "text-tinta" : "text-suave hover:text-tinta"}`}>{nombre}</button>
       ))}
     </div>
   );
@@ -139,7 +139,7 @@ export function Hoja({ abierta, titulo, onCerrar, children }: { abierta: boolean
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={titulo}>
       <button aria-label="Cerrar" onClick={onCerrar} className="absolute inset-0 bg-[#020a07]/60 backdrop-blur-sm" />
-      <div className="vidrio entra relative w-full max-w-lg rounded-[28px] p-8">
+      <div className="vidrio entra relative w-full max-w-lg rounded-[28px] p-5 md:p-8">
         <h3 className="text-2xl font-semibold tracking-tight">{titulo}</h3>
         <div className="mt-3 text-suave">{children}</div>
       </div>
