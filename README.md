@@ -6,6 +6,7 @@ Proyecto para el Aleph Hackathon Rosario (28/11/2026), track Finanzas.
 
 Le llevamos a quien presta, banco o privado, un productor ya calificado, y le mostramos su garantía (hacienda y grano) todos los días.
 
+- Pitch: `pitch/pitch.pdf`
 - Aplicación: `apps/api` (NestJS + Prisma + Postgres) y `apps/web` (Next.js)
 - Hardware: `hardware/`
 
