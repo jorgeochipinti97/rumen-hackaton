@@ -68,7 +68,7 @@ La sonda clasifica la bolsa con los valores de INTA:
 
 Fuentes: [Bartosik y otros, INTA PRECOP II, 2009](https://plasticoscarmen.com/wp-content/uploads/2018/10/esp_almacenamiento_bolsasplasticas.pdf) para el CO2 y la [Guía para el manejo de maíz húmedo en postcosecha, INTA Balcarce](https://intainforma.inta.gob.ar/wp-content/uploads/Guia-para-el-manejo-de-maiz-humedo-en-postcosecha.pdf) para la humedad.
 
-Las lecturas viajan por MQTT a un broker público (`broker.hivemq.com`), tema `ritmo-del-campo/demo-7f3k/<equipo>`. Los mismos tres `sketch.ino` corren en una placa real cambiando el nombre y la clave del WiFi.
+Las lecturas viajan por MQTT a un broker público (`broker.hivemq.com`), tema `ritmo-del-campo/demo-7f3k/<equipo>`. Los mismos dos `sketch.ino` corren en una placa real cambiando el nombre y la clave del WiFi.
 
 ## Del sensor al productor
 

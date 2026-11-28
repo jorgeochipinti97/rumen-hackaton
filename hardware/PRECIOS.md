@@ -1,6 +1,6 @@
 # Precios del hardware
 
-Precios en USD al 28/11/2026. Lo que tiene link es precio publicado; lo que dice **estimado** es un cálculo propio por orden de magnitud, no una cotización.
+Precios en USD al 28/11/2026. Los precios de venta son fijos. En los costos, lo que tiene link es precio publicado y lo que dice **estimado** es un cálculo propio por orden de magnitud, no una cotización.
 
 ## En una línea
 
@@ -16,7 +16,7 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Caravana | USD 150 a 160 | USD 50 a 60 | USD 140 |
 | Sonda de silobolsa | USD 195 a 215 | USD 105 a 120 | USD 280 |
 
-- El precio de venta es 2,5 veces el costo de fábrica (**estimado**): cubre importación, envío, garantía, soporte y servidores.
+- El precio de venta es unas 2,5 veces el costo de fábrica: cubre importación, envío, garantía, soporte y servidores.
 - Aparte, una sola vez: molde de inyección, USD 3.000 a 10.000 (**estimado**).
 
 ## Kits
@@ -26,8 +26,7 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Grano | 1 antena + 3 sondas | USD 465 a 660 | USD 1.290 |
 | Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 1.850 |
 
-- La antena LoRaWAN del campo se paga una sola vez: USD 150 a 300 de costo, USD 450 de venta.
-- Las cantidades de cada kit son de ejemplo.
+- La antena LoRaWAN del campo se paga una sola vez y va incluida en el kit: USD 150 a 300 de costo, USD 450 de venta.
 - El productor puede pagar el kit en cuotas dentro del crédito.
 
 ## Contra la competencia, a 3 años
