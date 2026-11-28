@@ -1,3 +1,4 @@
+import { reglaDe } from '../destinos';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { GarantiaService } from '../garantia/garantia.service';
@@ -13,7 +14,7 @@ export type Herramienta = { name: string; description: string; input_schema: { t
 const credito = { credito: { type: 'integer', description: 'Número del crédito. Si falta, se usa el último vigente.' } };
 
 export const HERRAMIENTAS: Herramienta[] = [
-  { name: 'listar_creditos', description: 'Lista los créditos del productor con su estado, monto en kilos de novillo, plazo, tasa y próxima cuota.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'listar_creditos', description: 'Lista los créditos del productor con su estado, categoría (hacienda o grano), monto en kilos de novillo o de soja según la categoría, plazo, tasa y próxima cuota.', input_schema: { type: 'object', properties: {}, additionalProperties: false } },
   { name: 'leer_caravana', description: 'Última lectura firmada de las caravanas de un crédito de hacienda: número oficial del animal, temperatura, estado y avisos.', input_schema: { type: 'object', properties: credito, additionalProperties: false } },
   { name: 'leer_sonda', description: 'Última lectura de las sondas de silobolsa de un crédito de grano: CO2, humedad, estado y avisos.', input_schema: { type: 'object', properties: credito, additionalProperties: false } },
   { name: 'ver_cotizacion', description: 'La cotización sellada de un crédito: destino, monto, garantía, verificaciones y huella en Blockchain Federal.', input_schema: { type: 'object', properties: credito, additionalProperties: false } },
@@ -49,7 +50,7 @@ export class Herramientas {
     const yo = perfil();
     switch (nombre) {
       case 'listar_creditos':
-        return (await this.db.pedido.findMany({ orderBy: { id: 'asc' } })).map((p) => ({ credito: p.id, destino: p.titulo, campo: p.campo, estado: p.paso, kg_de_novillo: (p.cotizacion as any)?.total?.kg ?? null, plazo: p.plazoTexto, oferta: p.oferta }));
+        return (await this.db.pedido.findMany({ orderBy: { id: 'asc' } })).map((p) => ({ credito: p.id, destino: p.titulo, campo: p.campo, estado: p.paso, categoria: reglaDe(p.destino).categoria, se_mide_en: `kilos de ${reglaDe(p.destino).especie}`, monto_kg: (p.cotizacion as any)?.total?.kg ?? null, monto_pesos: (p.cotizacion as any)?.total?.pesos ?? p.cantidad * p.precio, plazo: p.plazoTexto, oferta: p.oferta }));
       case 'leer_caravana': {
         const { p, g } = await this.equipos(id, 'hacienda');
         if (g.tipo !== 'hacienda') return { credito: p.id, mensaje: 'Este crédito no tiene caravanas: su garantía no es hacienda.' };

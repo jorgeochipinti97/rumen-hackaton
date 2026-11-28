@@ -9,6 +9,7 @@ import { Linea } from "./Linea";
 import type { Tono } from "./Tablero";
 import { ABIERTOS, destinoDe, Esqueleto, Fila, fotoDe, Indicadores, Portada, recientes, Seccion, SinConexion, suma, Titular } from "./Tablero";
 import { Boton, Fallo, Rotulo, Tarjeta } from "./ui";
+import { Segmento } from "./ds";
 
 const entrada = "mt-1 w-24 tabular-nums rounded-2xl border border-linea bg-black/25 px-4 py-2.5 text-lg outline-none transition focus:border-verde focus:shadow-[0_0_0_4px_rgba(78,227,162,.14)]";
 
@@ -22,96 +23,135 @@ function useElegido() {
   return { elegido, elegir, detalle };
 }
 
+const PUNTO: Record<string, string> = { verde: "bg-verde", ambar: "bg-ambar", rojo: "bg-rojo", gris: "bg-white/40" };
+const LEGAJO = "56px minmax(0, 1.8fr) 1fr 1fr 0.8fr 1.1fr 330px";
+const ETAPA: Record<string, [string, string]> = {
+  pedido: ["Con Rumen TAC", "falta verificar y cotizar"],
+  cotizado: ["Con Rumen TAC", "lista para mandar"],
+  enviado: ["Con el prestamista", "la está evaluando"],
+  aprobado: ["Con el productor", "falta que acepte la oferta"],
+  activo: ["Otorgado", "garantía en seguimiento"],
+  terminado: ["Cerrado", "pagado, garantía liberada"],
+  rechazado: ["Cerrado", "el prestamista lo rechazó"],
+};
+const GRUPO: Record<string, string> = { pedido: "verificar", cotizado: "mandar", enviado: "prestamista", aprobado: "prestamista", activo: "vigentes", terminado: "cerrados", rechazado: "cerrados" };
+
 export function Tac() {
   const pedidos = usePedidos();
   const { data: yo } = usePerfil();
-  const garantia = useGarantia();
   const cotizar = useAccion<number>((id) => `/pedidos/${id}/cotizar`);
   const enviar = useAccion<number>((id) => `/pedidos/${id}/enviar`);
-  const { elegido, elegir, detalle } = useElegido();
+  const [grupo, setGrupo] = useState("todos");
+  const [texto, setTexto] = useState("");
+  const [abierto, setAbierto] = useState<number | null | undefined>(undefined);
 
   if (pedidos.isLoading) return <Esqueleto />;
   if (!pedidos.data) return <SinConexion onReintentar={() => pedidos.refetch()} />;
 
   const todos = recientes(pedidos.data);
-  const abiertos = todos.filter((p) => ABIERTOS.includes(p.paso));
-  const otorgados = todos.filter((p) => p.paso === "activo");
-  const rechazados = todos.filter((p) => p.paso === "rechazado");
-  const porHacer = abiertos.filter((p) => p.paso === "pedido" || p.paso === "cotizado");
-  const p = todos.find((x) => x.id === elegido) ?? porHacer[0] ?? abiertos[0] ?? otorgados[0] ?? null;
-  const cabezas = suma(otorgados, (x) => x.cantidad);
-  const avisos = garantia.data?.avisos.length ?? 0;
+  const cuenta = (g: string) => todos.filter((x) => GRUPO[x.paso] === g).length;
+  const vigentes = todos.filter((x) => x.paso === "activo");
+  const porHacer = todos.filter((x) => x.paso === "pedido" || x.paso === "cotizado");
+  const visibles = todos
+    .filter((x) => grupo === "todos" || GRUPO[x.paso] === grupo)
+    .filter((x) => !texto || `${x.productor} ${x.titulo} ${x.campo} ${x.cuit} ${x.id}`.toLowerCase().includes(texto.toLowerCase()));
+  const abiertoId = abierto === undefined ? porHacer[0]?.id ?? null : abierto;
 
-  const accion = (x: Pedido, className = "") => {
+  const accion = (x: Pedido) => {
     const m = x.paso === "pedido" ? cotizar : x.paso === "cotizado" ? enviar : null;
     if (!m) return null;
     const corre = m.isPending && m.variables === x.id;
-    return (
-      <div className={className}>
-        <Boton onClick={() => m.mutate(x.id)} disabled={m.isPending}>
-          {x.paso === "pedido" ? (corre ? "Verificando y sellando…" : "Verificar y cotizar") : corre ? "Mandando…" : "Mandar al prestamista"}
-        </Boton>
-        {m.variables === x.id && <Fallo error={m.error} />}
-      </div>
-    );
+    return <Boton className="!h-10 !px-4" onClick={() => m.mutate(x.id)} disabled={m.isPending}>{x.paso === "pedido" ? (corre ? "Verificando…" : "Verificar y cotizar") : corre ? "Mandando…" : "Mandar al prestamista"}</Boton>;
   };
-  const fila = (x: Pedido) => (
-    <Fila key={x.id} p={x} foto={fotoDe(x, yo?.campos)} estado={ESTADO[x.paso]} elegido={x.id === p?.id} onElegir={() => elegir(x.id)}
-      extra={x.oferta ? `${x.oferta.tasa} % anual · ${x.oferta.plazoTexto}` : x.plazoTexto}>
-      {accion(x)}
-    </Fila>
-  );
 
   return (
-    <div className="space-y-7">
-      <Titular rotulo="Rumen TAC · Trazabilidad Apta Crédito" titulo="Créditos">
-        {porHacer.length > 0 && <p className="text-lg text-ambar">{porHacer.length === 1 ? "1 solicitud espera tu paso" : `${porHacer.length} solicitudes esperan tu paso`}</p>}
+    <div className="space-y-5">
+      <Titular rotulo="Rumen TAC · Trazabilidad Apta Crédito" titulo="Legajos de crédito">
+        {porHacer.length > 0 && <p className="text-lg text-ambar">{porHacer.length === 1 ? "1 legajo espera tu paso" : `${porHacer.length} legajos esperan tu paso`}</p>}
       </Titular>
 
       {todos.length === 0 ? (
-        <Portada foto="/img/ganado.jpg" titulo="Todavía no entró ninguna solicitud." texto="Cuando un productor pida un crédito, aparece acá para verificarlo en el Banco Central, cotizarlo en kilos de novillo y sellarlo." />
+        <Portada foto="/img/ganado.jpg" titulo="Todavía no entró ninguna solicitud." texto="Cuando un productor pida un crédito, acá se arma su legajo: verificaciones, cotización sellada y garantía, listo para el prestamista." />
       ) : (
         <>
-          <Indicadores
-            foto="/img/ganado.jpg"
-            principal={{ rotulo: "Monto otorgado", valor: `$ ${nf(suma(otorgados, (x) => x.cotizacion?.total.pesos ?? 0))}`, nota: "hacienda en kilos de novillo · grano en kilos de soja" }}
-            resto={[
-              { rotulo: "Solicitudes abiertas", valor: abiertos.length, nota: porHacer.length ? `${porHacer.length} para verificar o mandar` : "Ninguna espera tu paso", tono: porHacer.length ? "ambar" : undefined },
-              { rotulo: "Créditos otorgados", valor: otorgados.length, nota: rechazados.length ? `${rechazados.length} rechazados` : "Activos" },
-              {
-                rotulo: "Garantía monitoreada", valor: garantia.data ? garantia.data.animales.length : "—", unidad: `de ${nf(cabezas)} cabezas`,
-                nota: garantia.isError ? "Sin lectura de las caravanas" : avisos ? `Caravanas reportando · ${avisos} ${avisos === 1 ? "aviso" : "avisos"}` : "Caravanas reportando · sin avisos",
-                tono: avisos ? "rojo" : undefined,
-              },
-            ]}
-          />
-
-          <div className="grid items-start gap-8 lg:grid-cols-2">
-            <div className="space-y-8">
-              <Seccion titulo="Solicitados" cuenta={abiertos.length} nota="En curso, del pedido a la aprobación" vacio="No hay solicitudes en curso.">{abiertos.map(fila)}</Seccion>
-              {rechazados.length > 0 && <Seccion titulo="Rechazados" cuenta={rechazados.length} vacio="">{rechazados.map(fila)}</Seccion>}
-            </div>
-            <Seccion titulo="Vigentes" cuenta={otorgados.length} nota="Créditos otorgados y activos" vacio="Todavía no se otorgó ningún crédito.">{otorgados.map(fila)}</Seccion>
+          <div className="vidrio grid grid-cols-2 divide-white/10 rounded-[26px] md:grid-cols-4 md:divide-x">
+            {([
+              ["Por verificar", cuenta("verificar"), "consultar fuentes y cotizar", "verificar"],
+              ["Por mandar", cuenta("mandar"), "legajo sellado, listo", "mandar"],
+              ["Con el prestamista", cuenta("prestamista"), "en evaluación o esperando aceptación", "prestamista"],
+              ["Vigentes", cuenta("vigentes"), `$ ${nf(suma(vigentes, (x) => x.cotizacion?.total.pesos ?? 0))} otorgados`, "vigentes"],
+            ] as [string, number, string, string][]).map(([rotulo, n, nota, g]) => (
+              <button key={g} onClick={() => setGrupo(grupo === g ? "todos" : g)} className={`p-5 text-left transition hover:bg-white/[0.05] md:p-6 ${grupo === g ? "bg-white/[0.07]" : ""}`}>
+                <div className="font-mono text-xs uppercase tracking-wider text-suave">{rotulo}</div>
+                <div className={`mt-1 text-4xl font-semibold tracking-tight tabular-nums ${n && (g === "verificar" || g === "mandar") ? "text-ambar" : ""}`}>{n}</div>
+                <div className="mt-1 text-sm text-suave">{nota}</div>
+              </button>
+            ))}
           </div>
 
-          {p && (
-            <section ref={detalle} className="scroll-mt-24 space-y-5 border-t border-linea pt-7">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <Rotulo>Detalle · solicitud n.º {p.id}</Rotulo>
-                  <h2 className="mt-1 text-3xl font-semibold tracking-tight">{p.productor} · {destinoDe(p)}</h2>
-                </div>
-                {accion(p, "text-right")}
-              </div>
-              <Linea pedido={p} />
-              {p.cotizacion ? <Ficha c={p.cotizacion} /> : (
-                <Tarjeta>
-                  <p className="text-lg">Todavía no tiene cotización.</p>
-                  <p className="mt-1 max-w-[65ch] text-suave">Al verificar se consulta la central de deudores del Banco Central, se cotiza en kilos de novillo y la cotización queda sellada en Blockchain Federal Argentina.</p>
-                </Tarjeta>
-              )}
-            </section>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmento opciones={[["todos", "Todos"], ["verificar", "Por verificar"], ["mandar", "Por mandar"], ["prestamista", "Con el prestamista"], ["vigentes", "Vigentes"], ["cerrados", "Cerrados"]]} valor={grupo} onCambio={setGrupo} />
+            <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar productor, CUIT o campo" aria-label="Buscar" className="vidrio h-11 w-[280px] rounded-full px-4 text-[15px] font-medium outline-none transition placeholder:text-suave focus:border-verde max-md:flex-1" />
+            <span className="ml-auto whitespace-nowrap font-mono text-xs uppercase tracking-wider text-suave">{visibles.length} de {todos.length}</span>
+          </div>
+
+          <div className="vidrio overflow-hidden rounded-[26px]">
+            <div className="grid items-center gap-x-6 border-b border-white/10 px-5 py-3 font-mono text-[11px] uppercase tracking-wider text-suave max-md:hidden" style={{ gridTemplateColumns: LEGAJO }}>
+              <span /><span>Legajo</span><span>Monto</span><span>Verificación</span><span>Sello</span><span>Dónde está</span><span />
+            </div>
+            <div className="divide-y divide-white/10">
+              {visibles.length === 0 && <div className="px-5 py-8 text-center text-suave">Ningún legajo coincide con esos filtros.</div>}
+              {visibles.map((x) => {
+                const c = x.cotizacion, bien = c ? c.verificacion.filter((v) => v.estado === "ok").length : 0;
+                const ult = x.eventos[x.eventos.length - 1];
+                return (
+                  <div key={x.id}>
+                    <div className="fila-m grid items-center gap-x-6 px-5 py-4" style={{ gridTemplateColumns: LEGAJO }}>
+                      <img src={fotoDe(x, yo?.campos)} alt="" width={112} height={112} className="size-14 rounded-xl object-cover" />
+                      <div className="min-w-0">
+                        <div className="truncate text-lg font-semibold tracking-tight">{x.productor} <span className="font-normal text-suave">· N.° {x.id}</span></div>
+                        <div className="flex items-center gap-2 truncate text-sm text-suave"><span className={`size-1.5 shrink-0 rounded-full ${PUNTO[ESTADO[x.paso][1]]}`} /><span className="font-medium text-tinta">{ESTADO[x.paso][0]}</span> · {x.titulo} · {x.campo}</div>
+                      </div>
+                      <div data-r="Monto">
+                        <div className="whitespace-nowrap text-lg font-semibold tabular-nums">$ {nf(c ? c.total.pesos : x.cantidad * x.precio)}</div>
+                        <div className="whitespace-nowrap text-sm text-suave">{c ? `${nf(c.total.kg)} kg de ${c.especie ?? "novillo"}` : "sin cotizar"}</div>
+                      </div>
+                      <div data-r="Verificación">
+                        <div className={`text-lg font-semibold ${c ? (bien === c.verificacion.length ? "" : "text-ambar") : "text-suave"}`}>{c ? `${bien} de ${c.verificacion.length} fuentes` : "Pendiente"}</div>
+                        <div className="text-sm text-suave">{c ? (bien === c.verificacion.length ? "todo en orden" : `${c.verificacion.length - bien} para revisar`) : "sin consultar"}</div>
+                      </div>
+                      <div data-r="Sello">
+                        <div className={`text-lg font-semibold ${c?.sello.ok ? "" : "text-suave"}`}>{c ? (c.sello.ok ? "Sellada" : "Sin sello") : "—"}</div>
+                        <div className="truncate font-mono text-xs text-suave">{c ? `${c.huella.slice(0, 10)}…` : "Blockchain Federal"}</div>
+                      </div>
+                      <div className="min-w-0" data-r="Dónde está">
+                        <div className="truncate text-lg font-semibold">{ETAPA[x.paso][0]}</div>
+                        <div className="truncate text-sm text-suave">{x.paso === "activo" && x.oferta ? `${x.oferta.tasa} % · ${x.oferta.plazoTexto}` : ETAPA[x.paso][1]}{ult ? ` · ${new Date(ult.ts).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" })}` : ""}</div>
+                      </div>
+                      <div className="flex items-center gap-2 justify-self-end max-md:flex-wrap">
+                        <button onClick={() => setAbierto(abiertoId === x.id ? null : x.id)} aria-expanded={abiertoId === x.id} className={`h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-medium transition active:scale-[0.97] ${abiertoId === x.id ? "bg-white/15 text-tinta" : "vidrio text-suave hover:text-tinta"}`}>Legajo <span className={`inline-block transition ${abiertoId === x.id ? "rotate-180" : ""}`}>⌄</span></button>
+                        {accion(x)}
+                      </div>
+                    </div>
+                    {abiertoId === x.id && (
+                      <div className="entra space-y-5 border-t border-white/10 bg-black/20 px-5 pb-6 pt-5">
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                          <div>
+                            <Rotulo>Legajo N.° {x.id} · lo que recibe el prestamista</Rotulo>
+                            <h2 className="mt-1 text-2xl font-semibold tracking-tight">{x.productor} · {destinoDe(x)}</h2>
+                            <p className="text-sm text-suave">CUIT {x.cuit} · {x.campo} · pide {nf(x.cantidad)} {x.unidad} a {x.plazoTexto || `${x.plazo} ${x.plazoUnidad}`}</p>
+                          </div>
+                        </div>
+                        <Linea pedido={x} />
+                        {c ? <Ficha c={c} /> : <p className="max-w-[70ch] text-suave">Todavía no tiene cotización. Al verificar se consultan ARCA, el Banco Central, el registro del campo, el satélite y el clima; se cotiza en la especie que corresponde a la categoría del préstamo y la cotización queda sellada en Blockchain Federal Argentina.</p>}
+                        {(cotizar.variables === x.id || enviar.variables === x.id) && <Fallo error={cotizar.error ?? enviar.error} />}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </>
       )}
     </div>
