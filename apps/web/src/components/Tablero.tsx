@@ -10,7 +10,7 @@ export const suma = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((a, x) => a 
 export const ultimo = (p: Pedido) => p.eventos.reduce<Pedido["eventos"][number] | null>((a, e) => (!a || e.ts >= a.ts ? e : a), null);
 export const recientes = (xs: Pedido[]) => [...xs].sort((a, b) => (ultimo(b)?.ts ?? "").localeCompare(ultimo(a)?.ts ?? ""));
 export const fotoDe = (p: Pedido, campos: Campo[] = []) => campos.find((c) => p.campo?.startsWith(c.nombre))?.foto;
-export const destinoDe = (p: Pedido) => p.cotizacion?.destino ?? `Comprar ${p.cantidad} vientres`;
+export const destinoDe = (p: Pedido) => p.titulo;
 
 export const cuando = (iso: string) => {
   const d = new Date(iso);

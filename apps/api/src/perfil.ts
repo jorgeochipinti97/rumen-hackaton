@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export type Campo = { id: number; nombre: string; localidad: string; lat: number; lon: number; hectareas: number; cabezas: number; vientres: number; potreros: number };
-export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
+export type Evento = { tipo: string; fecha: string; detalle: string };
+export type AnimalRumen = { numero: string; visual: string | null; raza: string; categoria: string; nacimiento: string | null; peso: number | null; potrero: string | null; eventos: Evento[] };
+export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[]; animales?: AnimalRumen[] };
 
 const EJEMPLO: Perfil = {
   nombre: 'Productor de ejemplo', cuit: '', provincia: 'Corrientes', rumenDesde: '09/2026',

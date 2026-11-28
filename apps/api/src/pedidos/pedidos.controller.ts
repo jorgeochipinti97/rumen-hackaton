@@ -11,7 +11,8 @@ export class PedidosController {
   @Get('actual') actual() { return this.pedidos.actual(); }
   @Get('productor') productor() {
     const yo = perfil();
-    return { ...yo, campos: yo.campos.map((c) => ({ ...c, foto: fotoSatelital(c) })) };
+    const { animales, ...cuenta } = yo;
+    return { ...cuenta, campos: yo.campos.map((c) => ({ ...c, foto: fotoSatelital(c) })) };
   }
   @Post() crear(@Body() dto: CrearPedidoDto) { return this.pedidos.crear(dto); }
   @Post(':id/cotizar') cotizar(@Param('id', ParseIntPipe) id: number) { return this.pedidos.cotizar(id); }

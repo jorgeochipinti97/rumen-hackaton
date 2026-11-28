@@ -4,7 +4,8 @@ import { PrismaService } from '../prisma.service';
 import { BcraService } from '../integraciones/bcra.service';
 import { BfaService } from '../integraciones/bfa.service';
 import { NasaService } from '../integraciones/nasa.service';
-import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, aKilos } from '../mercado';
+import { ANTENA_USD, CARAVANA_USD, DOLAR, NOVILLO, SONDA_USD, aKilos } from '../mercado';
+import { DESTINOS } from '../destinos';
 import { CrearPedidoDto, ResolverDto } from './pedidos.dto';
 import { perfil } from '../perfil';
 
@@ -17,7 +18,7 @@ export class PedidosService implements OnApplicationBootstrap {
   async onApplicationBootstrap() {
     if (await this.db.pedido.count()) return;
     try {
-      const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 10, precio: 2500000, plazo: 5, kit: true });
+      const { id } = await this.crear({ campoId: perfil().campos[0].id, cantidad: 1, precio: 2500000, plazo: 5, kit: true });
       await this.cotizar(id);
       await this.enviar(id);
       await this.resolver(id, { aprobado: true, tasa: 8, plazo: 5 });
@@ -42,16 +43,25 @@ export class PedidosService implements OnApplicationBootstrap {
     if (!campo) throw new BadRequestException('Ese campo no es tuyo');
     if (!/^\d{11}$/.test(yo.cuit)) throw new BadRequestException('Falta cargar el CUIT en tu perfil');
     const { campoId, ...resto } = dto;
+    const destino = dto.destino ?? 'vientres';
+    const d = DESTINOS[destino];
+    const unidad = dto.cantidad === 1 ? d.uno : d.unidad;
+    const titulo = `${d.nombre}: ${dto.cantidad} ${unidad}`;
     return this.db.pedido.create({
       data: {
         ...resto,
-        kit: dto.kit ?? true,
+        destino,
+        titulo,
+        unidad,
+        plazoUnidad: d.plazoUnidad,
+        plazoTexto: `${dto.plazo} ${d.plazoUnidad}`,
+        kit: d.kit ? (dto.kit ?? true) : false,
         cuit: yo.cuit,
         productor: yo.nombre,
         campo: `${campo.nombre}, ${campo.localidad}`,
         lat: campo.lat,
         lon: campo.lon,
-        eventos: { create: { paso: 'pedido', quien: 'Productor', texto: `Pidió crédito para comprar ${dto.cantidad} vientres` } },
+        eventos: { create: { paso: 'pedido', quien: 'Productor', texto: `Pidió crédito: ${titulo}` } },
       },
       include: conEventos,
     });
@@ -61,7 +71,8 @@ export class PedidosService implements OnApplicationBootstrap {
     const p = await this.en(id, 'pedido');
     const [deudas, clima] = await Promise.all([this.bcra.deudas(p.cuit), p.lat != null && p.lon != null ? this.nasa.clima(p.lat, p.lon) : null]);
     const hacienda = p.cantidad * p.precio;
-    const kitUsd = p.kit ? ANTENA_USD + CARAVANA_USD * p.cantidad : 0;
+    const d = DESTINOS[p.destino] ?? DESTINOS.vientres;
+    const kitUsd = !p.kit || !d.kit ? 0 : ANTENA_USD + (d.kit === 'grano' ? SONDA_USD : CARAVANA_USD) * p.cantidad;
     const kit = kitUsd * DOLAR;
     const total = hacienda + kit;
     const base = {
@@ -69,13 +80,14 @@ export class PedidosService implements OnApplicationBootstrap {
       productor: p.productor,
       razonSocial: deudas.denominacion,
       campo: p.campo,
-      destino: `Comprar ${p.cantidad} vientres`,
+      destino: p.titulo,
       hacienda: { pesos: hacienda, kg: aKilos(hacienda) },
       kit: { usd: kitUsd, pesos: kit, kg: aKilos(kit) },
       total: { pesos: total, usd: Math.round(total / DOLAR), kg: aKilos(total) },
-      garantia: { que: `${p.cantidad} vientres, cada uno con su caravana`, pesos: hacienda, kg: aKilos(hacienda), cobertura: Math.round((hacienda / total) * 100) },
+      garantia: { que: d.garantia(p.cantidad), pesos: hacienda, kg: aKilos(hacienda), cobertura: Math.round((hacienda / total) * 100) },
       plazo: p.plazo,
-      pago: 'Con los terneros de cada año',
+      plazoTexto: p.plazoTexto,
+      pago: d.pago,
       novillo: NOVILLO,
       dolar: DOLAR,
       fecha: new Date().toISOString(),
@@ -91,19 +103,22 @@ export class PedidosService implements OnApplicationBootstrap {
 
   async enviar(id: number) {
     await this.en(id, 'cotizado');
-    return this.pasar(id, 'enviado', 'Rumen TAC', 'Mandó la cotización a quien presta');
+    return this.pasar(id, 'enviado', 'Rumen TAC', 'Mandó la cotización al prestamista');
   }
 
   async resolver(id: number, dto: ResolverDto) {
     const p = await this.en(id, 'enviado');
-    if (!dto.aprobado) return this.pasar(id, 'rechazado', 'Quien presta', 'Rechazó el pedido');
+    if (!dto.aprobado) return this.pasar(id, 'rechazado', 'Prestamista', 'Rechazó el pedido');
     const tasa = dto.tasa ?? 0;
     const plazo = dto.plazo ?? p.plazo;
     const capital = (p.cotizacion as any).total.kg as number;
     const i = tasa / 100;
-    const cuotaKg = Math.round(i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo);
-    return this.pasar(id, 'aprobado', 'Quien presta', `Aprobó: ${tasa} % anual en kilos de novillo, a ${plazo} años`, {
-      oferta: { tasa, plazo, cuotaKg, totalKg: cuotaKg * plazo },
+    const anual = p.plazoUnidad === 'años';
+    const cuotas = anual ? plazo : 1;
+    const cuotaKg = Math.round(anual ? (i ? (capital * i) / (1 - (1 + i) ** -plazo) : capital / plazo) : capital * (1 + (i * plazo) / 12));
+    const plazoTexto = `${plazo} ${p.plazoUnidad}`;
+    return this.pasar(id, 'aprobado', 'Prestamista', `Aprobó: ${tasa} % anual en kilos de novillo, a ${plazoTexto}`, {
+      oferta: { tasa, plazo, plazoTexto, cuotas, cuotaKg, totalKg: cuotaKg * cuotas },
     });
   }
 

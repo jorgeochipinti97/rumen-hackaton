@@ -95,6 +95,27 @@ export function Garantia({ comprometidos, campo, conControles = false }: { compr
           </ul>
         </Tarjeta>
 
+        {animales.filter((a) => a.rumen).map((a) => (
+          <Tarjeta key={`t${a.equipo}`}>
+            <Rotulo>Trazabilidad en Rumen360</Rotulo>
+            <div className="mt-2 text-xl font-semibold tracking-tight">{a.rumen!.categoria} {a.rumen!.raza}{a.rumen!.visual ? ` · n.º ${a.rumen!.visual}` : ""}</div>
+            <p className="text-sm text-suave">
+              {[a.rumen!.nacimiento && `Nació el ${new Date(a.rumen!.nacimiento).toLocaleDateString("es-AR", { timeZone: "UTC" })}`, a.rumen!.peso && `${coma(a.rumen!.peso)} kg`, a.rumen!.potrero && `Potrero ${a.rumen!.potrero}`].filter(Boolean).join(" · ")}
+            </p>
+            <ol className="mt-4 max-h-72 space-y-0 overflow-y-auto pr-2">
+              {[...a.rumen!.eventos].reverse().map((e, k) => (
+                <li key={k} className="flex gap-3 border-l border-linea pb-3 pl-4 last:pb-0">
+                  <span className="-ml-[21px] mt-1.5 size-2.5 shrink-0 rounded-full bg-verde" />
+                  <div className="flex flex-1 items-baseline justify-between gap-3">
+                    <span className="text-[15px]">{e.tipo}{e.detalle ? <span className="text-suave"> · {e.detalle}</span> : null}</span>
+                    <span className="font-mono text-xs text-suave">{new Date(e.fecha).toLocaleDateString("es-AR", { timeZone: "UTC" })}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Tarjeta>
+        ))}
+
         {bolsas.length > 0 && (
           <Tarjeta>
             <Rotulo>Silobolsas con sonda</Rotulo>

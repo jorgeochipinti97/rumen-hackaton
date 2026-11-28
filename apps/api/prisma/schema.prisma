@@ -12,6 +12,11 @@ model Pedido {
   cuit       String
   productor  String
   campo      String?
+  destino    String   @default("vientres")
+  titulo     String   @default("Comprar vientres")
+  unidad     String   @default("vientres")
+  plazoUnidad String  @default("años") @map("plazo_unidad")
+  plazoTexto String   @default("") @map("plazo_texto")
   lat        Float?
   lon        Float?
   cantidad   Int

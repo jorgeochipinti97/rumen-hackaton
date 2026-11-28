@@ -17,15 +17,17 @@ pnpm install
 docker compose up -d db
 cp apps/api/.env.example apps/api/.env
 pnpm --filter api db:push
-pnpm dev:api   # http://localhost:4000/api
-pnpm dev:web   # http://localhost:3000
+pnpm dev:api   # API interna, puerto 4000
+pnpm dev:web   # la app: http://localhost:6969
 ```
 
-Tres roles, uno por pestaña (o `?rol=productor`, `?rol=tac`, `?rol=presta`):
+La app expone un solo puerto, el **6969**: la web reenvía `/api` a la API interna (`API_INTERNA`).
+
+Tres roles, cada uno con su entrada (`/productor`, `/tac`, `/presta`):
 
 1. **Productor:** pide el crédito para comprar vientres, con su CUIT.
 2. **Rumen TAC:** consulta la central de deudores del Banco Central, arma la cotización en kilos de novillo y la sella en Blockchain Federal Argentina.
-3. **Quien presta:** aprueba con tasa y plazo, y ve la garantía: cada animal con su caravana, sobre el mapa, con avisos.
+3. **Prestamista:** aprueba con tasa y plazo, y ve la garantía: cada animal con su caravana, sobre el mapa, con avisos.
 
 En la garantía, la primera caravana lee el firmware simulado (lecturas firmadas); las demás son lecturas de muestra y salen marcadas así.
 

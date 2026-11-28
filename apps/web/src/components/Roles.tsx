@@ -57,7 +57,7 @@ export function Tac() {
   };
   const fila = (x: Pedido) => (
     <Fila key={x.id} p={x} foto={fotoDe(x, yo?.campos)} estado={ESTADO[x.paso]} elegido={x.id === p?.id} onElegir={() => elegir(x.id)}
-      extra={x.oferta ? `${x.oferta.tasa} % anual · ${x.oferta.plazo} años` : `${x.plazo} años`}>
+      extra={x.oferta ? `${x.oferta.tasa} % anual · ${x.oferta.plazoTexto}` : x.plazoTexto}>
       {accion(x)}
     </Fila>
   );
@@ -126,7 +126,7 @@ function Decision({ p }: { p: Pedido }) {
     <>
       <div className="flex flex-wrap items-end gap-4">
         <label className="text-sm text-suave">Tasa anual, en kg de novillo (%)<br /><input className={entrada} type="number" min={0} step={0.5} value={tasa} onChange={(e) => setTasa(+e.target.value)} /></label>
-        <label className="text-sm text-suave">Plazo (años)<br /><input className={entrada} type="number" min={1} max={10} value={plazo} onChange={(e) => setPlazo(+e.target.value)} /></label>
+        <label className="text-sm text-suave">Plazo ({p.plazoUnidad})<br /><input className={entrada} type="number" min={1} max={24} value={plazo} onChange={(e) => setPlazo(+e.target.value)} /></label>
         <div className="ml-auto flex gap-2">
           <Boton tono="rojo" onClick={() => resolver.mutate(false)} disabled={resolver.isPending}>Rechazar</Boton>
           <Boton onClick={() => resolver.mutate(true)} disabled={resolver.isPending}>{resolver.isPending ? "Guardando…" : "Aprobar"}</Boton>
@@ -157,7 +157,7 @@ export function Presta() {
 
   const fila = (x: Pedido) => (
     <Fila key={x.id} p={x} foto={fotoDe(x, yo?.campos)} estado={ESTADO[x.paso]} elegido={x.id === p?.id} onElegir={() => elegir(x.id)}
-      extra={x.oferta ? <>{x.oferta.tasa} % anual · {x.oferta.plazo} años<br />Cuota {nf(x.oferta.cuotaKg)} kg por año</> : x.cotizacion ? <>Pide a {x.plazo} años<br />Garantía {x.cotizacion.garantia.cobertura} %</> : null}>
+      extra={x.oferta ? <>{x.oferta.tasa} % anual · {x.oferta.plazoTexto}<br />{x.oferta.cuotas > 1 ? `Cuota ${nf(x.oferta.cuotaKg)} kg por año` : `Un pago de ${nf(x.oferta.cuotaKg)} kg`}</> : x.cotizacion ? <>Pide a {x.plazoTexto}<br />Garantía {x.cotizacion.garantia.cobertura} %</> : null}>
       {x.paso === "enviado" ? <Decision p={x} /> : null}
     </Fila>
   );
@@ -176,7 +176,7 @@ export function Presta() {
             foto="/img/ternero.jpg"
             principal={{ rotulo: "Capital prestado", valor: nf(suma(cartera, (x) => x.cotizacion?.total.kg ?? 0)), unidad: "kg de novillo", nota: `$ ${nf(suma(cartera, (x) => x.cotizacion?.total.pesos ?? 0))}` }}
             resto={[
-              { rotulo: "Cuota anual a cobrar", valor: nf(cuotaKg), unidad: "kg", nota: cuotaKg ? `$ ${nf(cuotaPesos)} al novillo de la cotización` : "Sin créditos vigentes" },
+              { rotulo: "Próximos cobros", valor: nf(cuotaKg), unidad: "kg", nota: cuotaKg ? `$ ${nf(cuotaPesos)} al novillo de la cotización` : "Sin créditos vigentes" },
               { rotulo: "Créditos vigentes", valor: cartera.length, nota: `${nf(suma(cartera, (x) => x.cantidad))} cabezas en garantía` },
               { rotulo: "En evaluación", valor: decidir.length, nota: decidir.length ? `${nf(suma(decidir, (x) => x.cotizacion?.total.kg ?? 0))} kg de novillo pedidos` : esperando.length ? `${esperando.length} esperando al productor` : "Nada pendiente", tono: decidir.length ? "ambar" : undefined },
             ]}

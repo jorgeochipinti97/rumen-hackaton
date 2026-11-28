@@ -1,4 +1,5 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { perfil } from '../perfil';
 
 type Lectura = { device: string; ts: string; verified: boolean; data: { lat: number; lon: number; temp_c: number; motion_mg: number; estado: string } };
 const ORIGEN = { lat: -29.2359, lon: -56.9371 };
@@ -65,7 +66,8 @@ export class GarantiaService implements OnModuleInit, OnModuleDestroy {
         const f = o.accion === 'fiebre', m = o.accion === 'mover';
         a = { ...a, temp_c: f ? 40.6 : 38.5, motion_mg: m ? 560 : 0, estado: f ? 'fiebre' : m ? 'en movimiento' : 'tranquila', ts: new Date(o.ts + 6000).toISOString(), fuente: 'local', firma: false };
       }
-      return { numero: `AR 032 ${String(410077 + k).padStart(6, '0')}`, equipo: l.device, ...a, lat: c.lat + (l.data.lat - ORIGEN.lat), lon: c.lon + (l.data.lon - ORIGEN.lon) };
+      const rumen = perfil().animales?.[k];
+      return { numero: rumen?.numero ?? `AR 032 ${String(410077 + k).padStart(6, '0')}`, rumen: rumen ?? null, equipo: l.device, ...a, lat: c.lat + (l.data.lat - ORIGEN.lat), lon: c.lon + (l.data.lon - ORIGEN.lon) };
     });
     const avisos = animales.filter((x) => x.estado === 'fiebre' || x.temp_c >= 39.5).map((x) => ({ numero: x.numero, texto: `Fiebre: ${String(x.temp_c).replace('.', ',')} °C`, ts: x.ts, fuente: x.fuente }));
     const bolsas = await this.bolsas();

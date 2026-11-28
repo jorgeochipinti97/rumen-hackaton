@@ -12,7 +12,8 @@ import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
 const NOVILLO = 4061, DOLAR = 1625;
 const entrada = "mt-1 w-full rounded-lg border border-linea bg-black/20 px-3 py-2.5 text-lg outline-none focus:border-verde";
 const hoy = new Date();
-const enAnios = (n: number) => new Date(hoy.getFullYear() + n, hoy.getMonth(), hoy.getDate()).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
 const Hueco = ({ alto }: { alto: string }) => <div className={`animate-pulse rounded-2xl bg-white/[0.04] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
@@ -75,9 +76,9 @@ export function Inicio() {
               <div className="mt-3 text-5xl font-semibold tracking-tighter">$ {nf(c.total.pesos)}</div>
               <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · te lo dieron el {dado ? new Date(dado.ts).toLocaleDateString("es-AR") : "—"}</p>
               <div className="mt-6 grid grid-cols-3 gap-6 border-t border-linea pt-5">
-                <Dato rotulo="Próxima cuota" valor={`${nf(o.cuotaKg)} kg`} nota={enAnios(1)} />
-                <Dato rotulo="Plazo y tasa" valor={`${o.plazo} años`} nota={`${o.tasa} % anual, en kilos de novillo`} />
-                <Dato rotulo="Garantía" valor={`${p.cantidad} vientres`} nota={`${garantia?.animales.length ?? 0} caravanas reportando${avisos.length ? " · hay avisos" : ""}`} />
+                <Dato rotulo={o.cuotas > 1 ? "Próxima cuota" : "Pago único"} valor={`${nf(o.cuotaKg)} kg`} nota={vence(p, 1)} />
+                <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
+                <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={`${garantia?.animales.length ?? 0} caravanas reportando${avisos.length ? " · hay avisos" : ""}`} />
               </div>
               <Link href={`/productor/creditos?id=${p.id}`} className="mt-6 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.98]">Ver la garantía en vivo</Link>
             </div>
@@ -88,10 +89,10 @@ export function Inicio() {
       {abierta && (
         <Tarjeta realce={abierta.paso === "aprobado"}>
           <div className="mb-4 flex items-center justify-between">
-            <Rotulo>Solicitud en curso · comprar {abierta.cantidad} vientres en {abierta.campo}</Rotulo>
+            <Rotulo>Solicitud en curso · {abierta.titulo} · {abierta.campo}</Rotulo>
             {abierta.paso === "aprobado" && abierta.oferta && (
               <div className="flex items-center gap-4">
-                <span className="text-lg">Te ofrecen {nf(abierta.oferta.cuotaKg)} kg de novillo por año, {abierta.oferta.plazo} años ({abierta.oferta.tasa} %).</span>
+                <span className="text-lg">Te ofrecen pagar {nf(abierta.oferta.cuotaKg)} kg de novillo {abierta.oferta.cuotas > 1 ? "por año" : "al final"}, a {abierta.oferta.plazoTexto} ({abierta.oferta.tasa} %).</span>
                 <Boton onClick={() => aceptar.mutate(abierta.id)} disabled={aceptar.isPending}>Aceptar la oferta</Boton>
               </div>
             )}
@@ -130,7 +131,7 @@ export function Creditos() {
             <div className="p-5">
               <Rotulo>Crédito {x.id} · {x.cotizacion!.destino}</Rotulo>
               <div className="mt-1 text-2xl font-semibold tracking-tight">{nf(x.cotizacion!.total.kg)} kg de novillo</div>
-              <p className="text-sm text-suave">{x.campo} · {x.oferta!.plazo} años al {x.oferta!.tasa} %</p>
+              <p className="text-sm text-suave">{x.campo} · {x.oferta!.plazoTexto} al {x.oferta!.tasa} %</p>
             </div>
           </button>
         ))}
@@ -143,21 +144,21 @@ export function Creditos() {
           <Rotulo>El crédito</Rotulo>
           <ul className="mt-4 space-y-2.5 text-[15px]">
             <li className="flex justify-between"><span className="text-suave">Recibiste</span><span>$ {nf(c.total.pesos)}</span></li>
-            <li className="flex justify-between"><span className="text-suave">Hacienda</span><span>{nf(c.hacienda.kg)} kg de novillo</span></li>
-            <li className="flex justify-between"><span className="text-suave">Kit hacienda</span><span>{c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)}` : "No incluido"}</span></li>
+            <li className="flex justify-between"><span className="text-suave">Monto pedido</span><span>{nf(c.hacienda.kg)} kg de novillo</span></li>
+            <li className="flex justify-between"><span className="text-suave">Kit de equipos</span><span>{c.kit.usd ? `${nf(c.kit.kg)} kg · USD ${nf(c.kit.usd)}` : "No incluido"}</span></li>
             <li className="flex justify-between"><span className="text-suave">Tasa</span><span>{o.tasa} % anual, en kilos de novillo</span></li>
             <li className="flex justify-between"><span className="text-suave">Devolvés en total</span><span>{nf(o.totalKg)} kg</span></li>
             <li className="flex justify-between"><span className="text-suave">Cotización</span><span>{c.sello.ok ? "Sellada en Blockchain Federal" : "Sin sello"}</span></li>
           </ul>
         </Tarjeta>
         <Tarjeta>
-          <Rotulo>Plan de pagos · con los terneros de cada año</Rotulo>
-          <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: `repeat(${o.plazo}, minmax(0, 1fr))` }}>
-            {Array.from({ length: o.plazo }, (_, k) => (
+          <Rotulo>Plan de pagos · {c.pago.toLowerCase()}</Rotulo>
+          <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: `repeat(${o.cuotas}, minmax(0, 1fr))` }}>
+            {Array.from({ length: o.cuotas }, (_, k) => (
               <div key={k} className={`rounded-xl border p-4 ${k === 0 ? "border-verde/50 bg-verde/[0.06]" : "border-linea"}`}>
                 <div className="font-mono text-xs uppercase tracking-wider text-suave">Cuota {k + 1}</div>
                 <div className="mt-1 text-2xl font-semibold tracking-tight">{nf(o.cuotaKg)} kg</div>
-                <div className="text-sm text-suave">{enAnios(k + 1)}</div>
+                <div className="text-sm text-suave">{vence(p, k + 1)}</div>
               </div>
             ))}
           </div>
@@ -168,125 +169,98 @@ export function Creditos() {
 }
 
 const DESTINOS = [
-  { id: "vientres", nombre: "Comprar vientres", que: "Se paga con los terneros de cada año.", plazo: "Cinco años o más", foto: "/img/ganado.jpg", listo: true },
-  { id: "novillo", nombre: "Sumar kilos al novillo", que: "Se paga al vender el novillo, con más kilos.", plazo: "Unos 200 días", foto: "/img/ternero.jpg", listo: false },
-  { id: "grano", nombre: "Guardar el grano", que: "Se paga al vender, cuando el precio sirve.", plazo: "De seis meses a un año", foto: "/img/silobolsa.jpg", listo: false },
-  { id: "sembrar", nombre: "Sembrar", que: "Se paga con la cosecha.", plazo: "De 180 a 270 días", foto: "/img/soja.jpg", listo: false },
+  { id: "vientres", nombre: "Comprar vientres", que: "Se paga con los terneros de cada año.", foto: "/img/ganado.jpg", cuantos: "Vientres a comprar", unidad: "vientres", porUnidad: "Precio por vientre ($)", precio: 2500000, plazo: 5, plazoUnidad: "años", kit: "caravanas", garantia: "Los vientres que comprás" },
+  { id: "novillo", nombre: "Sumar kilos al novillo", que: "Se paga al vender el novillo, con más kilos.", foto: "/img/ternero.jpg", cuantos: "Novillos a engordar", unidad: "novillos", porUnidad: "Costo de engorde por cabeza ($)", precio: 450000, plazo: 7, plazoUnidad: "meses", kit: "caravanas", garantia: "Los novillos, cada uno con su caravana" },
+  { id: "grano", nombre: "Guardar el grano", que: "Se paga al vender, cuando el precio sirve.", foto: "/img/silobolsa.jpg", cuantos: "Silobolsas en garantía", unidad: "silobolsas", porUnidad: "Monto por silobolsa ($)", precio: 20000000, plazo: 9, plazoUnidad: "meses", kit: "sondas", garantia: "El grano embolsado, con sonda" },
+  { id: "sembrar", nombre: "Sembrar", que: "Se paga con la cosecha.", foto: "/img/soja.jpg", cuantos: "Hectáreas a sembrar", unidad: "hectáreas", porUnidad: "Costo por hectárea ($)", precio: 600000, plazo: 8, plazoUnidad: "meses", kit: "", garantia: "El cultivo en pie, por satélite" },
 ];
-const PASOS = ["Para qué", "Dónde y cuánto", "Revisar y enviar"];
 
 export function Solicitar() {
   const router = useRouter();
   const { data: yo } = usePerfil();
-  const [paso, setPaso] = useState(0);
+  const [id, setId] = useState<string | null>(null);
   const [f, setF] = useState({ campoId: 0, cantidad: 10, precio: 2500000, plazo: 5, kit: true });
-  const crear = useAccion<typeof f>(() => "/pedidos", (v) => v);
+  const crear = useAccion<typeof f & { destino: string }>(() => "/pedidos", (v) => v);
   if (!yo) return <Hueco alto="h-[520px]" />;
-  const campoId = f.campoId || yo.campos[0]?.id || 0;
-  const elegido = yo.campos.find((c) => c.id === campoId);
-  const hacienda = f.cantidad * f.precio, kitUsd = 318 + 64 * f.cantidad;
-  const totalKg = Math.round(hacienda / NOVILLO) + (f.kit ? Math.round((kitUsd * DOLAR) / NOVILLO) : 0);
+  const d = DESTINOS.find((x) => x.id === id);
 
-  return (
-    <>
-      <div className="flex items-end justify-between">
-        <h1 className="text-4xl font-semibold tracking-tighter">Solicitar un crédito</h1>
-        <ol className="flex gap-2">
-          {PASOS.map((n, i) => (
-            <li key={n} className={`rounded-full px-4 py-1.5 text-sm font-medium ${i === paso ? "bg-verde text-[#06201a]" : i < paso ? "bg-verde/15 text-verde" : "border border-linea text-suave"}`}>{i + 1}. {n}</li>
-          ))}
-        </ol>
-      </div>
-
-      {paso === 0 && (
+  if (!d)
+    return (
+      <>
+        <h1 className="text-4xl font-semibold tracking-tighter">¿Para qué necesitás el crédito?</h1>
         <div className="grid grid-cols-2 gap-5">
-          {DESTINOS.map((d) => (
-            <button key={d.id} disabled={!d.listo} onClick={() => setPaso(1)} className="group text-left disabled:cursor-not-allowed">
-              <Foto src={d.foto} alto="h-60" className={d.listo ? "transition group-hover:border-verde/70" : "opacity-55"}>
-                <Rotulo>{d.listo ? d.plazo : "Pronto"}</Rotulo>
-                <div className="mt-1 text-3xl font-semibold tracking-tight">{d.nombre}</div>
-                <p className="text-suave">{d.que}</p>
+          {DESTINOS.map((x) => (
+            <button key={x.id} onClick={() => { setId(x.id); setF({ ...f, precio: x.precio, plazo: x.plazo, cantidad: x.id === "sembrar" ? 100 : x.id === "grano" ? 3 : 10 }); }} className="group text-left">
+              <Foto src={x.foto} alto="h-60" className="transition group-hover:border-verde/70 group-active:scale-[0.99]">
+                <div className="text-3xl font-semibold tracking-tight">{x.nombre}</div>
+                <p className="text-tinta/80">{x.que}</p>
               </Foto>
             </button>
           ))}
         </div>
-      )}
+      </>
+    );
 
-      {paso === 1 && (
-        <div className="grid grid-cols-[1.5fr_1fr] gap-5">
-          <div className="space-y-5">
-            <Tarjeta>
-              <Rotulo>¿En qué campo van los vientres?</Rotulo>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {yo.campos.map((c) => (
-                  <button key={c.id} onClick={() => setF({ ...f, campoId: c.id })} className={`relative h-36 overflow-hidden rounded-xl border text-left transition active:scale-[0.99] ${campoId === c.id ? "border-verde ring-2 ring-verde/40" : "border-linea hover:border-white/40"}`}>
-                    <img src={c.foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/40 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-4">
-                      <div className="text-lg font-semibold tracking-tight">{c.nombre}</div>
-                      <div className="text-sm text-tinta/75">{c.localidad} · {nf(c.vientres)} vientres hoy</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </Tarjeta>
-            <Tarjeta>
-              <Rotulo>¿Cuánto necesitás?</Rotulo>
-              <div className="mt-4 grid grid-cols-3 gap-4">
-                <label className="text-sm text-suave">Vientres a comprar<input className={entrada} type="number" min={1} max={50} value={f.cantidad} onChange={(e) => setF({ ...f, cantidad: +e.target.value })} /></label>
-                <label className="text-sm text-suave">Precio por vientre ($)<input className={entrada} type="number" min={1} step={50000} value={f.precio} onChange={(e) => setF({ ...f, precio: +e.target.value })} /></label>
-                <label className="text-sm text-suave">Plazo (años)<input className={entrada} type="number" min={1} max={10} value={f.plazo} onChange={(e) => setF({ ...f, plazo: +e.target.value })} /></label>
-              </div>
+  const campoId = f.campoId || yo.campos[0]?.id || 0;
+  const monto = f.cantidad * f.precio;
+  const kitUsd = d.kit ? 318 + (d.kit === "sondas" ? 127 : 64) * f.cantidad : 0;
+  const conKit = !!d.kit && f.kit;
+  const totalKg = Math.round(monto / NOVILLO) + (conKit ? Math.round((kitUsd * DOLAR) / NOVILLO) : 0);
+
+  return (
+    <>
+      <div className="flex items-end justify-between">
+        <h1 className="text-4xl font-semibold tracking-tighter">{d.nombre}</h1>
+        <Boton tono="borde" onClick={() => setId(null)}>Cambiar el destino</Boton>
+      </div>
+      <form className="grid grid-cols-[1.5fr_1fr] gap-5" onSubmit={(e) => { e.preventDefault(); crear.mutate({ ...f, campoId, destino: d.id, kit: conKit }, { onSuccess: () => router.push("/productor") }); }}>
+        <div className="space-y-5">
+          <Tarjeta>
+            <Rotulo>¿En qué campo?</Rotulo>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {yo.campos.map((c) => (
+                <button type="button" key={c.id} onClick={() => setF({ ...f, campoId: c.id })} className={`relative h-32 overflow-hidden rounded-xl border text-left transition active:scale-[0.99] ${campoId === c.id ? "border-verde ring-2 ring-verde/40" : "border-linea hover:border-white/40"}`}>
+                  <img src={c.foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/40 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <div className="text-lg font-semibold tracking-tight">{c.nombre}</div>
+                    <div className="text-sm text-tinta/75">{c.localidad} · {nf(c.cabezas)} cabezas hoy</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </Tarjeta>
+          <Tarjeta>
+            <Rotulo>¿Cuánto necesitás?</Rotulo>
+            <div className="mt-4 grid grid-cols-3 gap-4">
+              <label className="text-sm text-suave">{d.cuantos}<input className={entrada} type="number" min={1} max={5000} value={f.cantidad} onChange={(e) => setF({ ...f, cantidad: +e.target.value })} /></label>
+              <label className="text-sm text-suave">{d.porUnidad}<input className={entrada} type="number" min={1} step={10000} value={f.precio} onChange={(e) => setF({ ...f, precio: +e.target.value })} /></label>
+              <label className="text-sm text-suave">Plazo ({d.plazoUnidad})<input className={entrada} type="number" min={1} max={24} value={f.plazo} onChange={(e) => setF({ ...f, plazo: +e.target.value })} /></label>
+            </div>
+            {d.kit && (
               <label className="mt-5 flex cursor-pointer items-center gap-4 rounded-xl border border-linea p-3">
-                <img src="/img/caravana.jpg" alt="" width={900} height={675} className="h-16 w-24 rounded-lg object-cover" />
-                <span className="flex-1 text-[15px]"><b className="font-medium">Sumar el kit hacienda al crédito</b><br /><span className="text-suave">1 antena y {f.cantidad} caravanas, una por vientre · USD {nf(kitUsd)}</span></span>
+                <img src={d.kit === "sondas" ? "/img/sonda.jpg" : "/img/caravana.jpg"} alt="" width={900} height={675} className="h-16 w-24 rounded-lg object-cover" />
+                <span className="flex-1 text-[15px]"><b className="font-medium">Sumar el kit al crédito</b><br /><span className="text-suave">1 antena y {nf(f.cantidad)} {d.kit} · USD {nf(kitUsd)}</span></span>
                 <input type="checkbox" className="size-5 accent-[#4ee3a2]" checked={f.kit} onChange={(e) => setF({ ...f, kit: e.target.checked })} />
               </label>
-            </Tarjeta>
-          </div>
-          <Resumen totalKg={totalKg} hacienda={hacienda} kit={f.kit ? kitUsd : 0} cantidad={f.cantidad} plazo={f.plazo}>
-            <div className="flex gap-3">
-              <Boton tono="borde" onClick={() => setPaso(0)}>Volver</Boton>
-              <Boton className="flex-1" onClick={() => setPaso(2)} disabled={!campoId || f.cantidad < 1}>Revisar</Boton>
-            </div>
-          </Resumen>
+            )}
+          </Tarjeta>
         </div>
-      )}
 
-      {paso === 2 && (
-        <div className="grid grid-cols-[1.5fr_1fr] gap-5">
-          <Foto src={elegido?.foto} alto="h-[440px]">
-            <Rotulo>Comprar {f.cantidad} vientres</Rotulo>
-            <div className="mt-1 text-4xl font-semibold tracking-tighter">{elegido?.nombre}, {elegido?.localidad}</div>
-            <p className="mt-2 max-w-xl text-tinta/80">Rumen TAC verifica tus datos en el Banco Central, arma la cotización con la hacienda como garantía y se la lleva a quien presta. Te avisamos cuando haya una oferta.</p>
-          </Foto>
-          <Resumen totalKg={totalKg} hacienda={hacienda} kit={f.kit ? kitUsd : 0} cantidad={f.cantidad} plazo={f.plazo}>
-            <div className="flex gap-3">
-              <Boton tono="borde" onClick={() => setPaso(1)}>Volver</Boton>
-              <Boton className="flex-1" disabled={crear.isPending} onClick={() => crear.mutate({ ...f, campoId }, { onSuccess: () => router.push("/productor") })}>{crear.isPending ? "Enviando…" : "Enviar la solicitud"}</Boton>
-            </div>
-            <Fallo error={crear.error} />
-          </Resumen>
-        </div>
-      )}
+        <Tarjeta realce className="flex h-fit flex-col">
+          <Rotulo>Tu solicitud</Rotulo>
+          <div className="mt-4 text-5xl font-semibold tracking-tighter">{nf(totalKg)}<span className="ml-2 text-2xl text-suave">kg de novillo</span></div>
+          <ul className="my-6 space-y-2.5 text-[15px]">
+            <li className="flex justify-between"><span className="text-suave">{nf(f.cantidad)} {d.unidad}</span><span>$ {nf(monto)}</span></li>
+            {d.kit && <li className="flex justify-between"><span className="text-suave">Kit de equipos</span><span>{conKit ? `USD ${nf(kitUsd)}` : "No"}</span></li>}
+            <li className="flex justify-between"><span className="text-suave">Plazo</span><span>{f.plazo} {d.plazoUnidad}</span></li>
+            <li className="flex justify-between gap-4"><span className="text-suave">Garantía</span><span className="text-right">{d.garantia}</span></li>
+          </ul>
+          <Boton type="submit" className="w-full !py-3.5 text-base" disabled={crear.isPending || !campoId || f.cantidad < 1}>{crear.isPending ? "Enviando…" : "Enviar la solicitud"}</Boton>
+          <Fallo error={crear.error} />
+        </Tarjeta>
+      </form>
     </>
-  );
-}
-
-function Resumen({ totalKg, hacienda, kit, cantidad, plazo, children }: { totalKg: number; hacienda: number; kit: number; cantidad: number; plazo: number; children: React.ReactNode }) {
-  return (
-    <Tarjeta realce className="flex h-fit flex-col">
-      <Rotulo>Tu solicitud</Rotulo>
-      <div className="mt-4 text-5xl font-semibold tracking-tighter">{nf(totalKg)}<span className="ml-2 text-2xl text-suave">kg de novillo</span></div>
-      <ul className="my-6 space-y-2.5 text-[15px]">
-        <li className="flex justify-between"><span className="text-suave">{cantidad} vientres</span><span>$ {nf(hacienda)}</span></li>
-        <li className="flex justify-between"><span className="text-suave">Kit hacienda</span><span>{kit ? `USD ${nf(kit)}` : "No"}</span></li>
-        <li className="flex justify-between"><span className="text-suave">Plazo</span><span>{plazo} años</span></li>
-        <li className="flex justify-between"><span className="text-suave">Se paga</span><span>Con los terneros de cada año</span></li>
-        <li className="flex justify-between"><span className="text-suave">Garantía</span><span>Los vientres que comprás</span></li>
-      </ul>
-      {children}
-    </Tarjeta>
   );
 }
 

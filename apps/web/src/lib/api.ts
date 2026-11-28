@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
 
 export type Paso = "pedido" | "cotizado" | "enviado" | "aprobado" | "rechazado" | "activo";
 export type Cotizacion = {
@@ -9,16 +9,17 @@ export type Cotizacion = {
   hacienda: { pesos: number; kg: number }; kit: { usd: number; pesos: number; kg: number };
   total: { pesos: number; usd: number; kg: number };
   garantia: { que: string; pesos: number; kg: number; cobertura: number };
-  plazo: number; pago: string; novillo: number; dolar: number; fecha: string;
+  plazo: number; plazoTexto: string; pago: string; novillo: number; dolar: number; fecha: string;
   verificacion: { fuente: string; estado: "ok" | "alerta"; texto: string }[];
   huella: string; sello: { ok: boolean; recibo: string | null; texto: string };
 };
 export type Pedido = {
-  id: number; cuit: string; productor: string; campo: string | null; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
-  cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; cuotaKg: number; totalKg: number } | null;
+  id: number; cuit: string; productor: string; campo: string | null; destino: string; titulo: string; unidad: string; plazoUnidad: string; plazoTexto: string; cantidad: number; precio: number; plazo: number; kit: boolean; paso: Paso;
+  cotizacion: Cotizacion | null; oferta: { tasa: number; plazo: number; plazoTexto: string; cuotas: number; cuotaKg: number; totalKg: number } | null;
   eventos: { id: number; paso: string; quien: string; texto: string; ts: string }[];
 };
-export type Animal = { numero: string; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
+export type Rumen = { numero: string; visual: string | null; raza: string; categoria: string; nacimiento: string | null; peso: number | null; potrero: string | null; eventos: { tipo: string; fecha: string; detalle: string }[] };
+export type Animal = { numero: string; rumen: Rumen | null; equipo: string; lat: number; lon: number; temp_c: number; motion_mg: number; estado: string; ts: string; fuente: "simulador" | "local"; firma: boolean };
 export type Campo = { id: number; nombre: string; localidad: string; foto: string; hectareas: number; cabezas: number; vientres: number; potreros: number };
 export type Perfil = { nombre: string; cuit: string; provincia: string; rumenDesde: string; campos: Campo[] };
 export type Bolsa = { equipo: string; ts: string; co2: number; humedad: number; temp_c: number; estado: string };
