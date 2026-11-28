@@ -194,12 +194,14 @@ def gnss_feed(lat: float, lon: float):
 
 
 def renode_console():
+    global last_renode_uplink
     while True:
         try:
             for line in connect(3456).makefile("r", errors="replace"):
                 line = ANSI.sub("", line).rstrip()
                 m = UP.search(line)
                 if m:
+                    last_renode_uplink = time.time()
                     ingest(m[1], bytes.fromhex(m[2]))
                 elif line:
                     publish("console", {"line": line})
@@ -215,6 +217,39 @@ CMDS = {  # whitelisted: the page can only do these
     "normal": ["sysbus.twi0.temp Temperature 38.5"],
 }
 last_cmd = 0.0
+mon_sock = None
+mon_lock = threading.Lock()
+last_renode_uplink = 0.0  # /api/health: is the always-on cow still talking?
+
+
+def monitor_drain(s: socket.socket):
+    """Read and discard everything the monitor says, so Renode never blocks writing to us."""
+    try:
+        while s.recv(4096):
+            pass
+    except OSError:
+        pass
+
+
+def monitor_send(lines: list[str]):
+    """One long-lived monitor connection. Opening and closing one per command left Renode's
+    writer thread on broken pipes until the emulator wedged (100 % CPU, no output)."""
+    global mon_sock
+    with mon_lock:
+        for _ in range(2):
+            try:
+                if mon_sock is None:
+                    mon_sock = socket.create_connection((os.environ["RENODE"], 1234), timeout=3)
+                    mon_sock.settimeout(None)
+                    threading.Thread(target=monitor_drain, args=(mon_sock,), daemon=True).start()
+                    mon_sock.sendall(b'mach set "caravana"\n')
+                mon_sock.sendall(("\n".join(lines) + "\n").encode())
+                return
+            except OSError:
+                if mon_sock:
+                    mon_sock.close()
+                mon_sock = None
+        raise OSError("Renode monitor unreachable")
 
 
 def renode_cmd(action: str) -> bool:
@@ -222,9 +257,7 @@ def renode_cmd(action: str) -> bool:
     if action not in CMDS or time.time() - last_cmd < 1:
         return False
     last_cmd = time.time()
-    with socket.create_connection((os.environ["RENODE"], 1234), timeout=3) as s:
-        s.sendall(("\n".join(['mach set "caravana"', *CMDS[action]]) + "\n").encode())
-        time.sleep(0.3)
+    monitor_send(CMDS[action])
     if action == "mover":  # a burst of movement, then the cow settles
         threading.Timer(4, renode_cmd_unthrottled, ("quieta",)).start()
     publish("console", {"line": f"[monitor] {action}"})
@@ -307,6 +340,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, latest(kind_of(self), min(int(q.get("n", ["50"])[0]), 500)))
         if path == "/events":
             return self.sse()
+        if path == "/api/health":  # host cron restarts Renode when this goes 503
+            age = time.time() - last_renode_uplink
+            ok = not os.environ.get("RENODE") or age < 240
+            return self.send(200 if ok else 503, {"renode_last_uplink_s": round(age)})
         if path == "/proyecto":  # no extension: CDNs cache *.zip by default, and every download must be a new key
             global last_zip
             if time.time() - last_zip < 3:  # each download is a new device row: keep it human-paced
@@ -373,6 +410,8 @@ def main():
 
     db = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
     if os.environ.get("RENODE"):
+        global last_renode_uplink
+        last_renode_uplink = time.time()  # grace period for the first uplink after start
         lat, lon = float(os.environ.get("LAT", -29.2360)), float(os.environ.get("LON", -56.9380))
         threading.Thread(target=gnss_feed, args=(lat, lon), daemon=True).start()
         threading.Thread(target=renode_console, daemon=True).start()
