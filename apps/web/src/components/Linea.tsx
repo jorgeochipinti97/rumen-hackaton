@@ -18,7 +18,7 @@ export function Linea({ pedido }: { pedido: Pedido | null }) {
         const rechazada = !evento && pedido?.paso === "rechazado" && e.hecha === "aprobado";
         const marca = evento ? `Hecha · ${hora(evento.ts)}` : rechazada ? "Rechazada" : enCurso ? "En curso" : "Pendiente";
         return (
-          <li key={e.nombre} className={`rounded-xl border px-4 py-3 ${evento ? "border-verde/50 bg-verde/[0.06]" : rechazada ? "border-rojo/50 bg-rojo/[0.06]" : enCurso ? "border-ambar/60 bg-ambar/[0.06]" : "border-linea opacity-60"}`}>
+          <li key={e.nombre} className={`rounded-2xl border px-4 py-3 backdrop-blur ${evento ? "border-verde/50 bg-verde/[0.06]" : rechazada ? "border-rojo/50 bg-rojo/[0.06]" : enCurso ? "border-ambar/60 bg-ambar/[0.06]" : "border-linea opacity-60"}`}>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[15px] font-medium">{i + 1}. {e.nombre}</span>
               <span className={`font-mono text-xs uppercase tracking-wide ${evento ? "text-verde" : rechazada ? "text-rojo" : enCurso ? "text-ambar" : "text-suave"}`}>{marca}</span>

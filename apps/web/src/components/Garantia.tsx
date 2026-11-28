@@ -81,7 +81,7 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
           </div>
           <ul className="mt-4 space-y-3">
             {animales.map((a) => (
-              <li key={a.equipo} className="rounded-xl border border-linea p-4">
+              <li key={a.equipo} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[15px]">{a.numero}</span>
                   <Pastilla tono={a.fuente === "simulador" ? "verde" : "ambar"}>{a.fuente === "simulador" ? "Firma válida" : "Lectura local"}</Pastilla>
@@ -124,7 +124,7 @@ export function Garantia({ pedidoId, comprometidos, unidad, campo, conControles 
             <div className="flex items-baseline justify-between"><Rotulo>Sondas reportando</Rotulo><span className="text-3xl font-semibold tracking-tight">{bolsas.filter((b) => b.senal).length}<span className="text-lg text-suave"> de {comprometidos}</span></span></div>
             <ul className="mt-4 space-y-3">
               {bolsas.map((b) => (
-                <li key={b.lote} className="rounded-xl border border-linea p-4">
+                <li key={b.lote} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-[15px]"><b className="font-medium">{b.lote}</b> <span className="font-mono text-suave">{b.senal ? `· sonda ${b.equipo.slice(-4)}` : ""}</span></span>
                     <Pastilla tono={!b.senal ? "gris" : b.estado === "segura" ? "verde" : b.estado === "riesgosa" ? "ambar" : "rojo"}>{b.estado}</Pastilla>

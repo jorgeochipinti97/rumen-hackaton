@@ -10,7 +10,7 @@ import type { Tono } from "./Tablero";
 import { ABIERTOS, destinoDe, Esqueleto, Fila, fotoDe, Indicadores, Portada, recientes, Seccion, SinConexion, suma, Titular } from "./Tablero";
 import { Boton, Fallo, Rotulo, Tarjeta } from "./ui";
 
-const entrada = "mt-1 w-24 rounded-lg border border-linea bg-black/20 px-3 py-2 text-lg tabular-nums outline-none focus:border-verde";
+const entrada = "mt-1 w-24 tabular-nums rounded-2xl border border-linea bg-black/25 px-4 py-2.5 text-lg outline-none transition focus:border-verde focus:shadow-[0_0_0_4px_rgba(78,227,162,.14)]";
 
 function useElegido() {
   const [elegido, setElegido] = useState<number | null>(null);

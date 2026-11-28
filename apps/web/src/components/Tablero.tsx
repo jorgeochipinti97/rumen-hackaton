@@ -32,7 +32,7 @@ export type Indicador = { rotulo: string; valor: ReactNode; unidad?: string; not
 export function Indicadores({ principal, resto, foto }: { principal: Indicador; resto: Indicador[]; foto: string }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.15fr_2fr]">
-      <div className="relative min-h-[200px] overflow-hidden rounded-2xl border border-verde/40 bg-panel">
+      <div className="relative min-h-[200px] overflow-hidden rounded-[26px] border border-verde/40 bg-panel shadow-[0_18px_50px_rgba(2,14,9,.45)]">
         <img src={foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/70 to-[#06140f]/20" />
         <div className="absolute inset-0 flex flex-col justify-end p-6">
@@ -44,7 +44,7 @@ export function Indicadores({ principal, resto, foto }: { principal: Indicador; 
           {principal.nota && <div className="mt-1 tabular-nums text-tinta/80">{principal.nota}</div>}
         </div>
       </div>
-      <div className="grid divide-y divide-linea rounded-2xl border border-linea bg-white/[0.025] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="vidrio grid divide-y divide-white/10 rounded-[26px] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {resto.map((i) => (
           <div key={i.rotulo} className="flex flex-col justify-between gap-6 p-6">
             <div className="font-mono text-xs uppercase tracking-wider text-suave">{i.rotulo}</div>

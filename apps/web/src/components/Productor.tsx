@@ -11,16 +11,16 @@ import { Linea } from "./Linea";
 import { Boton, Dato, Fallo, Rotulo, Tarjeta } from "./ui";
 
 const NOVILLO = 4061, DOLAR = 1625;
-const entrada = "mt-1 w-full rounded-lg border border-linea bg-black/20 px-3 py-2.5 text-lg outline-none focus:border-verde";
+const entrada = "mt-1 w-full rounded-2xl border border-linea bg-black/25 px-4 py-2.5 text-lg outline-none transition focus:border-verde focus:shadow-[0_0_0_4px_rgba(78,227,162,.14)]";
 const hoy = new Date();
 const mesDe = (d: Date) => d.toLocaleDateString("es-AR", { month: "long", year: "numeric" });
 const vence = (p: Pedido, k: number) => mesDe(p.plazoUnidad === "años" ? new Date(hoy.getFullYear() + k, hoy.getMonth(), 1) : new Date(hoy.getFullYear(), hoy.getMonth() + (p.oferta?.plazo ?? p.plazo), 1));
-const Hueco = ({ alto }: { alto: string }) => <div className={`animate-pulse rounded-2xl bg-white/[0.04] ${alto}`} />;
+const Hueco = ({ alto }: { alto: string }) => <div className={`esqueleto rounded-[28px] ${alto}`} />;
 const campoDe = (p: Pedido | undefined, campos: Campo[] = []) => campos.find((c) => p?.campo?.startsWith(c.nombre));
 
 function Foto({ src, alto, children, className = "" }: { src?: string; alto: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-linea bg-panel ${alto} ${className}`}>
+    <div className={`relative overflow-hidden rounded-[28px] border border-white/15 bg-panel shadow-[0_18px_50px_rgba(2,14,9,.45)] ${alto} ${className}`}>
       {src && <img src={src} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />}
       <div className="absolute inset-0 bg-gradient-to-t from-[#06140f] via-[#06140f]/45 to-transparent" />
       <div className="absolute inset-0 flex flex-col justify-end p-7">{children}</div>
@@ -54,7 +54,7 @@ export function Inicio() {
           <Rotulo>{yo.nombre} · {yo.provincia}</Rotulo>
           <h1 className="mt-1 text-4xl font-semibold tracking-tighter">Tus préstamos</h1>
         </div>
-        <Link href="/productor/solicitar" className="rounded-full border border-linea px-5 py-2.5 font-medium transition hover:bg-white/5 active:scale-[0.98]">Solicitar otro crédito</Link>
+        <Link href="/productor/solicitar" className="vidrio rounded-full px-5 py-2.5 font-medium transition hover:bg-white/15 active:scale-[0.97]">Solicitar otro crédito</Link>
       </div>
 
       {activos.length === 0 && (
@@ -67,7 +67,7 @@ export function Inicio() {
       {activos.map((p) => {
         const c = p.cotizacion!, o = p.oferta!, dado = p.eventos.find((e) => e.paso === "activo");
         return (
-          <article key={p.id} className="grid grid-cols-[420px_1fr] overflow-hidden rounded-2xl border border-verde/45 bg-verde/[0.06]">
+          <article key={p.id} className="vidrio vidrio-verde grid grid-cols-[420px_1fr] overflow-hidden rounded-[28px] transition duration-300 hover:-translate-y-0.5">
             <div className="relative min-h-[300px]">
               <img src={campoDe(p, yo.campos)?.foto} alt="" width={1200} height={700} className="absolute inset-0 size-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#06140f]/90 via-transparent to-transparent" />
@@ -79,7 +79,7 @@ export function Inicio() {
             <div className="flex flex-col p-7">
               <div className="flex items-center justify-between">
                 <Rotulo>Préstamo {p.id} · {c.destino}</Rotulo>
-                <span className="rounded-full bg-verde/15 px-3 py-1 font-mono text-xs uppercase tracking-wide text-verde">{ESTADO.activo[0]}</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-verde/15 px-3 py-1 font-mono text-xs uppercase tracking-wide text-verde"><span className="size-1.5 rounded-full bg-verde" />{ESTADO.activo[0]}</span>
               </div>
               <div className="mt-3 text-5xl font-semibold tracking-tighter">$ {nf(c.total.pesos)}</div>
               <p className="mt-1 text-lg text-suave">{nf(c.total.kg)} kg de novillo · te lo dieron el {dado ? new Date(dado.ts).toLocaleDateString("es-AR") : "—"}</p>
@@ -88,7 +88,7 @@ export function Inicio() {
                 <Dato rotulo="Plazo y tasa" valor={o.plazoTexto} nota={`${o.tasa} % anual, en kilos de novillo`} />
                 <Dato rotulo="Garantía" valor={`${nf(p.cantidad)} ${p.unidad}`} nota={<Reportando id={p.id} />} />
               </div>
-              <Link href={`/productor/creditos?id=${p.id}`} className="mt-6 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] transition hover:brightness-110 active:scale-[0.98]">Ver la garantía en vivo</Link>
+              <Link href={`/productor/creditos?id=${p.id}`} className="mt-6 w-fit rounded-full bg-verde px-6 py-3 font-medium text-[#06201a] shadow-[0_8px_24px_rgba(78,227,162,.28),inset_0_1px_0_rgba(255,255,255,.45)] transition hover:brightness-110 active:scale-[0.97]">Ver la garantía en vivo</Link>
             </div>
           </article>
         );
@@ -246,7 +246,7 @@ export function Solicitar() {
               <label className="text-sm text-suave">Plazo ({d.plazoUnidad})<input className={entrada} type="number" min={1} max={24} value={f.plazo} onChange={(e) => setF({ ...f, plazo: +e.target.value })} /></label>
             </div>
             {d.kit && (
-              <label className="mt-5 flex cursor-pointer items-center gap-4 rounded-xl border border-linea p-3">
+              <label className="vidrio mt-5 flex cursor-pointer items-center gap-4 rounded-2xl p-3">
                 <img src={d.kit === "sondas" ? "/img/sonda.jpg" : "/img/caravana.jpg"} alt="" width={900} height={675} className="h-16 w-24 rounded-lg object-cover" />
                 <span className="flex-1 text-[15px]"><b className="font-medium">Sumar el kit al crédito</b><br /><span className="text-suave">1 antena y {nf(f.cantidad)} {d.kit} · USD {nf(kitUsd)}</span></span>
                 <input type="checkbox" className="size-5 accent-[#4ee3a2]" checked={f.kit} onChange={(e) => setF({ ...f, kit: e.target.checked })} />

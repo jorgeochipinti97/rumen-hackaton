@@ -6,7 +6,7 @@ import { Accion, Anillo, Aviso, Barra, Campo, Deslizador, Esqueleto, Hoja, Insig
 const COLORES = [["Fondo", "#0a1f17"], ["Panel", "#0f271e"], ["Tinta", "#edf3ee"], ["Verde", "#4ee3a2"], ["Ámbar", "#f2b84b"], ["Rojo", "#ff6b5e"]];
 const SECCIONES = ["Base", "Botones", "Tooltips", "Carga", "Formularios", "Navegación", "Estados", "Vidrio", "Avisos"];
 const Titulo = ({ id, n, children, nota }: { id: string; n: string; children: React.ReactNode; nota: string }) => (
-  <div id={id} className="scroll-mt-24 pt-6">
+  <div id={id} className="scroll-mt-40 pt-6">
     <div className="font-mono text-[13px] uppercase tracking-wider text-verde">{n}</div>
     <h2 className="mt-1 text-3xl font-semibold tracking-tighter">{children}</h2>
     <p className="mt-1 text-suave">{nota}</p>
@@ -15,6 +15,7 @@ const Titulo = ({ id, n, children, nota }: { id: string; n: string; children: Re
 const Fila = ({ children }: { children: React.ReactNode }) => <div className="flex flex-wrap items-center gap-4">{children}</div>;
 
 export default function Kit() {
+  const [seccion, setSeccion] = useState("Base");
   const [vista, setVista] = useState<"inicio" | "creditos" | "perfil">("inicio");
   const [rol, setRol] = useState<"productor" | "tac" | "presta">("productor");
   const [kit, setKit] = useState(true);
@@ -31,11 +32,6 @@ export default function Kit() {
   return (
     <Shell rol="Todos">
       <div className="relative">
-        <div className="pointer-events-none absolute -inset-x-40 -top-24 h-[1400px] overflow-hidden">
-          <div className="aurora left-[6%] top-10 size-[480px] bg-verde/30" />
-          <div className="aurora right-[8%] top-72 size-[520px] bg-[#2a9d8f]/28" style={{ animationDelay: "-6s" }} />
-          <div className="aurora left-[38%] top-[760px] size-[440px] bg-[#f2b84b]/14" style={{ animationDelay: "-10s" }} />
-        </div>
 
         <div className="relative space-y-6">
           <div>
@@ -43,9 +39,9 @@ export default function Kit() {
             <h1 className="mt-1 text-6xl font-semibold tracking-tighter">Vidrio líquido, <span className="text-verde">verde campo.</span></h1>
             <p className="mt-3 max-w-2xl text-lg text-suave">Una sola familia de piezas para los tres roles. Todo lo que ves acá se puede tocar.</p>
           </div>
-          <nav className="vidrio sticky top-20 z-10 flex gap-1 overflow-x-auto rounded-full p-1.5">
-            {SECCIONES.map((s) => <a key={s} href={`#${s}`} className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm text-suave transition hover:bg-white/10 hover:text-tinta">{s}</a>)}
-          </nav>
+          <div className="sticky top-[84px] z-10 w-fit">
+            <Segmento opciones={SECCIONES.map((s) => [s, s] as [string, string])} valor={seccion} onCambio={(s) => { setSeccion(s); document.getElementById(s)?.scrollIntoView({ behavior: "smooth" }); }} />
+          </div>
 
           <Titulo id="Base" n="01" nota="Geist para leer, Geist Mono para rótulos y números técnicos. Un solo acento.">Color y letra</Titulo>
           <div className="grid grid-cols-[1.2fr_1fr] gap-5">

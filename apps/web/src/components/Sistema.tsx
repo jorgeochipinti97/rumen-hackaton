@@ -63,11 +63,6 @@ export function Sistema() {
   const conectadas = data.filter((c) => c.estado === "ok").length;
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute -inset-x-40 -top-24 h-[900px] overflow-hidden">
-        <div className="aurora left-[8%] top-10 size-[460px] bg-verde/35" />
-        <div className="aurora right-[10%] top-52 size-[520px] bg-[#2a9d8f]/30" style={{ animationDelay: "-6s" }} />
-        <div className="aurora left-[40%] top-[420px] size-[420px] bg-[#f2b84b]/15" style={{ animationDelay: "-10s" }} />
-      </div>
 
       <div className="relative space-y-6">
         <div className="flex items-end justify-between gap-8">
