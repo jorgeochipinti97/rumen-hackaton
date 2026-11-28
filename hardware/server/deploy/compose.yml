@@ -59,7 +59,17 @@ services:
       - velxio-ccache:/var/cache/ccache
       - velxio-build:/var/lib/velxio-build
 
+  # Always-on sonda: the real sonda project kept running in Velxio by a headless browser
+  sonda:
+    build: ./repo/hardware/server/deploy/sonda24
+    restart: unless-stopped
+    depends_on: [velxio, server]
+    shm_size: 512mb
+    volumes:
+      - sonda-data:/data  # keeps the provisioned identity
+
 volumes:
+  sonda-data:
   velxio-data:
   velxio-arduino-libs:
   velxio-arduino-user-libs:
