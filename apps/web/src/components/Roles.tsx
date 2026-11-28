@@ -37,6 +37,30 @@ const ETAPA: Record<string, [string, string]> = {
 };
 const GRUPO: Record<string, string> = { pedido: "verificar", cotizado: "mandar", enviado: "prestamista", aprobado: "prestamista", activo: "vigentes", terminado: "cerrados", rechazado: "cerrados" };
 
+function exportar(legajos: Pedido[]) {
+  const cab = ["Legajo", "Productor", "CUIT", "Campo", "Destino", "Estado", "Dónde está", "Monto ($)", "Monto (kg)", "Especie", "Precio por kg ($)", "Mercado", "Tasa anual (%)", "Plazo", "Cuotas", "Cuota (kg)", "Total a devolver (kg)", "Garantía", "Fuentes verificadas", "Detalle de verificaciones", "Sello", "Huella SHA-256", "Fecha de cotización", "Último movimiento"];
+  const filas = legajos.map((x) => {
+    const c = x.cotizacion, o = x.oferta, u = x.eventos[x.eventos.length - 1];
+    return [
+      x.id, x.productor, x.cuit, x.campo ?? "", x.titulo, ESTADO[x.paso][0], ETAPA[x.paso].join(": "),
+      c ? c.total.pesos : x.cantidad * x.precio, c?.total.kg ?? "", c?.especie ?? "", c?.novillo ?? "", c?.mercado ?? "",
+      o?.tasa ?? "", o?.plazoTexto ?? (x.plazoTexto || `${x.plazo} ${x.plazoUnidad}`), o?.cuotas ?? "", o?.cuotaKg ?? "", o?.totalKg ?? "",
+      c?.garantia.que ?? `${x.cantidad} ${x.unidad}`,
+      c ? `${c.verificacion.filter((v) => v.estado === "ok").length} de ${c.verificacion.length}` : "sin verificar",
+      c ? c.verificacion.map((v) => `${v.fuente}: ${(v.datos ?? []).map((d) => `${d.rotulo} ${d.valor}`).join(", ") || v.texto}`).join(" | ") : "",
+      c ? (c.sello.ok ? "Sellada en Blockchain Federal Argentina" : "Sin sello") : "", c?.huella ?? "",
+      c ? new Date(c.fecha).toLocaleString("es-AR") : "", u ? `${new Date(u.ts).toLocaleString("es-AR")} · ${u.quien}: ${u.texto}` : "",
+    ];
+  });
+  const celda = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = "\uFEFF" + [cab, ...filas].map((f) => f.map(celda).join(";")).join("\r\n");
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  enlace.download = `rumen-tac-legajos-${new Date().toISOString().slice(0, 10)}.csv`;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+}
+
 export function Tac() {
   const pedidos = usePedidos();
   const { data: yo } = usePerfil();
@@ -94,6 +118,7 @@ export function Tac() {
             <Segmento opciones={[["todos", "Todos"], ["verificar", "Por verificar"], ["mandar", "Por mandar"], ["prestamista", "Con el prestamista"], ["vigentes", "Vigentes"], ["cerrados", "Cerrados"]]} valor={grupo} onCambio={setGrupo} />
             <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar productor, CUIT o campo" aria-label="Buscar" className="vidrio h-11 w-[280px] rounded-full px-4 text-[15px] font-medium outline-none transition placeholder:text-suave focus:border-verde max-md:flex-1" />
             <span className="ml-auto whitespace-nowrap font-mono text-xs uppercase tracking-wider text-suave">{visibles.length} de {todos.length}</span>
+            <button onClick={() => exportar(visibles)} disabled={!visibles.length} className="vidrio h-11 whitespace-nowrap rounded-full px-5 text-[15px] font-medium transition hover:bg-white/15 active:scale-[0.97] disabled:opacity-40">Exportar {visibles.length === todos.length ? "todo" : `${visibles.length}`} ↓</button>
           </div>
 
           <div className="vidrio overflow-hidden rounded-[26px]">
@@ -139,7 +164,7 @@ export function Tac() {
                       <div className="entra space-y-5 border-t border-white/10 bg-black/20 px-5 pb-6 pt-5">
                         <div className="flex flex-wrap items-end justify-between gap-3">
                           <div>
-                            <Rotulo>Legajo N.° {x.id} · lo que recibe el prestamista</Rotulo>
+                            <div className="flex flex-wrap items-center gap-3"><Rotulo>Legajo N.° {x.id} · lo que recibe el prestamista</Rotulo><button onClick={() => exportar([x])} className="rounded-full border border-white/20 px-3 py-1 text-sm font-medium text-suave transition hover:bg-white/10 hover:text-tinta">Exportar este legajo ↓</button></div>
                             <h2 className="mt-1 text-2xl font-semibold tracking-tight">{x.productor} · {destinoDe(x)}</h2>
                             <p className="text-sm text-suave">CUIT {x.cuit} · {x.campo} · pide {nf(x.cantidad)} {x.unidad} a {x.plazoTexto || `${x.plazo} ${x.plazoUnidad}`}</p>
                           </div>
