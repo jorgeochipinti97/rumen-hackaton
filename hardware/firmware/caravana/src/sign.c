@@ -33,9 +33,10 @@ int prov_init(void)
 	return 0;
 }
 
-static int rng(uint8_t *dst, unsigned int n)
+/* tinycrypt's RNG hook (ECDSA nonce); the platform must provide it. 1 = ok. */
+int default_CSPRNG(uint8_t *dst, unsigned int n)
 {
-	return sys_csrand_get(dst, n) == 0; /* tinycrypt: 1 = ok */
+	return sys_csrand_get(dst, n) == 0;
 }
 
 int sign(const uint8_t *msg, size_t n, uint8_t sig[64])
@@ -46,6 +47,5 @@ int sign(const uint8_t *msg, size_t n, uint8_t sig[64])
 	tc_sha256_init(&s);
 	tc_sha256_update(&s, msg, n);
 	tc_sha256_final(hash, &s);
-	uECC_set_rng(rng);
 	return uECC_sign(prov->key, hash, sizeof hash, sig, uECC_secp256r1()) == TC_CRYPTO_SUCCESS ? 0 : -1;
 }

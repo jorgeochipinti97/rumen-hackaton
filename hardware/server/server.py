@@ -8,7 +8,7 @@
 
 Caravana link: Renode uart0 (tcp 3456) lines "UP <eui> <hex>" are uplinks; uart1 (tcp 3457) gets 1 Hz NMEA.
 
-env: DATABASE_URL (required), PORT=8080, RENODE=1 to attach to Renode, LAT/LON, WOKWI_URL
+env: DATABASE_URL (required), SONDA_PORT/CARAVANA_PORT (or PORT=8080), RENODE=<host> to attach to Renode (e.g. 127.0.0.1), LAT/LON, WOKWI_URL
      python server.py selftest
 """
 import base64
@@ -147,7 +147,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 def connect(port: int) -> socket.socket:
     while True:  # Renode may start later or restart
         try:
-            return socket.create_connection(("127.0.0.1", port))
+            return socket.create_connection((os.environ["RENODE"], port))
         except OSError:
             time.sleep(2)
 
@@ -215,7 +215,7 @@ def renode_cmd(action: str) -> bool:
     if action not in CMDS or time.time() - last_cmd < 1:
         return False
     last_cmd = time.time()
-    with socket.create_connection(("127.0.0.1", 1234), timeout=3) as s:
+    with socket.create_connection((os.environ["RENODE"], 1234), timeout=3) as s:
         s.sendall(("\n".join(['mach set "caravana"', *CMDS[action]]) + "\n").encode())
         time.sleep(0.3)
     if action == "mover":  # a burst of movement, then the cow settles
@@ -235,9 +235,12 @@ PAGE = (Path(__file__).parent / "web" / "index.html").read_text()
 
 
 def kind_of(handler) -> str:
+    """?k= override, else the port it came in on (one tunnel hostname per port), else Host."""
     k = parse_qs(urlparse(handler.path).query).get("k", [""])[0]
     if k in ("sonda", "caravana"):
         return k
+    if handler.server.kind:
+        return handler.server.kind
     return "caravana" if handler.headers.get("Host", "").startswith("caravana") else "sonda"
 
 
@@ -274,7 +277,7 @@ class H(BaseHTTPRequestHandler):
                 up = json.loads(self.body())
                 res = ingest(up["deviceInfo"]["devEui"], base64.b64decode(up["data"]))
                 return self.send(200 if res["status"] in ("ok", "bad signature", "replay") else 400, res)
-            if path == "/cmd" and kind_of(self) == "caravana":
+            if path == "/cmd" and kind_of(self) == "caravana" and os.environ.get("RENODE"):
                 ok = renode_cmd(json.loads(self.body()).get("action", ""))
                 return self.send(200 if ok else 429, {"ok": ok})
         except (ValueError, KeyError, TypeError) as e:
@@ -318,9 +321,15 @@ def main():
         lat, lon = float(os.environ.get("LAT", -29.2360)), float(os.environ.get("LON", -56.9380))
         threading.Thread(target=gnss_feed, args=(lat, lon), daemon=True).start()
         threading.Thread(target=renode_console, daemon=True).start()
-    port = int(os.environ.get("PORT", 8080))
-    print(f"listening :{port}", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()
+    # SONDA_PORT / CARAVANA_PORT: one listener per tunnel hostname; PORT: single listener, kind from Host
+    ports = {"sonda": os.environ.get("SONDA_PORT"), "caravana": os.environ.get("CARAVANA_PORT")}
+    listeners = [(int(p), k) for k, p in ports.items() if p] or [(int(os.environ.get("PORT", 8080)), None)]
+    for port, kind in listeners:
+        srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+        srv.kind = kind
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        print(f"listening :{port} {kind or 'by Host'}", flush=True)
+    threading.Event().wait()
 
 
 def selftest():

@@ -1,0 +1,42 @@
+# Demo on one box: Renode runs the caravana firmware, server.py serves both pages.
+# Only the server is published, on localhost (4269 sonda, 4270 caravana), for cloudflared. Renode's monitor (port 1234)
+# can run arbitrary Python, so it stays on the internal compose network.
+#
+#   ./renode/      Renode portable  (builds.renode.io/renode-latest.linux-portable-dotnet.tar.gz)
+#   ./sim/         zephyr.elf (CI release caravana-fw) + caravana-id.bin (provision.py)
+#   .env           DATABASE_URL=..., WOKWI_URL=...
+name: aleph-demo
+services:
+  renode:
+    build: .
+    image: aleph-demo
+    restart: unless-stopped
+    working_dir: /sim
+    environment:
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+    command: >
+      /renode/renode --disable-xwt --console --port 1234
+      -e "$$elf=@/sim/zephyr.elf; $$id=@/sim/caravana-id.bin; include @/app/firmware/caravana/renode/caravana.resc"
+    volumes:
+      - ./renode:/renode:ro
+      - ./sim:/sim:ro
+      - ./repo/hardware:/app:ro
+    tty: true
+    stdin_open: true
+
+  server:
+    image: aleph-demo
+    restart: unless-stopped
+    depends_on: [renode]
+    working_dir: /app/server
+    command: python -u server.py
+    env_file: .env
+    environment:
+      RENODE: renode
+      SONDA_PORT: "4269"
+      CARAVANA_PORT: "4270"
+    volumes:
+      - ./repo/hardware:/app:ro
+    ports:  # cloudflared: silobolsa.* -> 4269, caravana.* -> 4270
+      - "127.0.0.1:4269:4269"
+      - "127.0.0.1:4270:4270"
