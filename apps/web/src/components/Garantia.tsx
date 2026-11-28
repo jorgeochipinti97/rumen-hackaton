@@ -17,6 +17,11 @@ function Campo3D({ datos, lleno = false }: { datos: Datos | undefined; lleno?: b
     return () => removeEventListener("message", oir);
   }, []);
   useEffect(() => {
+    const seguir = (e: Event) => marco.current?.contentWindow?.postMessage({ seguir: (e as CustomEvent<number>).detail }, "*");
+    addEventListener("tac-seguir", seguir);
+    return () => removeEventListener("tac-seguir", seguir);
+  }, []);
+  useEffect(() => {
     if (listo && datos) marco.current?.contentWindow?.postMessage({ campoId: datos.campoId, animales: datos.animales, bolsas: datos.bolsas }, "*");
   }, [listo, datos]);
   const caja = useRef<HTMLDivElement>(null);

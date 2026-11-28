@@ -306,7 +306,13 @@ function PanelVivo({ p }: { p: Pedido }) {
   const [vista, setVista] = useState("garantia");
   const [alto, setAlto] = useState(false);
   const o = p.oferta!, c = p.cotizacion!;
-  const a = data?.animales[0], b = data?.bolsas[0], avisos = data?.avisos ?? [];
+  const [sel, setSel] = useState(0);
+  const animales = data?.animales ?? [], bolsas = data?.bolsas ?? [], avisos = data?.avisos ?? [];
+  const a = animales[Math.min(sel, animales.length - 1)], b = animales.length ? undefined : bolsas[Math.min(sel, bolsas.length - 1)];
+  const cosas: [string, string, string?][] = animales.length
+    ? animales.map((x, k) => [String(k), x.numero, x.temp_c >= 39.5 ? "fiebre" : x.estado])
+    : bolsas.map((x, k) => [String(k), x.lote, x.senal ? x.estado : "sin señal"]);
+  const elegir = (v: string) => { setSel(Number(v)); dispatchEvent(new CustomEvent("tac-seguir", { detail: Number(v) })); };
   const coma = (n: number | null | undefined) => (n == null ? "—" : String(n).replace(".", ","));
   const sub = "mb-2 mt-5 font-mono text-[11px] uppercase tracking-wider text-verde";
   return (
@@ -321,6 +327,12 @@ function PanelVivo({ p }: { p: Pedido }) {
       <div className="sin-barra flex-1 overflow-y-auto px-5 pb-5 pt-4">
         {vista === "garantia" && (
           <>
+            {cosas.length > 0 && (
+              <div className="mb-4">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/60"><span>{animales.length ? "Animal que estás siguiendo" : "Silobolsa que estás siguiendo"}</span><span>{Math.min(sel, cosas.length - 1) + 1} de {cosas.length}</span></div>
+                <Desplegable rotulo="Elegir qué seguir" valor={String(Math.min(sel, cosas.length - 1))} onCambio={elegir} opciones={cosas} />
+              </div>
+            )}
             {avisos.length > 0 && <div className="mb-3 rounded-2xl border border-rojo/50 bg-rojo/15 p-3.5"><div className="text-lg font-semibold leading-tight text-rojo">{avisos[0].texto}</div><div className="font-mono text-xs text-white/65">{avisos[0].numero} · {hora(avisos[0].ts)}</div></div>}
             {a && (
               <>

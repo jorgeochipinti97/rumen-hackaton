@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const CAPA = `
 ;(() => {
-  let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null, meta = null, meta0 = 0;
+  let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null, meta = null, meta0 = 0, foco = 0;
   const ir = (x, z, dx, dy, dz) => { meta = { t: new THREE.Vector3(x, 0, z), p: new THREE.Vector3(x + dx, dy, z + dz) }; };
   const estilo = document.createElement('style');
   estilo.textContent = 'body>*:not(canvas):not(script):not(.tac){display:none!important}.tac{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:500 12px ui-monospace,monospace;color:#fff;background:rgba(6,20,15,.88);border:1px solid #4ee3a2;border-radius:9px;padding:6px 11px;text-align:center;line-height:1.35}';
@@ -86,7 +86,15 @@ const CAPA = `
       b.rotulo.innerHTML = '<b>Silobolsa · potrero ' + b.p.name + '</b><br>' + (x.senal ? 'CO2 ' + String(x.co2).replace('.', ',') + ' % · ' + x.estado : 'Sonda sin señal');
     });
   };
-  addEventListener('message', (e) => { if (e.data && (e.data.animales || e.data.bolsas)) { ultimo = e.data; aplicar(); } });
+  addEventListener('message', (e) => {
+    if (e.data && typeof e.data.seguir === 'number') {
+      foco = e.data.seguir;
+      const m = marcas[foco], b = bolsas[foco];
+      if (m && m.an) ir(m.an.x, -m.an.y, 16, 13, 24); else if (b) ir(b.g.position.x, b.g.position.z, 46, 30, 62);
+      return;
+    }
+    if (e.data && (e.data.animales || e.data.bolsas)) { ultimo = e.data; aplicar(); }
+  });
   const p = new THREE.Vector3();
   const ubicar = (el, x, y, z) => {
     p.set(x, y, z).project(camera);
@@ -103,13 +111,13 @@ const CAPA = `
     const dt = Math.min((t - (meta0 || t)) / 1000, 0.5); meta0 = t;
     const f = 1 - Math.exp(-dt * 2.6), g = 1 - Math.exp(-dt * 5);
     if (meta) { vuelo = null; controls.target.lerp(meta.t, f); camera.position.lerp(meta.p, f); if (camera.position.distanceTo(meta.p) < 0.8) meta = null; }
-    const s = marcas[0] && marcas[0].an;
+    const s = marcas[foco] && marcas[foco].an, sb = bolsas[foco];
     if (s && !vuelo && !meta) {
       const dx = (s.x - controls.target.x) * g, dz = (-s.y - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
-    if (!s && bolsas[0] && !vuelo && !meta) {
-      const dx = (bolsas[0].g.position.x - controls.target.x) * g, dz = (bolsas[0].g.position.z - controls.target.z) * g;
+    if (!s && sb && !vuelo && !meta) {
+      const dx = (sb.g.position.x - controls.target.x) * g, dz = (sb.g.position.z - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
     for (const m of marcas) {
