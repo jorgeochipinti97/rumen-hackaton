@@ -25,8 +25,8 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Kit | Qué trae | Costo de fábrica | Precio de venta |
 |---|---|---|---|
 | Grano | 1 antena + 3 sondas | USD 465 a 660 | USD 1.180 a 1.400 |
-| Hacienda | 1 antena + 50 caravanas | USD 2.650 a 3.300 | USD 6.900 a 8.000 |
-| Hacienda con metano | Kit hacienda + 5 medidores de metano | USD 2.800 a 3.500 | USD 7.300 a 8.500 |
+| Hacienda | 1 antena + 10 caravanas | USD 650 a 900 | USD 1.700 a 2.000 |
+| Hacienda con metano | Kit hacienda + 5 medidores de metano | USD 800 a 1.100 | USD 2.100 a 2.500 |
 
 - La antena LoRaWAN del campo se paga una sola vez: USD 150 a 300 de costo, USD 400 a 500 de venta (**estimado**).
 - Las cantidades de cada kit son de ejemplo.
@@ -43,7 +43,7 @@ Con la compra del kit, el software es gratis. Sin abono mensual.
 | Metano | USD 80 a 100 | [ZELP Sense](https://www.einpresswire.com/article/936908206/zelp-launches-zelp-sense-a-breakthrough-wearable-device-for-real-world-livestock-emissions-measurement-at-scale): no publica precio |
 | | | [Collar universitario de Tailandia](https://www.researchgate.net/publication/388217067_Low-Cost_LoRa-Based_System_for_Continuous_GHGs_Monitoring_in_Cattle_Enhancing_Agricultural_Sustainability): 3.838 baht, unos USD 110 |
 
-- **50 animales a 3 años:** Ceres Tag, USD 11.000; nuestro kit de hacienda, USD 6.900 a 8.000.
+- **50 animales a 3 años:** Ceres Tag, USD 11.000; una antena nuestra con 50 caravanas, USD 6.900 a 8.000.
 - **Caravana:** más barata que Ceres Tag en el total, más cara de entrada. mOOvement queda por debajo.
 
 ## Detalle: caravana
