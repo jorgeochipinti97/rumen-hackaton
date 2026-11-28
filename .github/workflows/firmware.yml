@@ -35,13 +35,17 @@ jobs:
 
   sonda:
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ["3.3.13", "4.0.0"]  # 3.x = mbedTLS legacy API (Wokwi), 4.x = PSA
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
       - name: ESP32 core
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@${{ matrix.core }} --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
       - name: Compile (dummy key)
         run: |
           mkdir -p /tmp/sketch && cp hardware/firmware/sonda/sketch.ino /tmp/sketch/sketch.ino
