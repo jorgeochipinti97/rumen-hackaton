@@ -1,35 +1,26 @@
 # Firmware real · sonda y caravana
 
-Las dos piezas de la lámina 05 con el firmware que va a la placa, corriendo en simulación. Cada lectura sale **firmada (ECDSA P-256)** y el servidor la verifica antes de mostrarla a quien presta.
+Las dos piezas de la lámina 05, con cada lectura **firmada (ECDSA P-256)** y verificada por el servidor antes de mostrarla a quien presta.
 
-- **En vivo:** [silobolsa.rodriguezgramajo.com.ar](https://silobolsa.rodriguezgramajo.com.ar) · [caravana.rodriguezgramajo.com.ar](https://caravana.rodriguezgramajo.com.ar)
-- **Formato del frame:** [`payload.md`](payload.md)
-- **Servidor:** [`../server`](../server)
+- **En vivo:** [silobolsa](https://silobolsa.rodriguezgramajo.com.ar) · [caravana](https://caravana.rodriguezgramajo.com.ar) · [Velxio](https://velxio.rodriguezgramajo.com.ar)
+- **Formato del frame:** [`payload.md`](payload.md) · **Servidor y despliegue:** [`../server`](../server)
 
-| | Sonda de silobolsa | Caravana |
+| Carpeta | Qué es | Dónde corre |
 |---|---|---|
-| MCU | ESP32-C3 (Arduino-ESP32) | nRF52840 (Zephyr 3.7) |
-| Sensores | STC31-C (CO₂), SHT45 (humedad/temp.) | LIS2DW12 (acelerómetro), TMP117 (temp.), MAX-M10S (GNSS, NMEA) |
-| Simulación | Wokwi: chips a medida `stc31c.chip.c`, `sht45.chip.c` | Renode ≥ 1.17: el mismo `zephyr.elf` que se graba en la placa; modelo propio `tmp117.cs` |
-| Identidad | `device_key.h` (provision.py) | DevEUI + clave en la última página de flash (0xFF000), cargada al provisionar |
-| Enlace en sim | WiFi → `POST /uplink` por HTTPS | UART → servidor (`UP <eui> <hex>`) |
-| Enlace en campo | LoRaWAN AU915 (RFM95W) | LoRaWAN AU915 (SX1262) |
+| `caravana/` | nRF52840 + Zephyr 3.7: LIS2DW12, TMP117, GNSS. El `zephyr.elf` que va a la placa. | Renode 1.17, siempre prendida en el servidor |
+| `sonda/` | Sonda de silobolsa en Arduino: STC31-C (CO₂) y SHT45 (humedad) como chips a medida. | Velxio, cada visitante con su equipo |
+| `caravana-velxio/` | La misma caravana en Arduino: LIS2DW12, TMP117 y GNSS (UART, NMEA) como chips a medida. | Velxio |
+| `firma.h` | Común a los dos sketches: firma, base64, WiFi/hora y envío. | — |
 
-## Probar la sonda (Wokwi)
-1. Crear un proyecto ESP32-C3 en wokwi.com y subir `sketch.ino`, `diagram.json`, `stc31c.chip.c/.json`, `sht45.chip.c/.json`.
-2. Sumar el archivo `device_key.h` (lo genera `../server/provision.py sonda <EUI> device_key.h`; **no va al repo**).
-3. Play. Clic en el STC31-C y subir el CO₂ a 8 % → la página pasa a «riesgosa»; a 13 % → «insegura».
+## Probar en Velxio
+1. En la página de la sonda o de la caravana: **Descargar proyecto**. Cada descarga es un equipo nuevo: clave propia, registrada en el servidor.
+2. En Velxio: **Import** del .zip y **Run** (la primera compilación tarda; después sale del caché).
+3. Girar las **perillas** (potenciómetros) conectadas a los chips: CO₂ 0–20 %, humedad 0–100 %, movimiento 0–2 g, temperatura 36–42 °C. Cambia en vivo, sin parar la simulación.
 
-## Compilar la caravana
-CI (`.github/workflows/firmware.yml`) compila y publica `zephyr.elf` en el release `caravana-fw`. A mano:
-```sh
-west init -l caravana && west update -o=--depth=1 -n
-west build -b nrf52840dk/nrf52840 caravana
-```
-Correr: ver `../server/deploy/compose.yml` (Renode + servidor, `docker compose up -d`).
+Por qué perillas: la edición OSS de Velxio toma los atributos del chip solo al arrancar; las perillas son la forma de mover un sensor en vivo.
 
 ## Simulación vs. placa: qué cambia
-- **Radio:** ningún simulador modela el SX1276/SX1262. Se cambia una función (`enviar()` / `radio_uart.c`) por el uplink LoRaWAN; el frame y la firma son los mismos. 76 y 83 bytes → AU915 **DR3** o más.
+- **MCU en Velxio:** ESP32 DevKit. El WiFi del ESP32-C3 de Velxio se cuelga en `WiFi.begin` (pasa también con su propio ejemplo); el mismo sketch compila para el C3 (CI lo compila para los dos, los pines salen de `firma.h`).
+- **Envío:** en el simulador, HTTP a `server:4269|4270` por la red interna (el TLS desde el QEMU de Velxio se corta en el handshake). La firma no depende del canal. En la placa: LoRaWAN AU915 (SX1276 / SX1262), mismo frame, 76 y 83 bytes → **DR3** o más.
 - **ATECC608B:** no se simula. La firma es por software con la misma interfaz; en la placa la clave se genera dentro del chip y no sale.
 - **Energía y sueño:** batería, panel y cosecha (CN3791, BQ25570) no están modelados; en sim el equipo no duerme.
-- **Clave de la sonda en Wokwi:** queda visible en el proyecto. Sirve para la demo, no para producción.
