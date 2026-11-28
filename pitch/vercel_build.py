@@ -344,7 +344,7 @@ S6 = f'''<div class="s alt">{FONDO}
     <div class="et" style="line-height:1.5">Lo que el track<br>dice que hace fuerte<br>a un proyecto</div>
     <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Explica la plata en términos que un productor entiende.»</b><br>Se paga con terneros o con grano.</p>
     <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Muestra el flujo completo con un caso concreto.»</b><br>Con casos de hacienda y de grano.</p>
-    <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Deja claro quién paga, quién cobra y cuándo.»</b><br>Pone la plata quien presta; el productor paga con lo que produce.</p>
+    <p style="font-size:21px"><b style="color:#fff;font-weight:500">«Deja claro quién paga, quién cobra y cuándo.»</b><br>Presta el banco o el privado. El productor cobra al aprobarse y devuelve con terneros o con la cosecha.</p>
   </div>
 </div></div>'''
 
