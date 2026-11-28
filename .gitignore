@@ -16,3 +16,4 @@ dist/
 *.local.json
 next-env.d.ts
 arca-ticket.local.json
+.claude/
