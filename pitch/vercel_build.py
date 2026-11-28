@@ -39,6 +39,9 @@ h3{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;color:#
 .cmp{display:grid;grid-template-columns:330px 1fr 1fr 1.25fr;gap:26px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.cmp.cab{border-top:0;padding:0 0 10px}.cmp.cab span{font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.5)}.cmp b{font-size:22px;font-weight:500;color:rgba(237,243,238,.8);letter-spacing:-.02em}.cmp p{font-size:20px;color:rgba(237,243,238,.66)}.cmp.nos b{color:#4ee3a2}.cmp.nos p{color:#fff}
 .kv.ing{grid-template-columns:108px 1fr;padding:8.5px 0;gap:14px}.kv.ing p{font-size:18px;line-height:1.34}.hw .g{padding:30px 38px 18px!important}.hw h3{font-size:36px!important}.hw .kv.ing{grid-template-columns:128px 1fr;padding:14px 0}.hw .kv.ing p{font-size:21px}.hw .kv.ing span{font-size:14.5px}.kv.ing.sim span{color:#4ee3a2}.kv.ing.sim p{color:rgba(237,243,238,.9)}.pipe .nd{font-size:15px;padding:8px 11px}
 .rv{position:absolute;left:104px;right:104px;top:238px;height:132px;display:grid;grid-template-columns:1.25fr 1fr .8fr 1.1fr 1.5fr;align-items:center;padding:0 36px;border-color:rgba(78,227,162,.55)!important;background:rgba(78,227,162,.08)!important}.rv>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:32px}.rv h3{font-size:31px;margin-top:8px;white-space:nowrap}.rv .num{font-size:60px}.rv .num.v{color:#4ee3a2}.rv p{font-size:19px;margin-top:8px;color:rgba(237,243,238,.8);white-space:nowrap}
+.rvz{position:absolute;left:104px;right:104px;top:330px;height:150px;display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1.1fr;align-items:center;padding:0 40px;border-color:rgba(78,227,162,.55)!important;background:rgba(78,227,162,.08)!important}.rvz>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:36px}.rvz .num{font-size:62px;white-space:nowrap}.rvz .num.v{color:#4ee3a2}.rvz .num small{font-size:.42em;letter-spacing:-.02em;font-weight:500;color:rgba(237,243,238,.7);margin-right:.25em}.rvz p{font-size:20px;margin-top:10px;color:rgba(237,243,238,.8);white-space:nowrap}
+.rvb{position:absolute;left:104px;right:104px;top:286px;height:150px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 44px;border-color:rgba(78,227,162,.55);background:rgba(78,227,162,.08)}.rvb>div+div{border-left:1px solid rgba(78,227,162,.25);padding-left:44px}.rvb .num{font-size:66px;white-space:nowrap}.rvb .num.v{color:#4ee3a2}.rvb p{font-size:21px;margin-top:12px;color:rgba(237,243,238,.8);white-space:nowrap}
+.rvp{position:absolute;left:104px;right:104px;top:460px;height:470px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.rvp .g{padding:0;display:flex;flex-direction:column;overflow:hidden}.rvp .ph{position:relative;height:196px;background:#0c1f18 center/cover no-repeat;flex:none}.rvp .ph::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,26,20,.96) 0%,rgba(8,26,20,.55) 34%,rgba(8,26,20,0) 68%)}.rvp .ph em{position:absolute;right:14px;top:14px;z-index:1;font-style:normal;font-family:'Geist Mono',monospace;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:rgba(237,243,238,.92);background:rgba(8,26,20,.72);border-radius:99px;padding:5px 12px}.rvp .hd{position:absolute;left:30px;right:20px;bottom:16px;z-index:1}.rvp h3{font-size:36px;white-space:nowrap}.rvp .et{margin-top:7px;font-size:15px}.rvp .bd{padding:6px 30px 26px;display:flex;flex-direction:column;flex:1}.rvp dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}.rvp dt,.rvp dd{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);margin:0}.rvp dt{font-size:20px;color:rgba(237,243,238,.62);white-space:nowrap}.rvp dd{font-size:24px;font-weight:600;color:#fff;letter-spacing:-.03em;text-align:right}.rvp .rsv{margin-top:auto;align-self:flex-start}
 .lgr{display:flex;gap:7px;zoom:.74}.lgr span{height:46px;padding:0 13px;border-radius:10px;background:#fff;display:flex;align-items:center;overflow:hidden}.lgr span.sq{padding:0}.lgr img{display:block;height:22px}.lgr span.sq img{height:46px}
 .kv.ing{grid-template-columns:118px 1fr;padding:10px 0;gap:16px}.kv.ing span{font-size:13.5px}.kv.ing p{font-size:19px;line-height:1.36;color:rgba(237,243,238,.72)}.kv.ing b{color:#fff;font-weight:500}.pipe{display:flex;align-items:center;margin-top:16px}.pipe .nd{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.01em;color:rgba(237,243,238,.9);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:9px 13px;white-space:nowrap;background:rgba(255,255,255,.03)}.pipe .nd.on{border-color:#4ee3a2;color:#06201a;background:#4ee3a2}.pipe i{flex:1;height:1px;background:rgba(255,255,255,.3);position:relative;min-width:14px}.pipe i::after{content:'';position:absolute;right:0;top:-4px;border-left:7px solid rgba(255,255,255,.5);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:18px;padding:13px 0;border-top:1px solid rgba(255,255,255,.1);align-items:baseline}.kv span{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:rgba(237,243,238,.5)}.kv p{font-size:22px;line-height:1.34;color:rgba(237,243,238,.88)}.fl{position:relative}.fl::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:1px;background:rgba(255,255,255,.3)}.fl::after{content:'';position:absolute;right:6px;top:50%;margin-top:-5px;border-left:9px solid rgba(255,255,255,.5);border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -235,7 +238,7 @@ SH = f'''<div class="s">{FONDO}
   <div style="position:absolute;left:104px;right:104px;bottom:46px;display:grid;grid-template-columns:1fr;gap:24px;height:168px">
     <div class="g kt">
       <div><div class="et">El kit se compra una vez</div><h3>El software va incluido.</h3><p>Sin abono mensual.</p></div>
-      <dl><dt>Kit grano</dt><dd>1 antena + 3 sondas</dd><dd class="u">USD 1.180 a 1.400</dd><dt>Kit hacienda</dt><dd>1 antena + 50 caravanas</dd><dd class="u">USD 6.900 a 8.000</dd><dt>Con metano</dt><dd>Kit hacienda + 5 medidores</dd><dd class="u">USD 7.300 a 8.500</dd></dl>
+      <dl><dt>Kit grano</dt><dd>1 antena + 3 sondas</dd><dd class="u">USD 1.180 a 1.400</dd><dt>Kit hacienda</dt><dd>1 antena + 10 caravanas</dd><dd class="u">USD 1.700 a 2.000</dd><dt>Con metano</dt><dd>Kit hacienda + 5 medidores</dd><dd class="u">USD 2.100 a 2.500</dd></dl>
       <div class="nf"><div class="et">Qué necesita el campo</div><p>La antena del kit, con luz e internet.</p><p>Los equipos van a batería y panel solar.</p><p>No hace falta señal de celular.</p></div>
     </div>
   </div>
@@ -256,13 +259,7 @@ S5 = f'''<div class="s">{FONDO}
 <div class="in">
   {top('06','Ya está pasando')}
   <h1 style="margin-top:30px;font-size:80px">No es una idea. <i>Ya está pasando.</i></h1>
-  <div class="g rv">
-    <div><div class="et">Reservas · hoy</div><h3>Ya nos reservaron.</h3></div>
-    <div><div class="num v">4</div><p>productores de Rumen360</p></div>
-    <div><div class="num">9</div><p>campos</p></div>
-    <div><div class="num">13.874</div><p>cabezas de ganado</p></div>
-    <div><div class="num">3</div><p>provincias: Buenos Aires, Entre Ríos y Corrientes</p></div>
-  </div>
+  <div style="position:absolute;left:104px;top:262px;display:flex;align-items:center;gap:20px"><span class="rsv" style="font-size:18px;padding:11px 22px"><span class="dot" style="background:#06201a;box-shadow:none"></span>Ya nos reservaron 4 productores</span></div>
   <div style="position:absolute;left:104px;right:104px;bottom:354px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;height:332px">
     <div class="g" style="padding:24px 28px;display:flex;flex-direction:column">
       <div class="et">Brasil · hacienda · 2026</div>
@@ -300,9 +297,22 @@ S5 = f'''<div class="s">{FONDO}
   </div>
 </div></div>'''
 
+SR = f'''<div class="s alt">{FONDO}
+<div class="in">
+  {top('07','Ya nos reservaron')}
+  <h1 style="margin-top:34px;font-size:80px">Cuatro productores <i>ya reservaron su kit.</i></h1>
+  <div class="g rvb">
+    <div><div class="num v">4</div><p>kits hacienda reservados, uno por productor</p></div>
+    <div><div class="num">40</div><p>caravanas inteligentes y 4 antenas</p></div>
+    <div><div class="num">3</div><p>provincias: Buenos Aires, Entre Ríos y Corrientes</p></div>
+  </div>
+  <div class="rvp"><div class="g"><div class="ph" style="background-image:url(sat/octavio.jpg)"><em>Su campo, por satélite</em><div class="hd"><h3>Octavio Intropido</h3><div class="et">Buenos Aires</div></div></div><div class="bd"><dl><dt>Campos</dt><dd>2</dd><dt>Cabezas</dt><dd>245</dd><dt>Usa Rumen360 desde</dt><dd>09/2026</dd></dl><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>Reservó 1 kit hacienda</span></div></div><div class="g"><div class="ph" style="background-image:url(sat/juan.jpg)"><em>Su campo, por satélite</em><div class="hd"><h3>Juan Bortairy</h3><div class="et">Entre Ríos</div></div></div><div class="bd"><dl><dt>Campos</dt><dd>2</dd><dt>Cabezas</dt><dd>338</dd><dt>Usa Rumen360 desde</dt><dd>10/2026</dd></dl><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>Reservó 1 kit hacienda</span></div></div><div class="g"><div class="ph" style="background-image:url(sat/caranegra.jpg)"><em>Su campo, por satélite</em><div class="hd"><h3>La Cara Negra</h3><div class="et">Buenos Aires</div></div></div><div class="bd"><dl><dt>Campos</dt><dd>4</dd><dt>Cabezas</dt><dd>2.364</dd><dt>Usa Rumen360 desde</dt><dd>03/2026</dd></dl><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>Reservó 1 kit hacienda</span></div></div><div class="g"><div class="ph" style="background-image:url(sat/mariano.jpg)"><em>Su campo, por satélite</em><div class="hd"><h3>Mariano Lanz</h3><div class="et">Corrientes</div></div></div><div class="bd"><dl><dt>Campos</dt><dd>1</dd><dt>Cabezas</dt><dd>10.927</dd><dt>Usa Rumen360 desde</dt><dd>09/2026</dd></dl><span class="rsv"><span class="dot" style="background:#06201a;box-shadow:none"></span>Reservó 1 kit hacienda</span></div></div></div>
+  <div style="position:absolute;left:104px;right:104px;bottom:66px;display:flex;align-items:center;justify-content:space-between;gap:24px"><div style="display:flex;align-items:center;gap:20px"><span class="pill"><span class="dot"></span>Kit hacienda</span><p style="font-size:23px">1 antena + 10 caravanas inteligentes. El software va incluido.</p></div><div class="f">Campos y cabezas: Rumen360, 28/11/2026 · Imágenes: Esri World Imagery</div></div>
+</div></div>'''
+
 S6 = f'''<div class="s alt">{FONDO}
 <div class="in">
-  {top('07','Por qué es una buena opción')}
+  {top('08','Por qué es una buena opción')}
   <div class="et" style="margin-top:58px">La consigna del track Finanzas</div>
   <h1 style="margin-top:18px;font-size:76px;line-height:1.06;max-width:1560px"><span style="color:#4ee3a2">«</span>Si tu proyecto hace que alguien del campo cobre antes, pague menos o se arriesgue menos, es para este track.<span style="color:#4ee3a2">»</span></h1>
   <div style="position:absolute;left:104px;right:104px;bottom:214px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
@@ -318,6 +328,6 @@ S6 = f'''<div class="s alt">{FONDO}
   </div>
 </div></div>'''
 
-for i, s in enumerate([S1, S2, S3, S4, SP, SH, S5, S6], 1):
+for i, s in enumerate([S1, S2, S3, S4, SP, SH, S5, SR, S6], 1):
     open(f'vercel{i}.html', 'w', encoding='utf-8').write(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet"><style>{CSS}</style></head><body>{s}</body></html>')
-open('vercel_pdf.html', 'w', encoding='utf-8').write('<!doctype html><html><head><meta charset="utf-8"><title>Crédito al ritmo del campo</title><style>@page{size:338.67mm 190.5mm;margin:0}body{margin:0}img{display:block;width:338.67mm;height:190.5mm;break-after:page}img:last-child{break-after:auto}</style></head><body>' + ''.join(f'<img src="vercel{i}.jpg">' for i in range(1, 9)) + '</body></html>')
+open('vercel_pdf.html', 'w', encoding='utf-8').write('<!doctype html><html><head><meta charset="utf-8"><title>Crédito al ritmo del campo</title><style>@page{size:338.67mm 190.5mm;margin:0}body{margin:0}img{display:block;width:338.67mm;height:190.5mm;break-after:page}img:last-child{break-after:auto}</style></head><body>' + ''.join(f'<img src="vercel{i}.jpg">' for i in range(1, 10)) + '</body></html>')
