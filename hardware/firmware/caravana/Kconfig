@@ -1,0 +1,23 @@
+menu "Caravana"
+
+config CARAVANA_INTERVAL_S
+	int "Seconds between periodic uplinks"
+	default 60
+	help
+	  Sim: 60. Field: 1800.
+
+config CARAVANA_MOTION_MG
+	int "Motion event threshold (mg deviation from 1 g)"
+	default 500
+
+config CARAVANA_EVENT_GAP_S
+	int "Min seconds between motion-event uplinks"
+	default 30
+
+config CARAVANA_TEMP_OFFSET
+	int "Temperature calibration offset (0.01 C)"
+	default 0
+
+endmenu
+
+source "Kconfig.zephyr"

@@ -1,0 +1,28 @@
+/* Caravana on nRF52840: LIS2DW12 + TMP117 on i2c0, u-blox MAX-M10S (NMEA) on uart1. uart0 = console + sim radio. */
+&i2c0 {
+	/* legacy TWI driver: Renode's NRF52840_I2C has no EasyDMA (TWIM). Works on real silicon too. */
+	compatible = "nordic,nrf-twi";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+
+	accel: lis2dw12@19 {
+		compatible = "st,lis2dw12";
+		reg = <0x19>;
+	};
+
+	/* tmp116 driver also drives TMP117 (checks device ID 0x0117) */
+	temp: tmp117@48 {
+		compatible = "ti,tmp116";
+		reg = <0x48>;
+	};
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <9600>;
+
+	/* generic NMEA: works on MAX-M10S at factory defaults, and on the Renode NMEA feed (no UBX acks needed) */
+	gnss: gnss-nmea-generic {
+		compatible = "gnss-nmea-generic";
+	};
+};

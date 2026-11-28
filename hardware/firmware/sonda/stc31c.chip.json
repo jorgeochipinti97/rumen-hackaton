@@ -1,0 +1,8 @@
+{
+  "name": "STC31-C",
+  "author": "Ritmo del campo",
+  "pins": ["VDD", "GND", "SDA", "SCL"],
+  "controls": [
+    { "id": "co2", "label": "CO2 (%vol)", "type": "range", "min": 0, "max": 100, "step": 0.1 }
+  ]
+}
