@@ -3,8 +3,8 @@ import { Reveal } from "@/components/landing/reveal";
 
 const KITS = [
   { nombre: "Kit grano", trae: "1 antena + 3 sondas", precio: "USD 1.180 a 1.400" },
-  { nombre: "Kit hacienda", trae: "1 antena + 50 caravanas", precio: "USD 6.900 a 8.000" },
-  { nombre: "Kit hacienda con metano", trae: "Kit hacienda + 5 medidores de metano", precio: "USD 7.300 a 8.500" },
+  { nombre: "Kit hacienda", trae: "1 antena + 10 caravanas", precio: "USD 1.700 a 2.000" },
+  { nombre: "Kit hacienda con metano", trae: "Kit hacienda + 5 medidores de metano", precio: "USD 2.100 a 2.500" },
 ];
 
 export function Precio() {
