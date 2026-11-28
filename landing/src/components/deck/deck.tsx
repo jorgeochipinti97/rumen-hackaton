@@ -643,8 +643,8 @@ const BASE: Lamina[] = [
           <Sube d={2}><p className="mt-8 text-[30px] text-white/70">Santiago Martínez Burgos · Jorge Ochipinti · Santiago Rodríguez Gramajo</p></Sube>
           <ul className="mt-12 flex gap-9">
             {[
-              { src: "/logos/qr-app.svg", n: "La app", u: "tac.rumen360.com/app" },
-              { src: "/logos/qr-landing.svg", n: "La landing", u: "tac.rumen360.com" },
+              { src: "/logos/qr-app.svg", n: "App", u: "tac.rumen360.com/app" },
+              { src: "/logos/qr-landing.svg", n: "Landing", u: "tac.rumen360.com" },
               { src: "/logos/qr-rumen360.svg", n: "Rumen360", u: "rumen360.com" },
             ].map((q, i) => (
               <motion.li key={q.n} initial={{ opacity: 0, scale: 0.6, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 18, delay: 0.5 + i * 0.14 }}>
