@@ -6,7 +6,12 @@ import { join } from 'node:path';
 const CAPA = `
 ;(() => {
   let marcas = [], bolsas = [], ultimo = null, campoActual = null, pedido = null, meta = null, meta0 = 0, foco = 0;
-  const ir = (x, z, dx, dy, dz) => { meta = { t: new THREE.Vector3(x, 0, z), p: new THREE.Vector3(x + dx, dy, z + dz) }; };
+  let lejos = true;
+  const ir = (x, z, dx, dy, dz) => {
+    const m = { t: new THREE.Vector3(x, 0, z), p: new THREE.Vector3(x + dx, dy, z + dz) };
+    const falta = (window.__desde || performance.now()) + 3200 - performance.now();
+    if (falta > 0) { lejos = true; setTimeout(() => { meta = m; lejos = false; }, falta); } else { meta = m; lejos = false; }
+  };
   const estilo = document.createElement('style');
   estilo.textContent = 'body>*:not(canvas):not(script):not(.tac){display:none!important}.tac{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:500 12px ui-monospace,monospace;color:#fff;background:rgba(6,20,15,.88);border:1px solid #4ee3a2;border-radius:9px;padding:6px 11px;text-align:center;line-height:1.35}';
   document.head.appendChild(estilo);
@@ -70,7 +75,34 @@ const CAPA = `
   const limpiar = () => {
     marcas.forEach((m) => { scene.remove(m.aro, m.haz); m.rotulo.remove(); });
     bolsas.forEach((b) => { scene.remove(b.g); b.rotulo.remove(); });
-    marcas = []; bolsas = []; meta = null;
+    marcas = []; bolsas = []; meta = null; armado = false;
+  };
+  let armado = false;
+  const contexto = () => {
+    if (armado) return;
+    armado = true;
+    const mias = new Set(marcas.map((m) => m.an).filter(Boolean));
+    const libres = estado.A.filter((a) => !mias.has(a));
+    let n = 0;
+    for (const an of mias) {
+      const q = an.p;
+      for (let c = 0; c < 14 && n < libres.length; c++) {
+        const v = libres[n++];
+        let x = an.x, y = an.y;
+        for (let i = 0; i < 40; i++) {
+          const r = 7 + Math.random() * 42, t = Math.random() * Math.PI * 2, nx = an.x + Math.cos(t) * r, ny = an.y + Math.sin(t) * r;
+          if (adentro(nx, ny, q.rings)) { x = nx; y = ny; break; }
+        }
+        v.p = q; v.x = x; v.y = y; v.tx = x; v.ty = y; v.vel = 0; v.espera = 2 + Math.random() * 20; v.rumbo = Math.random() * Math.PI * 2;
+      }
+    }
+    for (; n < libres.length; n++) { const v = libres[n]; v.tam = 0; v.x = v.tx = 9e5; v.y = v.ty = 9e5; v.vel = 0; v.espera = 1e9; }
+    for (const q of estado.potreros.values()) {
+      if (!q.sprite || !q.total) continue;
+      const limpio = etiqueta(q.name, '');
+      q.sprite.material.map = limpio.material.map; q.sprite.material.needsUpdate = true; q.sprite.scale.copy(limpio.scale);
+    }
+    try { pintar(0, true); } catch (e) {}
   };
   const aplicar = () => {
     if (!ultimo || !window.__listo) return;
@@ -107,6 +139,7 @@ const CAPA = `
       b.haz.material.color.set(c); b.rotulo.style.borderColor = hex(c);
       b.rotulo.innerHTML = '<b>Silobolsa · potrero ' + b.p.name + '</b><br>' + (x.senal ? 'CO2 ' + String(x.co2).replace('.', ',') + ' % · ' + x.estado : 'Sonda sin señal');
     });
+    contexto();
   };
   addEventListener('message', (e) => {
     if (e.data && typeof e.data.seguir === 'number') {
@@ -125,20 +158,19 @@ const CAPA = `
   };
   (function cuadro(t) {
     requestAnimationFrame(cuadro);
-    if (!window.__listo) { try { if (estado && estado.A && estado.A.length) { window.__listo = true; campoActual = estado.campo.id; parent.postMessage({ campo3d: 'listo' }, '*'); aplicar(); } } catch (e) {} return; }
-    if (estado.campo.id !== campoActual) { campoActual = estado.campo.id; limpiar(); aplicar(); }
-    const n = $('nombres');
-    if (n && n.checked) { n.checked = false; n.dispatchEvent(new Event('change')); }
-    controls.enablePan = false; controls.minDistance = 10; controls.maxDistance = 150;
+    if (!window.__listo) { try { if (estado && estado.A && estado.A.length) { window.__listo = true; window.__desde = performance.now(); campoActual = estado.campo.id; parent.postMessage({ campo3d: 'listo' }, '*'); aplicar(); } } catch (e) {} return; }
+    if (estado.campo.id !== campoActual) { campoActual = estado.campo.id; window.__desde = performance.now(); limpiar(); aplicar(); }
+    if (estado.capa && !estado.capa.visible) estado.capa.visible = true;
+    controls.enablePan = false; controls.minDistance = 10; controls.maxDistance = Math.max(600, estado.radio * 6);
     const dt = Math.min((t - (meta0 || t)) / 1000, 0.5); meta0 = t;
-    const f = 1 - Math.exp(-dt * 2.6), g = 1 - Math.exp(-dt * 5);
+    const f = 1 - Math.exp(-dt * 1.5), g = 1 - Math.exp(-dt * 5);
     if (meta) { vuelo = null; controls.target.lerp(meta.t, f); camera.position.lerp(meta.p, f); if (camera.position.distanceTo(meta.p) < 0.8) meta = null; }
     const s = marcas[foco] && marcas[foco].an, sb = bolsas[foco];
-    if (s && !vuelo && !meta) {
+    if (s && !vuelo && !meta && !lejos) {
       const dx = (s.x - controls.target.x) * g, dz = (-s.y - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
-    if (!s && sb && !vuelo && !meta) {
+    if (!s && sb && !vuelo && !meta && !lejos) {
       const dx = (sb.g.position.x - controls.target.x) * g, dz = (sb.g.position.z - controls.target.z) * g;
       controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz;
     }
